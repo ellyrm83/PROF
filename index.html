@@ -414,6 +414,14 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <div class="row"><label class="btn hi" for="lbFile">Carica l'elenco dei libri</label><span class="hint" id="lbStatus"></span></div>
    <input type="file" id="lbFile" accept="application/pdf,image/*" multiple hidden>
   </div>
+  <div class="card" id="supCard">
+   <h3>Materiali di supporto</h3>
+   <p class="hint">Libri e dispense <b>che non sono il libro di testo</b> (per esempio la collana Studio Facile). Il prof li usa per spiegare meglio, con disegni, esempi ed esercizi, ma il riferimento per lo studio e le interrogazioni resta sempre il libro di testo.</p>
+   <div class="row" style="gap:10px"><div style="flex:1 1 160px"><label class="f" for="supMat">Materia</label><input type="text" id="supMat" list="materie" value="Matematica"></div></div>
+   <div class="row" style="margin-top:8px"><label class="btn hi" for="supFile">Carica PDF di supporto</label><span class="hint" id="supStatus"></span></div>
+   <input type="file" id="supFile" accept="application/pdf" multiple hidden>
+   <div id="supList" style="margin-top:8px"></div>
+  </div>
   <div class="card" id="addBook">
    <h3>Aggiungi un libro</h3>
    <div class="row" style="gap:10px">
@@ -757,7 +765,7 @@ ${txt?'Testo dell\'elenco:\n'+txt.slice(0,30000):''}`;
    const b={id:'b'+(isbn||uid()),materia:String(x.materia||''),titolo:t,isbn,autori:String(x.autori||''),facoltativo:!!x.facoltativo,capitoli:[],pagine:[],updated:Date.now()};libri.push(b);saveBook(b);n++}
   st.textContent=n?`Aggiunti ${n} libri. Ora puoi caricare l'indice di ognuno.`:L.length?'Questi libri c\'erano già tutti.':'Non ho trovato libri: prova con un file più leggibile.';renderLibri()}
  catch(er){st.textContent=aiErr(er)}});
-function renderLibri(){drawLinks();const L=[...libri].sort((a,b)=>(a.materia||'').localeCompare(b.materia||''));
+function renderLibri(){renderSup();drawLinks();const L=[...libri].sort((a,b)=>(a.materia||'').localeCompare(b.materia||''));
  $('#books').innerHTML=L.length?L.map(b=>`<details class="card" style="padding:0"><summary>${esc(b.titolo)} <span class="mute" style="font-family:inherit;font-size:15px;font-weight:400">${esc(b.materia)}${(b.capitoli||[]).length?'':' · indice da caricare'}</span></summary><div>
  ${b.isbn?`<p class="hint">ISBN ${esc(b.isbn)}</p>`:''}
  <div class="cap" style="border-top:0"><p class="hint">${(b.capitoli||[]).length?'Mancano delle pagine dell\'indice? Aggiungile:':'Fotografa le pagine dell\'indice (o carica il PDF): il prof saprà dove si trova ogni argomento.'}</p>
@@ -1056,6 +1064,7 @@ ${MODE_TXT[mode]}
 ${schedaTxt(get(pId))}
 ${altri.length?'Altri argomenti di questa materia già nelle sue schede: '+altri.join('; '):''}
 ${booksTxt(get(pId)||(mat!=='organizzazione'?{materia:matName(mat)}:null))}
+${mat!=='organizzazione'?supTxt(mat):''}
 ${lezTxt()}
 ${compitiTxt(mat)}
 ${mat!=='organizzazione'?`LIVELLO DI PREPARAZIONE (gioco dell'app): ${L_(mat).lv==null?'non ancora misurato: appena possibile fai una piccola prova e dai il voto indicativo':'attuale '+fmtV(Math.floor(L_(mat).lv*2)/2)+(L_(mat).src==='scuola'?' (preso dai voti veri di scuola: è il punto di partenza reale)':'')+', obiettivo '+goalOf(mat)}. Usa ogni tanto frasi da videogioco motivanti, tipo "ora sei a 4, arriviamo a 6!" o "sei a 6, adesso alziamo la media!". Ogni voto indicativo più alto è un livello in più.`:''}
@@ -1332,6 +1341,27 @@ ${cand.map((e,j)=>`#${j}\n${e.txt}`).join('\n\n').slice(-30000)}`;
    c.sorted2=1;saveChat(k)}catch(e){}}
  if(moved){toast(`Ho rimesso in ordine le chat: ${moved} messaggi spostati nella materia giusta`);drawChat()}
  return moved}
+
+/* ---------- materiali di supporto (non libri di testo) ---------- */
+let supporti=ls.get('prof-sup-v1',[]);
+function saveSup(x){ls.set('prof-sup-v1',supporti.map(y=>({...y,pages:y.pages.map(t=>t.slice(0,1500))})));if(col)col.doc('sup-'+x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Materiale salvato solo su questo dispositivo'))}
+async function readSup(files){const st=$('#supStatus');const m=$('#supMat').value.trim()||'Matematica';
+ for(const f of files){st.textContent='Leggo '+f.name+'…';try{const lib=await pdfjs();const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;const pages=[];
+  for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();pages.push(tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,4000))}
+  const tot=pages.join('').length;if(tot<200){st.textContent=f.name+': è fatto solo di immagini, il prof non riesce a leggerlo. Serve la versione con il testo.';continue}
+  const tit=(await doc.getMetadata().catch(()=>null))?.info?.Title||f.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ');
+  const x={id:'u'+uid(),titolo:String(tit).slice(0,120),materia:m,pages,added:Date.now()};supporti=supporti.filter(y=>y.titolo!==x.titolo||matKey(y.materia)!==matKey(m));supporti.push(x);saveSup(x);st.textContent=`Aggiunto: ${x.titolo} (${pages.length} pagine)`}
+  catch(e){st.textContent='Non riesco ad aprire '+f.name}}renderSup()}
+function renderSup(){const el=$('#supList');if(!el)return;el.innerHTML=supporti.length?supporti.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0"><span><b>${esc(x.titolo)}</b> <span class="mute">· ${esc(matName(matKey(x.materia)))} · ${x.pages.length} pag.</span></span><button class="btn sm red" data-supdel="${x.id}">Togli</button></div>`).join(''):'<p class="mute">Nessun materiale di supporto.</p>'}
+$('#supFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';readSup(f)});
+$('#supList').addEventListener('click',e=>{const b=e.target.closest('[data-supdel]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sicuro?';return}supporti=supporti.filter(y=>y.id!==b.dataset.supdel);ls.set('prof-sup-v1',supporti);if(col)col.doc('sup-'+b.dataset.supdel).delete().catch(()=>{});renderSup()});
+function supTxt(k){const S=supporti.filter(x=>matKey(x.materia)===k);if(!S.length)return '';
+ const sc=get(pId),q=[sc?.titolo,sc?.capitolo,...chat.filter(m=>m.role==='user'&&!m.hidden).slice(-4).map(m=>m.content),...chat.filter(m=>m.role==='assistant').slice(-2).map(m=>m.content)].join(' ').toLowerCase();
+ const words=[...new Set(q.match(/[a-zàèéìòù]{5,}/g)||[])].filter(w=>!/^(adriano|perch|quest|quell|allora|prof|sempre|ancora|anche|molto|sono|della|delle|degli|nella|come|cosa)/.test(w));
+ const cand=[];for(const x of S)x.pages.forEach((t,i)=>{if(i<2)return;const lt=t.toLowerCase();let sc2=0;for(const w of words)if(lt.includes(w.slice(0,Math.max(5,w.length-2))))sc2++;if(sc2)cand.push({x,i,t,sc:sc2})});
+ cand.sort((a,b)=>b.sc-a.sc);const pick=cand.slice(0,5);
+ const list='Disponibili: '+S.map(x=>`"${x.titolo}"`).join(', ');
+ return `MATERIALI DI SUPPORTO (NON sono il libro di testo: usali solo per spiegare meglio, con i loro esempi, schemi ed esercizi; non chiamarli "il tuo libro", non dare le loro pagine come pagine da studiare per la scuola: il riferimento per lo studio, le verifiche e le interrogazioni resta sempre il libro di testo e il programma della classe; se trattano argomenti più avanzati del programma di prima, usali solo se Adriano lo chiede). ${list}.`+(pick.length?'\n'+pick.map(p=>`--- ${p.x.titolo}, pagina ${p.i+1} ---\n${p.t.slice(0,2200)}`).join('\n').slice(0,10000):'')}
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1633,6 +1663,7 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
  if(id){try{const c=d.collection('data/users/'+id);const snap=await lim(c.get());col=c;const remote=snap.docs.map(x=>x.data()).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s')).map(x=>JSON.parse(JSON.stringify(x)));
   for(const x of snap.docs){const d=x.data();if(!d||typeof d.id!=='string')continue;
    if(d.id.startsWith('chat-')){const k=d.mat||d.id.slice(5);const loc=chats[k];if(!loc||(d.updated||0)>(loc.updated||0)){chats[k]={messages:JSON.parse(JSON.stringify(d.messages||[])),memoria:d.memoria||'',memAt:d.memAt||0,updated:d.updated||0,pId:d.pId||'',mode:d.mode||'studio'}}else saveChat(k)}
+   else if(x.id.startsWith('sup-')){if(Array.isArray(d.pages)){supporti=supporti.filter(y=>y.id!==d.id);supporti.push(JSON.parse(JSON.stringify(d)))}}
    else if(x.id.startsWith('disp-')){if(!dispense.some(y=>y.id===d.id)&&d.html)dispense.push(JSON.parse(JSON.stringify(d)))}
    else if(d.id.startsWith('lez-')){if(!lezioni.some(l=>l.id===d.id.slice(4)))lezioni.push(JSON.parse(JSON.stringify(d)))}
    else if(d.id.startsWith('chatarc-')){const k=d.mat;arcIdx[k]=arcIdx[k]||[];if(!arcIdx[k].includes(d.id))arcIdx[k].push(d.id);arcIdx[k].sort().reverse()}}
