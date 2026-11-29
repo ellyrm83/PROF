@@ -291,6 +291,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <div class="focus" id="focus"></div>
  </div></header>
  <div class="wrap">
+  <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
   <div class="card">
    <div class="mats" id="mats" role="tablist" aria-label="Materie"></div>
    <div class="row" id="modes" role="group" aria-label="Che cosa facciamo" style="margin-top:10px"></div>
@@ -372,6 +373,32 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <label class="f" for="vArg">Argomento</label><input type="text" id="vArg" placeholder="es. equazioni di primo grado, Epica: Iliade">
    <label class="f" for="vNote">Com'è andata (cosa è andato bene, cosa no, cosa ha detto il prof)</label><textarea id="vNote" rows="3" placeholder="es. ho sbagliato i segni; all'orale mi sono bloccato sulle date"></textarea>
    <div class="row" style="margin-top:10px"><button class="btn full" id="vAdd">Aggiungi il voto</button></div>
+  </div></details>
+ </div>
+</section>
+
+<section class="view" id="v-prepara">
+ <header class="board"><div class="in">
+  <h1>Prepara le prove</h1>
+  <p>Compiti in classe e interrogazioni: il prof prepara un piano fino al giorno della prova e alla fine fa una simulazione vera.</p>
+ </div></header>
+ <div class="wrap">
+  <div class="card">
+   <h3>Dal registro elettronico</h3>
+   <p class="hint">Su Axios apri l'<b>agenda</b> (o i compiti) con le verifiche e le interrogazioni in programma e carica lo screenshot o il video: il prof le mette qui in ordine di data, dalla più vicina.</p>
+   <div class="row"><label class="btn hi" for="cShot">Carica dal registro (screenshot o video)</label></div>
+  </div>
+  <div id="prNext"></div>
+  <div id="prList"></div>
+  <details class="card"><summary><b>Aggiungi una prova a mano</b></summary><div>
+   <div class="row" style="gap:10px">
+    <div style="flex:1 1 150px"><label class="f" for="prMat">Materia</label><input type="text" id="prMat" list="materie"></div>
+    <div style="flex:1 1 140px"><label class="f" for="prDate">Data della prova</label><input type="date" id="prDate"></div>
+    <div style="flex:1 1 150px"><label class="f" for="prTipo">Tipo</label><select id="prTipo"><option value="scritta">Compito in classe (scritto)</option><option value="orale">Interrogazione (orale)</option></select></div>
+   </div>
+   <label class="f" for="prArg">Argomenti (come li ha detti la prof)</label><textarea id="prArg" rows="2" placeholder="es. equazioni di primo grado e problemi; oppure: Egitto, dall'Antico al Nuovo Regno"></textarea>
+   <label class="f" for="prPag">Pagine del libro (se le sai)</label><input type="text" id="prPag" placeholder="es. 120-145">
+   <div class="row" style="margin-top:10px"><button class="btn hi full" id="prAdd">Aggiungi e prepara</button></div>
   </div></details>
  </div>
 </section>
@@ -775,11 +802,11 @@ function progress(s){const L=s.livelli||[],has=k=>(s[k]||'').trim().length>2;
 function drawPath(el,s){const ok=s?progress(s):[];const now=s?ok.indexOf(false):-1;el.innerHTML=PATH.map((p,i)=>`<span class="${ok[i]?'ok':''} ${i===now?'now':''}">${p}</span>`).join('<i>→</i>')}
 
 /* ---------- router ---------- */
-const VIEWS=['impostazioni','prof','compiti','voti','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
+const VIEWS=['impostazioni','prof','compiti','voti','prepara','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='prof';if(v==='scheda'&&!get(curId))v='schede';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='scheda'||v==='metodo'||v==='lezione'?'schede':v)));
- ({impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
+ ({impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 function opts(sel,val,none){sel.innerHTML=(none?`<option value="">${none}</option>`:'')+[...schede].sort((a,b)=>b.updated-a.updated).map(s=>`<option value="${esc(s.id)}">${esc(name(s))}</option>`).join('');sel.value=val&&get(val)?val:(none?'':schede[0]?.id||'')}
@@ -916,7 +943,7 @@ ${libri.length?'Libri dello studente: '+libri.map(b=>b.titolo+' ('+b.materia+')'
   for(const c of L){if(!c.testo)continue;const key=(c.materia+'|'+c.consegna+'|'+c.testo).toLowerCase().replace(/\s+/g,' ');
    if(compiti.some(x=>(x.materia+'|'+x.consegna+'|'+x.testo).toLowerCase().replace(/\s+/g,' ')===key))continue;
    compiti.push({id:'c'+uid(),materia:String(c.materia||''),consegna:/^\d{4}-\d{2}-\d{2}$/.test(c.consegna)?c.consegna:'',testo:String(c.testo),tipo:String(c.tipo||''),prova:/^(scritta|orale)$/.test(c.prova)&&/verific|interrog/i.test(c.tipo+' '+c.testo)?c.prova:'',argomento:String(c.argomento||''),pagine:String(c.pagine||''),done:false,schedaId:'',added:Date.now()});n++}
-  saveCompiti();if(n)setTimeout(()=>$('#cList').scrollIntoView({behavior:'smooth'}),100);st.textContent=n?`Ho trovato ${n} compiti nuovi. Scegli da quale materia iniziare.`:L.length?'Questi compiti c\'erano già.':'Non ho trovato compiti: prova con uno screenshot più nitido.';renderCompiti()}
+  saveCompiti();if(n)setTimeout(()=>$('#cList').scrollIntoView({behavior:'smooth'}),100);st.textContent=n?`Ho trovato ${n} compiti nuovi. Scegli da quale materia iniziare.`:L.length?'Questi compiti c\'erano già.':'Non ho trovato compiti: prova con uno screenshot più nitido.';renderCompiti();if(location.hash==='#prepara'){renderPrepara();const t=allTests().length;toast(n?`Letto il registro: ${t} prove in arrivo`:st.textContent)}prepHome()}
  catch(e){st.textContent=aiErr(e)}}
 $('#cShot').addEventListener('change',e=>{readCompiti([...e.target.files]);e.target.value=''});
 $('#cCam').addEventListener('change',e=>{readCompiti([...e.target.files]);e.target.value=''});
@@ -1079,7 +1106,7 @@ function renderProf(){
  ps.innerHTML='<option value="">Nessun argomento preciso</option>'+own.sort((a,b)=>b.updated-a.updated).map(x=>`<option value="${esc(x.id)}">${esc(x.titolo||'Senza titolo')}</option>`).join('');
  if(pId&&!own.some(x=>x.id===pId))pId='';ps.value=pId;
  $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m.id}" aria-pressed="${m.id===mode}">${m.t}</button>`).join('');
- $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
+ $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();prepHome();drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
  drawChat();scrollEnd(true);
  if(!sample||busy)return;
  if(pending){const t=pending;pending='';ask(t);return}
@@ -1544,6 +1571,29 @@ $('#dCam').addEventListener('click',()=>{if(dCur)sendToCam(dCur)});
 
 function drawCamLast(){const b=$('#camLast');if(!b)return;const d=dispense.filter(x=>x.mat===mat).sort((a,c)=>c.date-a.date)[0];b.hidden=!d;b.dataset.id=d?.id||''}
 $('#camLast').addEventListener('click',e=>{const d=dispense.find(x=>x.id===e.currentTarget.dataset.id);if(d)sendToCam(d)});
+
+/* ---------- prepara compiti in classe e interrogazioni ---------- */
+function allTests(){return compiti.filter(c=>isTest(c)&&c.consegna&&dayDiff(c.consegna)>=-1&&!c.fb).sort((a,b)=>a.consegna.localeCompare(b.consegna))}
+function prepHome(){const T=allTests().filter(c=>dayDiff(c.consegna)>=0);const el=$('#prepHomeTxt');if(!el)return;el.textContent=T.length?`Prepara il prossimo: ${testName(T[0])} ${dayDiff(T[0].consegna)===0?'oggi':dayDiff(T[0].consegna)===1?'domani':'tra '+dayDiff(T[0].consegna)+' giorni'}${T.length>1?' · in tutto '+T.length+' prove in arrivo':''}`:'Segna la prossima prova: il prof ti prepara fino al giorno giusto.'}
+function renderPrepara(){const UP=allTests().filter(c=>dayDiff(c.consegna)>=0);$('#prNext').innerHTML=UP.length?`<div class="card" style="border:2px solid var(--hi)"><h3 style="margin-top:0">Prepara il prossimo compito in classe o interrogazione</h3><label class="f" for="prSel">Quale prepariamo?</label><select id="prSel">${UP.map(c=>`<option value="${c.id}">${esc(new Date(c.consegna+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(testName(c))} · ${esc((c.argomento||c.testo).slice(0,60))}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button class="btn hi" id="prGo">Preparami</button><button class="btn" id="prSim">Fammi la simulazione</button></div></div>`:'';if(!$('#prDate').value){const d=new Date();d.setDate(d.getDate()+7);$('#prDate').value=d.toISOString().slice(0,10)}
+ const T=allTests();$('#prList').innerHTML=T.length?T.map(c=>{const n=dayDiff(c.consegna),or=provaTipo(c)==='orale',k=matKey(c.materia),lv=L_(k).lv;
+  const days=n<0?'ieri':n===0?'OGGI':n===1?'DOMANI':'tra '+n+' giorni';
+  return `<div class="card" style="border-left:6px solid ${n<=2?'#ff6b7a':n<=7?'#ffb347':'#3ee6c4'}"><div class="row" style="justify-content:space-between;align-items:flex-start"><span><b style="font:400 22px/1.1 Anton,Impact,sans-serif">${esc(testName(c)).toUpperCase()}</b><br><span class="hint">${esc(new Date(c.consegna+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))} · <b>${days}</b>${lv!=null?' · livello attuale '+fmtV(Math.floor(lv*2)/2):''}</span></span>
+   <select data-ptipo2="${c.id}" style="width:auto"><option value="scritta" ${!or?'selected':''}>Scritta</option><option value="orale" ${or?'selected':''}>Orale</option></select></div>
+   <p style="margin:6px 0">${esc(c.testo)}${c.pagine?` <span class="mute">· pagine ${esc(c.pagine)}</span>`:''}</p>
+   <div class="row"><button class="btn sm hi" data-pp="${c.id}">Preparami</button><button class="btn sm" data-psim="${c.id}">${or?'Simulazione di interrogazione':'Simulazione del compito'}</button>${or?`<a class="btn sm" href="#esponi">Allenati a esporre</a>`:''}<button class="btn sm red" data-pdel2="${c.id}">Togli</button></div></div>`}).join(''):'<div class="card"><h3>Nessuna prova in arrivo</h3><p class="mute">Aggiungila qui sopra, oppure carica i compiti da Axios: verifiche e interrogazioni compaiono da sole.</p></div>';prepHome()}
+$('#prAdd').addEventListener('click',()=>{const m=$('#prMat').value.trim(),a=$('#prArg').value.trim(),d=$('#prDate').value;if(!m||!a||!d){toast('Scrivi materia, data e argomenti');return}
+ const or=$('#prTipo').value==='orale';const c={id:'c'+uid(),materia:m,consegna:d,testo:(or?'Interrogazione: ':'Compito in classe: ')+a,tipo:or?'interrogazione':'verifica',prova:or?'orale':'scritta',argomento:a,pagine:$('#prPag').value.trim(),done:false,schedaId:'',added:Date.now()};
+ compiti.push(c);saveCompiti();$('#prArg').value='';$('#prPag').value='';renderPrepara();prepStart(c,false)});
+function prepStart(c,sim){const or=provaTipo(c)==='orale',n=dayDiff(c.consegna);if(or){$('#voiceOn').checked=true;try{voiceUI()}catch(x){}}
+ const quando=n===0?'oggi':n===1?'domani':'il '+new Date(c.consegna+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+ const msg=sim?(or?`Prof, fammi adesso una SIMULAZIONE DI INTERROGAZIONE vera su: ${c.argomento||c.testo}${c.pagine?' (pagine '+c.pagine+')':''}. Domande come la prof, una alla volta, e alla fine il voto indicativo.`:`Prof, fammi adesso una SIMULAZIONE DEL COMPITO IN CLASSE su: ${c.argomento||c.testo}${c.pagine?' (pagine '+c.pagine+')':''}. Dammi il compito completo come lo darebbe la prof, con il tempo; io lo svolgo e poi lo correggi tutto con il voto indicativo.`)
+  :`Prof, ${quando} ho ${or?"l'interrogazione":'il compito in classe'} di ${matName(matKey(c.materia))} su: ${c.argomento||c.testo}${c.pagine?' (pagine '+c.pagine+')':''}. Preparami tu: fai la mappa di tutti gli argomenti da sapere, un piano giorno per giorno fino a ${quando}, e cominciamo subito dal primo punto. ${or?'È ORALE: allenami a esporre e correggimi come la prof.':'È SCRITTA: esercizi dello stesso tipo del compito.'}`;
+ openProf(schedaFor(c),or?'interroga':'esercizi',msg,null,matKey(c.materia))}
+$('#prList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.pp||b.dataset.psim||b.dataset.pdel2;const c=compiti.find(x=>x.id===id);if(!c)return;
+ if(b.dataset.pp)prepStart(c,false);else if(b.dataset.psim)prepStart(c,true);else if(b.dataset.pdel2){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sicuro?';return}compiti=compiti.filter(x=>x.id!==id);saveCompiti();renderPrepara()}});
+$('#prNext').addEventListener('click',e=>{if(e.target.id!=='prGo'&&e.target.id!=='prSim')return;const c=compiti.find(x=>x.id===$('#prSel').value);if(c)prepStart(c,e.target.id==='prSim')});
+$('#prList').addEventListener('change',e=>{const id=e.target.dataset.ptipo2;if(!id)return;const c=compiti.find(x=>x.id===id);if(!c)return;c.prova=e.target.value;saveCompiti();renderPrepara()});
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
