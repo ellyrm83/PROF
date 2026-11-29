@@ -206,6 +206,29 @@ details li{margin:3px 0}
 .msg table.tb{border-collapse:collapse;margin:6px 0;white-space:normal;font-size:.95em}.msg table.tb th,.msg table.tb td{border:1px solid #ffffff40;padding:4px 8px;text-align:left}.msg table.tb th{background:#ffffff14}
 .msg .plot{background:#0d0620;border-radius:10px;padding:8px;margin:6px 0;max-width:360px;white-space:normal}.msg .plot svg{width:100%;height:auto;display:block}
 #shareDlg{position:fixed;inset:0;z-index:96;background:rgba(10,4,24,.85);overflow:auto;padding:10px}#shareDlg[hidden]{display:none}
+
+#call{position:fixed;inset:0;z-index:92;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#fff}
+#call[hidden]{display:none}
+#call .cbg{position:absolute;inset:0;background:linear-gradient(160deg,#1b0838,#4a1170 55%,#c2185b);transition:background .8s}
+#call .ctop{position:relative;width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px}
+#call .cname{font:400 20px/1 Anton,Impact,sans-serif;letter-spacing:1px}#call .cscene{background:#0006;border-radius:999px;padding:4px 12px;font-weight:700}
+#call .cav{position:relative;margin-top:2vh;width:min(62vw,340px);filter:drop-shadow(0 10px 30px #0008);animation:cbob 4s ease-in-out infinite}
+#call .cav svg{width:100%;height:auto;display:block;border-radius:28px;background:radial-gradient(circle at 50% 40%,#ffffff40,#ffffff08 70%)}
+#call .cav.talk{animation:cbob 1.2s ease-in-out infinite}
+#call .ceyes{animation:cblink 4.5s infinite;transform-origin:100px 98px}
+@keyframes cblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes cbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1deg)}}
+#call .cstate{text-align:center;margin-top:6px;font-weight:700;opacity:.9}
+#call .ccap{position:relative;max-width:92vw;margin-top:2vh;text-align:center;font:800 clamp(22px,5.2vw,38px)/1.25 "Atkinson Hyperlegible",Arial,sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 12px #000;-webkit-text-stroke:1px #000;min-height:2.6em}
+#call .ccap b{color:#ffe14d}
+#call .cme{position:relative;max-width:88vw;margin-top:1vh;background:#ffffff22;border-radius:16px;padding:8px 14px;font-size:18px;min-height:1.5em;text-align:center}
+#call .ccorr{position:absolute;bottom:calc(130px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3;background:#fff;color:#111;border-radius:18px;padding:14px 18px 14px 60px;max-width:86vw;font-size:19px;font-weight:700;box-shadow:0 10px 40px #000a;animation:lvpop .5s}
+#call .ccorr .cx{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#e53935;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+#call .ccorr[hidden]{display:none}
+#call .cbar{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 12px}
+#call .cbar select{width:auto;max-width:44vw}
+#call .cmic{width:84px;height:84px;border-radius:50%;border:0;font-size:36px;background:linear-gradient(135deg,#ff4fa3,#ffb347);box-shadow:0 6px 24px #0008;cursor:pointer}
+#call .cmic.on{background:linear-gradient(135deg,#3ee6c4,#1aa58a);animation:alp .8s infinite alternate}
 #printArea{display:none}
 .vmat{border-left:6px solid var(--line)}.vmat.lo{border-left-color:#ff5d6c}.vmat.mid{border-left-color:#ffb347}.vmat.hi{border-left-color:var(--ok)}
 .vchip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:3px 8px;border-radius:10px;font-weight:800;font-size:17px;border:2px solid currentColor}
@@ -274,6 +297,30 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 <button class="btn red" id="stopVoice" hidden aria-label="Ferma la voce del prof">■ Ferma la voce</button>
 <div id="dispView" hidden><div class="dbar"><button class="btn hi sm" id="dCam">Salva su CamScanner</button><button class="btn sm" id="dPrint">Stampa</button><button class="btn sm" id="dClose">Chiudi</button></div><div class="paper" id="dPaper"></div></div>
 <div id="printArea"></div>
+<div id="call" hidden>
+ <div class="cbg" id="cBg"></div>
+ <div class="ctop"><span class="cname">Mr. Cedar · English teacher</span><span class="cscene" id="cScene">Free talk</span><button class="btn sm red" id="cEnd">Chiudi</button></div>
+ <div class="cav" id="cAv"><svg viewBox="0 0 200 220" aria-label="Il prof di inglese">
+  <defs><linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a7bd5"/><stop offset="1" stop-color="#1e3c72"/></linearGradient></defs>
+  <path d="M30 220c4-46 34-62 70-62s66 16 70 62z" fill="url(#cg1)"/><path d="M84 160l16 22 16-22" fill="#fff"/><rect x="88" y="138" width="24" height="26" rx="8" fill="#e8b48f"/>
+  <ellipse cx="100" cy="96" rx="52" ry="60" fill="#f2c19c"/><ellipse cx="48" cy="100" rx="9" ry="14" fill="#e8b48f"/><ellipse cx="152" cy="100" rx="9" ry="14" fill="#e8b48f"/>
+  <path d="M46 84c-4-46 30-62 56-60 30 2 58 18 52 62-6-20-14-30-30-34-22 8-50 6-66-4-8 10-10 22-12 36z" fill="#5b3a29"/>
+  <g class="ceyes"><ellipse cx="78" cy="98" rx="7" ry="8" fill="#2b1d16"/><ellipse cx="122" cy="98" rx="7" ry="8" fill="#2b1d16"/><circle cx="80" cy="95" r="2.2" fill="#fff"/><circle cx="124" cy="95" r="2.2" fill="#fff"/></g>
+  <g fill="none" stroke="#2b1d16" stroke-width="3"><rect x="62" y="86" width="32" height="24" rx="9"/><rect x="106" y="86" width="32" height="24" rx="9"/><path d="M94 96h12"/></g>
+  <path d="M68 80q10-7 20-2M112 78q10-5 20 2" stroke="#5b3a29" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M97 104q3 14-4 16" stroke="#c98f6c" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse id="cMouth" cx="100" cy="132" rx="15" ry="3" fill="#8a2f2f"/><path d="M84 128q16 12 32 0" stroke="#8a2f2f" stroke-width="3" fill="none" stroke-linecap="round" id="cSmile"/>
+ </svg><div class="cstate" id="cState">In linea…</div></div>
+ <div class="ccorr" id="cCorr" hidden><span class="cx">✕</span><div id="cCorrTxt"></div></div>
+ <div class="ccap" id="cCap"></div>
+ <div class="cme" id="cMe"></div>
+ <div class="cbar">
+  <select id="cSel" aria-label="Situazione"><option value="free">💬 Free talk</option><option value="airport">✈️ Airport</option><option value="restaurant">🍝 Restaurant</option><option value="football">⚽ Football match</option><option value="school">🏫 First day at school</option><option value="shopping">🛍️ Shopping</option><option value="hotel">🏨 Hotel</option><option value="doctor">🩺 At the doctor</option><option value="directions">🗺️ Asking for directions</option></select>
+  <button class="cmic" id="cMic" aria-label="Parla">🎙️</button>
+  <button class="btn sm" id="cHelp">Aiuto in italiano</button>
+ </div>
+</div>
+
 <div id="shareDlg" hidden><div class="card" style="max-width:520px;margin:12vh auto;position:relative"><h3 id="shTitle">File condiviso</h3>
  <label class="f" for="shWhat">Che cos'è?</label><select id="shWhat"><option value="libro">Il libro intero (PDF completo)</option><option value="parte">Alcune pagine di un libro</option><option value="supporto">Materiale di supporto (non è il libro di testo)</option></select>
  <label class="f" for="shBook">Libro</label><select id="shBook"></select>
@@ -303,7 +350,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <label class="f" for="profScheda">Argomento</label>
    <select id="profScheda"></select>
    <div class="row" style="margin-top:12px;justify-content:space-between">
-    <label class="tog"><input type="checkbox" id="voiceOn">Parliamo a voce</label>
+    <label class="tog"><input type="checkbox" id="voiceOn">Parliamo a voce</label><button class="btn sm hi" id="callBtn" hidden>📹 Videochiamata in inglese</button>
     <div class="row"><button class="btn sm" id="dispBtn2">Rifai gli appunti di oggi</button><button class="btn sm" id="memBtn">Cosa ricorda il prof</button></div>
    </div>
    <div class="row" id="voiceSet" style="margin-top:8px" hidden><label class="hint" for="vVoice">Voce del prof</label><select id="vVoice" style="width:auto"><option value="rounded">Calda</option><option value="buttery">Morbida</option><option value="airy">Leggera</option><option value="glassy">Chiara</option></select><label class="hint" for="vRate">Velocità</label><select id="vRate" style="width:auto"><option value="0.9">Più lenta</option><option value="1">Normale</option><option value="1.1">Più veloce</option></select><button class="btn sm" id="vTry">Prova</button></div>
@@ -1106,7 +1153,7 @@ function renderProf(){
  ps.innerHTML='<option value="">Nessun argomento preciso</option>'+own.sort((a,b)=>b.updated-a.updated).map(x=>`<option value="${esc(x.id)}">${esc(x.titolo||'Senza titolo')}</option>`).join('');
  if(pId&&!own.some(x=>x.id===pId))pId='';ps.value=pId;
  $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m.id}" aria-pressed="${m.id===mode}">${m.t}</button>`).join('');
- $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();prepHome();drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
+ $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();prepHome();$('#callBtn').hidden=!(mat==='inglese'||mode==='inglese');drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
  drawChat();scrollEnd(true);
  if(!sample||busy)return;
  if(pending){const t=pending;pending='';ask(t);return}
@@ -1173,7 +1220,7 @@ async function talk(){if(!sample||busy)return;busy=true;$('#send').disabled=true
  if(msgs[msgs.length-1].role!=='user')msgs.push({role:'user',content:'(continua)'});
  ctrl=new AbortController();const live=(k===mat&&$('#voiceOn').checked)?liveSpeak():null;
  const ti=await talkImages(),c0=C(k);const web=!bp?.txt&&mat!=='organizzazione';c0.sentPg=c0.sentPg||'';const pgKey=(get(pId)?.bookId||'')+'|'+(get(pId)?.pagine||'');const pimgs=bp?.imgs?.length&&c0.sentPg!==pgKey?bp.imgs:[];
- try{const r=await ai(msgs,{images:[...pimgs,...ti.out].slice(0,8),web,complex:(C(k).qual!=='eco'&&!costCapHit())||(ti.out.length+pimgs.length>0),signal:ctrl.signal,onText:({text})=>{if(k===mat)drawChat(text);if(live&&k===mat)live.feed(text)}});const t=r.text.trim();c0.sent=[...new Set([...(c0.sent||[]),...ti.ids])].slice(-200);if(pimgs.length)c0.sentPg=pgKey;target.push({role:'assistant',content:t,t:Date.now()});saveChat(k);if(live&&k===mat)live.finish(t);else if(k===mat&&$('#voiceOn').checked)speakOut(t);if(k===mat)pauseFromProf(t);gameFromProf(t,k);routeFromProf(t,k);compitiFromProf(t,k);updMemory(k)}
+ try{const r=await ai(msgs,{images:[...pimgs,...ti.out].slice(0,8),web,complex:(C(k).qual!=='eco'&&!costCapHit())||(ti.out.length+pimgs.length>0),signal:ctrl.signal,onText:({text})=>{if(k===mat)drawChat(text);if(live&&k===mat)live.feed(text)}});const t=r.text.trim();c0.sent=[...new Set([...(c0.sent||[]),...ti.ids])].slice(-200);if(pimgs.length)c0.sentPg=pgKey;target.push({role:'assistant',content:t,t:Date.now()});saveChat(k);if(live&&k===mat)live.finish(t);else if(k===mat&&$('#voiceOn').checked)speakOut(t);if(k===mat)pauseFromProf(t);callAfterReply(t);gameFromProf(t,k);routeFromProf(t,k);compitiFromProf(t,k);updMemory(k)}
  catch(e){try{live?.finish('')}catch(x){}if(e?.name!=='AbortError'&&e?.code!=='aborted')target.push({role:'assistant',content:aiErr(e),t:Date.now(),err:1})}
  busy=false;$('#send').disabled=false;if(k===mat){drawChat();scrollEnd()}}
 async function updMemory(k){const c=C(k);const n=c.messages.length;if(!sample||n-c.memAt<8)return;c.memAt=n;
@@ -1598,14 +1645,41 @@ $('#prList').addEventListener('change',e=>{const id=e.target.dataset.ptipo2;if(!
 /* ---------- voce in diretta: il prof parla mentre scrive (frase per frase) ---------- */
 function liveSpeak(){shush();svWatch();let ptr=0,done=false,dead=false;const Q=[];let running=false,neural=neuralOn();const ctl=nCtl=new AbortController();const voice=ls.get('prof-nvoice','cedar');nOn=true;
  const fetchA=([t,g])=>window.__aiTts(t,{lang:g,voice,signal:ctl.signal}).then(b=>URL.createObjectURL(b));
- function push(seg){const L=voiceLines(seg);if(!L.length)return;if(!neural){L.forEach(l=>{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='en'?'en-GB':'it-IT';const bv=bestVoice(l.language==='en'?'en':'it');if(bv)u.voice=bv;u.rate=(l.language==='en'?0.92:1)*vz.rate*(+ls.get('prof-vrate',1));u.pitch=+ls.get('prof-vpitch',1);speechSynthesis.speak(u)});return}
+ function push(seg){const L=voiceLines(seg);if(!L.length)return;if(!neural){L.forEach(l=>{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='en'?'en-GB':'it-IT';const bv=bestVoice(l.language==='en'?'en':'it');if(bv)u.voice=bv;u.rate=(l.language==='en'?0.92:1)*vz.rate*(+ls.get('prof-vrate',1));u.pitch=+ls.get('prof-vpitch',1);u.onstart=()=>{window.__cap&&__cap(l.text)};speechSynthesis.speak(u)});return}
   for(const l of L){const it={t:l.text,g:l.language};it.p=fetchA([it.t,it.g]);it.p.catch(()=>{});Q.push(it)}run()}
  async function run(){if(running||dead)return;running=true;try{while(Q.length&&!dead){const it=Q.shift();let url;try{url=await it.p}catch(e){if(ctl.signal.aborted)return;dead=true;nOff=Date.now()+600000;neural=false;const rest=[it,...Q.splice(0)].map(x=>x.t).join(' ');push(rest);return}
-   if(ctl.signal.aborted)return;try{await playUrl(url,ctl)}catch(e){}URL.revokeObjectURL(url)}}finally{running=false;if(done&&!Q.length&&nCtl===ctl)nOn=false}}
+   if(ctl.signal.aborted)return;try{window.__cap&&__cap(it.t);await playUrl(url,ctl)}catch(e){}URL.revokeObjectURL(url)}}finally{running=false;if(done&&!Q.length&&nCtl===ctl)nOn=false}}
  const clean=t=>String(t).replace(/\[\[[^\]]*\]\]/g,'');
  return {feed(full){if(dead&&neural)return;const t=clean(full);const rest=t.slice(ptr);const re=/[.!?…](?=\s)|\n/g;let m,cut=-1;while(m=re.exec(rest))cut=m.index+1;
    const minLen=ptr===0?20:90;if(cut>=minLen||(cut>0&&rest.slice(0,cut).length>=minLen)){push(rest.slice(0,cut));ptr+=cut}},
   finish(full){const t=clean(full);if(ptr<t.length)push(t.slice(ptr));ptr=t.length;done=true;if(!Q.length&&!running&&nCtl===ctl&&neural)nOn=false}}}
+
+/* ---------- videochiamata con il prof d'inglese ---------- */
+const SCENE={free:['Free talk','linear-gradient(160deg,#1b0838,#4a1170 55%,#c2185b)',"Let's just chat: ask me about my day, football, school or my hobbies."],
+ airport:['Airport ✈️','linear-gradient(170deg,#0b3d91,#4f8fd8 50%,#cfe3ff)',"Role-play: we are at the airport. You are the check-in agent and I am a traveller going to London. Ask me for my passport, luggage and seat."],
+ restaurant:['Restaurant 🍝','linear-gradient(160deg,#3b1d0e,#a0522d 55%,#f4a460)',"Role-play: we are in a restaurant in London. You are the waiter and I order food and drinks."],
+ football:['Football match ⚽','linear-gradient(170deg,#0a3d1f,#1f8a46 55%,#7fd58f)',"Role-play: we are at a football match. You are an English fan sitting next to me: talk about the teams, the players and the game."],
+ school:['First day at school 🏫','linear-gradient(160deg,#3a2a00,#c79a00 55%,#ffe27a)',"Role-play: it's my first day at an English school. You are a classmate: introduce yourself and ask me questions."],
+ shopping:['Shopping 🛍️','linear-gradient(160deg,#4a0d3b,#c2185b 55%,#ff9ad1)',"Role-play: we are in a clothes shop in London. You are the shop assistant and I want to buy a football shirt."],
+ hotel:['Hotel 🏨','linear-gradient(160deg,#14213d,#4a6fa5 55%,#c6d7f0)',"Role-play: we are at a hotel reception. You are the receptionist and I'm checking in."],
+ doctor:['At the doctor 🩺','linear-gradient(160deg,#0d3b3b,#2a9d8f 55%,#b8f2e6)',"Role-play: we are at the doctor's. You are the doctor and I explain I hurt my knee playing football."],
+ directions:['Asking for directions 🗺️','linear-gradient(160deg,#2d1b4e,#6a4c93 55%,#c9b6e4)',"Role-play: I'm lost in London. You are a person in the street and I ask for directions to the stadium."]};
+let inCall=false,mouthT=null;
+function callOpen(){if(mat!=='inglese'){setMat('inglese')}mode='inglese';C('inglese').mode='inglese';$('#voiceOn').checked=true;try{voiceUI()}catch(e){}renderProf();
+ inCall=true;$('#call').hidden=false;$('#cCap').textContent='';$('#cMe').textContent='';$('#cState').textContent='In linea…';
+ window.__cap=t=>{if(!inCall)return;$('#cCap').innerHTML=esc(String(t).replace(/^correction\s*:\s*/i,''))};
+ clearInterval(mouthT);mouthT=setInterval(()=>{const talk=nOn&&!nAud.paused||('speechSynthesis' in window&&speechSynthesis.speaking);$('#cAv').classList.toggle('talk',talk);$('#cMouth').setAttribute('ry',talk?(3+Math.random()*10).toFixed(1):'3');$('#cSmile').style.opacity=talk?0:1;
+  const lis=dict&&dict.active();$('#cMic').classList.toggle('on',!!lis);$('#cState').textContent=busy?'Mr. Cedar sta pensando…':talk?'Mr. Cedar sta parlando':lis?'Ti ascolto… parla pure':'Tocca il microfono e parla'},120);
+ if(!chat.some(m=>m.role==='assistant'&&Date.now()-(m.t||0)<3*3600e3))callScene('free',true)}
+function callScene(k,first){const S=SCENE[k]||SCENE.free;$('#cBg').style.background=S[1];$('#cScene').textContent=S[0];
+ if(!sample){$('#noAI').hidden=false;return}if(busy)return;convo=true;ask(first?"Hi! (We are in a video call: greet me warmly in English, then start. "+S[2]+" Keep every turn short, like a real conversation.)":"(New scene) "+S[2]+" Start the scene now with your first line.")}
+function callClose(){inCall=false;convo=false;$('#call').hidden=true;clearInterval(mouthT);window.__cap=null;shush();try{dict&&dict.active()&&dict.stop()}catch(e){}}
+$('#callBtn').addEventListener('click',callOpen);
+$('#cEnd').addEventListener('click',callClose);
+$('#cSel').addEventListener('change',e=>callScene(e.target.value,false));
+$('#cMic').addEventListener('click',()=>{if(dict&&dict.active()){convo=false;dict.stop().catch(()=>{});return}shush();convo=true;dictStart('say')});
+$('#cHelp').addEventListener('click',()=>{convo=true;ask('Non ho capito: me lo spieghi in italiano in breve? Poi continuiamo in inglese.')});
+function callAfterReply(t){if(!inCall)return;const m=String(t).match(/^\s*correction\s*:\s*(.+)$/im);if(m){$('#cCorrTxt').textContent=m[1].replace(/\*\*/g,'');$('#cCorr').hidden=false;try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}clearTimeout(callAfterReply.t);callAfterReply.t=setTimeout(()=>$('#cCorr').hidden=true,6000)}}
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1695,7 +1769,7 @@ async function speakNeural(L){const Q=[];let cur='',lg=L[0].language;const S=[];
  const ctl=nCtl=new AbortController();const voice=ls.get('prof-nvoice','cedar');const fetchA=([t,g])=>window.__aiTts(t,{lang:g,voice,signal:ctl.signal}).then(b=>URL.createObjectURL(b));
  let next=fetchA(Q[0]);next.catch(()=>{});$('#stopVoice').hidden=false;nOn=true;
  try{for(let i=0;i<Q.length;i++){const url=await next;if(ctl.signal.aborted)return;if(i+1<Q.length){next=fetchA(Q[i+1]);next.catch(()=>{})}
-  await playUrl(url,ctl);URL.revokeObjectURL(url);if(ctl.signal.aborted)return}}
+  window.__cap&&__cap(Q[i][0]);await playUrl(url,ctl);URL.revokeObjectURL(url);if(ctl.signal.aborted)return}}
  finally{if(nCtl===ctl)nOn=false}}
 var svT=null;function svWatch(){clearInterval(svT);$('#stopVoice').hidden=false;let idle=0;svT=setInterval(()=>{const on=nOn||('speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending));idle=on?0:idle+1;if(idle>=3){clearInterval(svT);$('#stopVoice').hidden=true;if(convo&&!busy&&location.hash.replace('#','')in{'':1,prof:1}&&dict&&!dict.active())setTimeout(()=>{if(convo&&!busy&&!dict.active())dictStart('say')},300)}},500)}
 function speakOut(text,lang){const L=voiceLines(text,lang);if(!L.length)return;shush();svWatch();
@@ -1930,7 +2004,7 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
 (async()=>{sample=await use('sample');if(sample){try{imgOK=!!(await sample.limits?.())?.images}catch(e){imgOK=false}}if(!sample)$('#noAI').hidden=false;const v=location.hash.slice(1);if(v==='prof'||!v)renderProf()})();
 (async()=>{dict=await use('dictation');if(!dict){voiceUI();return}
  const dT=()=>dTarget==='esp'?$('#eText'):dTarget==='lez'?$('#lRaw'):$('#say');
- dict.onFinal(({text,endOfTurn})=>{const t=dT();t.value=t.value?t.value+text:text.trimStart();if(dTarget==='esp')eLive();
+ dict.onFinal(({text,endOfTurn})=>{const t=dT();t.value=t.value?t.value+text:text.trimStart();if(inCall)$('#cMe').textContent=t.value;if(dTarget==='esp')eLive();
   if(endOfTurn&&convo&&dTarget==='say'&&t.value.trim()){dict.stop().catch(()=>{});setTimeout(()=>{if(!busy)$('#send').click()},150)}});
  dict.onPartial(({text})=>{const t=dT();t.placeholder=text||'…'});
  dict.onState(({state,reason})=>{const on=state==='listening'||state==='starting';
