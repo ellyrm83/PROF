@@ -13,7 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js?v=8"></script>
-<script src="adapter.js?v=10"></script>
+<script src="adapter.js?v=11"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -1171,10 +1171,10 @@ async function talk(){if(!sample||busy)return;busy=true;$('#send').disabled=true
  const bp=await bookPages(get(pId));
  const msgs=[{role:'user',content:sys()+(bp?.txt?'\n\n'+bp.txt:'')+($('#voiceOn').checked?'\n\nORA STATE PARLANDO A VOCE: frasi brevi e naturali, niente simboli o elenchi.':'')+'\n\nInizia tu con il primo messaggio.'},...apiMsgs(target)];
  if(msgs[msgs.length-1].role!=='user')msgs.push({role:'user',content:'(continua)'});
- ctrl=new AbortController();
+ ctrl=new AbortController();const live=(k===mat&&$('#voiceOn').checked)?liveSpeak():null;
  const ti=await talkImages(),c0=C(k);const web=!bp?.txt&&mat!=='organizzazione';c0.sentPg=c0.sentPg||'';const pgKey=(get(pId)?.bookId||'')+'|'+(get(pId)?.pagine||'');const pimgs=bp?.imgs?.length&&c0.sentPg!==pgKey?bp.imgs:[];
- try{const r=await ai(msgs,{images:[...pimgs,...ti.out].slice(0,8),web,complex:(C(k).qual!=='eco'&&!costCapHit())||(ti.out.length+pimgs.length>0),signal:ctrl.signal,onText:({text})=>{if(k===mat)drawChat(text)}});const t=r.text.trim();c0.sent=[...new Set([...(c0.sent||[]),...ti.ids])].slice(-200);if(pimgs.length)c0.sentPg=pgKey;target.push({role:'assistant',content:t,t:Date.now()});saveChat(k);if(k===mat&&$('#voiceOn').checked)speakOut(t);if(k===mat)pauseFromProf(t);gameFromProf(t,k);routeFromProf(t,k);compitiFromProf(t,k);updMemory(k)}
- catch(e){if(e?.name!=='AbortError'&&e?.code!=='aborted')target.push({role:'assistant',content:aiErr(e),t:Date.now(),err:1})}
+ try{const r=await ai(msgs,{images:[...pimgs,...ti.out].slice(0,8),web,complex:(C(k).qual!=='eco'&&!costCapHit())||(ti.out.length+pimgs.length>0),signal:ctrl.signal,onText:({text})=>{if(k===mat)drawChat(text);if(live&&k===mat)live.feed(text)}});const t=r.text.trim();c0.sent=[...new Set([...(c0.sent||[]),...ti.ids])].slice(-200);if(pimgs.length)c0.sentPg=pgKey;target.push({role:'assistant',content:t,t:Date.now()});saveChat(k);if(live&&k===mat)live.finish(t);else if(k===mat&&$('#voiceOn').checked)speakOut(t);if(k===mat)pauseFromProf(t);gameFromProf(t,k);routeFromProf(t,k);compitiFromProf(t,k);updMemory(k)}
+ catch(e){try{live?.finish('')}catch(x){}if(e?.name!=='AbortError'&&e?.code!=='aborted')target.push({role:'assistant',content:aiErr(e),t:Date.now(),err:1})}
  busy=false;$('#send').disabled=false;if(k===mat){drawChat();scrollEnd()}}
 async function updMemory(k){const c=C(k);const n=c.messages.length;if(!sample||n-c.memAt<8)return;c.memAt=n;
  const recent=c.messages.slice(-24).filter(m=>m.role!=='note'&&!m.hidden&&!m.err).map(m=>(m.role==='assistant'?'Prof: ':'Adriano: ')+m.content).join('\n').slice(-12000);
@@ -1594,6 +1594,18 @@ $('#prList').addEventListener('click',e=>{const b=e.target.closest('button');if(
  if(b.dataset.pp)prepStart(c,false);else if(b.dataset.psim)prepStart(c,true);else if(b.dataset.pdel2){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sicuro?';return}compiti=compiti.filter(x=>x.id!==id);saveCompiti();renderPrepara()}});
 $('#prNext').addEventListener('click',e=>{if(e.target.id!=='prGo'&&e.target.id!=='prSim')return;const c=compiti.find(x=>x.id===$('#prSel').value);if(c)prepStart(c,e.target.id==='prSim')});
 $('#prList').addEventListener('change',e=>{const id=e.target.dataset.ptipo2;if(!id)return;const c=compiti.find(x=>x.id===id);if(!c)return;c.prova=e.target.value;saveCompiti();renderPrepara()});
+
+/* ---------- voce in diretta: il prof parla mentre scrive (frase per frase) ---------- */
+function liveSpeak(){shush();svWatch();let ptr=0,done=false,dead=false;const Q=[];let running=false,neural=neuralOn();const ctl=nCtl=new AbortController();const voice=ls.get('prof-nvoice','cedar');nOn=true;
+ const fetchA=([t,g])=>window.__aiTts(t,{lang:g,voice,signal:ctl.signal}).then(b=>URL.createObjectURL(b));
+ function push(seg){const L=voiceLines(seg);if(!L.length)return;if(!neural){L.forEach(l=>{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='en'?'en-GB':'it-IT';const bv=bestVoice(l.language==='en'?'en':'it');if(bv)u.voice=bv;u.rate=(l.language==='en'?0.92:1)*vz.rate*(+ls.get('prof-vrate',1));u.pitch=+ls.get('prof-vpitch',1);speechSynthesis.speak(u)});return}
+  for(const l of L){const it={t:l.text,g:l.language};it.p=fetchA([it.t,it.g]);it.p.catch(()=>{});Q.push(it)}run()}
+ async function run(){if(running||dead)return;running=true;try{while(Q.length&&!dead){const it=Q.shift();let url;try{url=await it.p}catch(e){if(ctl.signal.aborted)return;dead=true;nOff=Date.now()+600000;neural=false;const rest=[it,...Q.splice(0)].map(x=>x.t).join(' ');push(rest);return}
+   if(ctl.signal.aborted)return;try{await playUrl(url,ctl)}catch(e){}URL.revokeObjectURL(url)}}finally{running=false;if(done&&!Q.length&&nCtl===ctl)nOn=false}}
+ const clean=t=>String(t).replace(/\[\[[^\]]*\]\]/g,'');
+ return {feed(full){if(dead&&neural)return;const t=clean(full);const rest=t.slice(ptr);const re=/[.!?…](?=\s)|\n/g;let m,cut=-1;while(m=re.exec(rest))cut=m.index+1;
+   const minLen=ptr===0?20:90;if(cut>=minLen||(cut>0&&rest.slice(0,cut).length>=minLen)){push(rest.slice(0,cut));ptr+=cut}},
+  finish(full){const t=clean(full);if(ptr<t.length)push(t.slice(ptr));ptr=t.length;done=true;if(!Q.length&&!running&&nCtl===ctl&&neural)nOn=false}}}
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1679,13 +1691,13 @@ function playUrl(url,ctl){return new Promise((res,rej)=>{let started=false;const
  nAud.onplaying=()=>{started=true};nAud.onended=done;nAud.onerror=()=>{nAud.onended=nAud.onerror=nAud.onplaying=null;rej({code:'play'})};
  ctl.signal.addEventListener('abort',()=>{nAud.pause();done()});nAud.src=url;
  nAud.play().catch(e=>{setTimeout(()=>{if(started||!nAud.paused)return;nAud.onended=nAud.onerror=nAud.onplaying=null;rej({code:e?.name==='NotAllowedError'?'no_gesture':'play'})},400)})})}
-async function speakNeural(L){const Q=[];let cur='',lg=L[0].language;for(const l of L){if(l.language!==lg||(cur+' '+l.text).length>700){if(cur)Q.push([cur,lg]);cur='';lg=l.language}cur+=(cur?'\n':'')+l.text}if(cur)Q.push([cur,lg]);
+async function speakNeural(L){const Q=[];let cur='',lg=L[0].language;const S=[];for(const l of L)for(const x of String(l.text).split(/(?<=[.!?…:;])\s+/))if(x.trim())S.push({text:x,language:l.language});for(const l of S){const lim=Q.length?600:180;if(l.language!==lg||(cur&&(cur+' '+l.text).length>lim)){if(cur)Q.push([cur,lg]);cur='';lg=l.language}cur+=(cur?' ':'')+l.text}if(cur)Q.push([cur,lg]);
  const ctl=nCtl=new AbortController();const voice=ls.get('prof-nvoice','cedar');const fetchA=([t,g])=>window.__aiTts(t,{lang:g,voice,signal:ctl.signal}).then(b=>URL.createObjectURL(b));
  let next=fetchA(Q[0]);next.catch(()=>{});$('#stopVoice').hidden=false;nOn=true;
  try{for(let i=0;i<Q.length;i++){const url=await next;if(ctl.signal.aborted)return;if(i+1<Q.length){next=fetchA(Q[i+1]);next.catch(()=>{})}
   await playUrl(url,ctl);URL.revokeObjectURL(url);if(ctl.signal.aborted)return}}
  finally{if(nCtl===ctl)nOn=false}}
-var svT=null;function svWatch(){clearInterval(svT);$('#stopVoice').hidden=false;let idle=0;svT=setInterval(()=>{const on=nOn||('speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending));idle=on?0:idle+1;if(idle>=3){clearInterval(svT);$('#stopVoice').hidden=true}},500)}
+var svT=null;function svWatch(){clearInterval(svT);$('#stopVoice').hidden=false;let idle=0;svT=setInterval(()=>{const on=nOn||('speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending));idle=on?0:idle+1;if(idle>=3){clearInterval(svT);$('#stopVoice').hidden=true;if(convo&&!busy&&location.hash.replace('#','')in{'':1,prof:1}&&dict&&!dict.active())setTimeout(()=>{if(convo&&!busy&&!dict.active())dictStart('say')},300)}},500)}
 function speakOut(text,lang){const L=voiceLines(text,lang);if(!L.length)return;shush();svWatch();
  if(neuralOn()){speakNeural(L).catch(e=>{if(e?.name==='AbortError'||nCtl?.signal.aborted)return;
   if(e?.code==='no_gesture'){toast('Tocca "Ascolta" per sentire il prof');return}
@@ -1696,14 +1708,15 @@ function speakDevice(L){
  if(tts){tts.speak(L,{voice:vz.voice,rate:(mode==='inglese'?0.92:1)*vz.rate}).catch(e=>{if(e?.code==='not_granted'){tts=null;toast('Voce disattivata per questa app')}else if(e?.code==='no_gesture')toast('Tocca "Ascolta" per sentire il prof')});return}
  if('speechSynthesis' in window){const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();try{ss.resume()}catch(e){}L.forEach(l=>{const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='en'?'en-GB':'it-IT';const bv=bestVoice(l.language==='en'?'en':'it');if(bv)u.voice=bv;u.rate=(l.language==='en'?0.92:1)*vz.rate*(+ls.get('prof-vrate',1));u.pitch=+ls.get('prof-vpitch',1);u.onerror=ev=>{if(ev.error!=='interrupted'&&ev.error!=='canceled')toast('La voce non parte: controlla il volume e che il telefono non sia in silenzioso')};u.onstart=()=>$('#stopVoice').hidden=false;u.onend=()=>{if(!speechSynthesis.speaking)$('#stopVoice').hidden=true};speechSynthesis.speak(u)})}}
 function shush(){clearInterval(svT);try{nCtl?.abort();nAud.pause()}catch(e){}nOn=false;tts?.stop().catch(()=>{});if('speechSynthesis' in window)speechSynthesis.cancel();$('#stopVoice').hidden=true}
-$('#stopVoice').addEventListener('click',shush);
+$('#stopVoice').addEventListener('click',()=>{shush();if(convo&&dict&&!dict.active())setTimeout(()=>dictStart('say'),200)});
 function voiceUI(){const on=$('#voiceOn').checked;$('#voiceSet').hidden=!on||!canSpeak();$('#vVoice').hidden=$('#vVoice').previousElementSibling.hidden=!tts;$('#talk').hidden=!(on&&dict);$('#mic').hidden=!dict;const h=$('#voiceHint');
  h.hidden=!on||!!dict;h.textContent='Per rispondere a voce tocca il microfono della tastiera, parla, poi invia. Il prof ti risponde ad alta voce.';ls.set('prof-voice',on)}
 $('#voiceOn').addEventListener('change',()=>{if(!$('#voiceOn').checked)shush();voiceUI()});
 $('#voiceOn').checked=!!ls.get('prof-voice',false);
 function dictStart(target){if(!dict)return false;dTarget=target;shush();const p=(target==='say'&&mode==='inglese')?dict.start({language:'en'}):dict.start();
  p.catch(e=>{if(e?.code==='not_granted'){dict=null;voiceUI();toast('Microfono non consentito: usa quello della tastiera')}else if(e?.code==='unavailable')toast('Dettatura non disponibile qui: usa il microfono della tastiera');else if(e?.code!=='stopped')toast('Microfono non disponibile, riprova')});return true}
-function micToggle(){if(!dict)return;if(dict.active()){dict.stop().catch(()=>{});return}dictStart('say')}
+let convo=false;
+function micToggle(){if(!dict)return;if(micToggle.lock&&Date.now()-micToggle.lock<600)return;micToggle.lock=Date.now();if(dict.active()){convo=false;$('#mic').classList.remove('live');dict.stop().catch(()=>{});return}$('#mic').classList.add('live');$('#say').placeholder='Ti ascolto…';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}convo=!!$('#voiceOn')?.checked;if(convo)toast('Conversazione a voce: parla, quando fai una pausa il prof risponde. Tocca il microfono per smettere.');dictStart('say')}
 $('#mic').addEventListener('click',micToggle);$('#talk').addEventListener('click',micToggle);
 
 /* ---------- concentrazione ---------- */
@@ -1917,7 +1930,8 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
 (async()=>{sample=await use('sample');if(sample){try{imgOK=!!(await sample.limits?.())?.images}catch(e){imgOK=false}}if(!sample)$('#noAI').hidden=false;const v=location.hash.slice(1);if(v==='prof'||!v)renderProf()})();
 (async()=>{dict=await use('dictation');if(!dict){voiceUI();return}
  const dT=()=>dTarget==='esp'?$('#eText'):dTarget==='lez'?$('#lRaw'):$('#say');
- dict.onFinal(({text})=>{const t=dT();t.value=t.value?t.value+text:text.trimStart();if(dTarget==='esp')eLive()});
+ dict.onFinal(({text,endOfTurn})=>{const t=dT();t.value=t.value?t.value+text:text.trimStart();if(dTarget==='esp')eLive();
+  if(endOfTurn&&convo&&dTarget==='say'&&t.value.trim()){dict.stop().catch(()=>{});setTimeout(()=>{if(!busy)$('#send').click()},150)}});
  dict.onPartial(({text})=>{const t=dT();t.placeholder=text||'…'});
  dict.onState(({state,reason})=>{const on=state==='listening'||state==='starting';
   if(dTarget==='say'){$('#mic').classList.toggle('live',on);$('#talk').textContent=on?'Ho finito, invia':'Tocca e parla';$('#talk').classList.toggle('live',on);

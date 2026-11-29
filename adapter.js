@@ -98,35 +98,54 @@
   // microfono "intelligente": registra a pezzi e fa trascrivere a OpenAI (capisce italiano e inglese); se non va, usa quello del browser
   function cloudDictation(fallback) {
     if (!AI || !window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fallback;
-    let stream = null, rec = null, want = false, state = "idle", useFb = false, queue = Promise.resolve(), segT = null, stopRes = null;
+    // Ascolta con "orecchio": registra solo quando parli e manda la frase appena fai una pausa (niente invii di silenzio)
+    let stream = null, rec = null, want = false, state = "idle", useFb = false, queue = Promise.resolve(), stopRes = null, actx = null, an = null, vadT = null, opts = {}, relT = null;
+    // il microfono resta "caldo" per 2 minuti dopo l'uso: la volta dopo parte all'istante
+    function release() { clearTimeout(relT); relT = setTimeout(() => { if (want) return; try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; try { actx && actx.close(); } catch (e) {} actx = an = null; }, 120000); }
     const H = { p: new Set(), f: new Set(), s: new Set() };
     const emit = (k, v) => H[k].forEach(f => { try { f(v); } catch (e) {} });
     const set = (s, reason) => { state = s; emit("s", reason ? { state: s, reason } : { state: s }); };
     const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
-    async function send(blob) {
-      if (blob.size < 2500) return;
+    const ECO = /studente italiano|parla con il suo professore|english speaking practice|trascrivi esattamente|senza tradurre|sottotitoli|grazie per la visione|amara\.org|iscriviti al canale/i;
+    async function send(blob, endOfTurn) {
+      if (blob.size < 2500 || !blob.__speech) return;
       const token = await auth.currentUser.getIdToken();
       const r = await fetch(AI.replace(/\/$/, "") + "/stt", { method: "POST", headers: { "Content-Type": blob.type || mime || "audio/webm", Authorization: "Bearer " + token }, body: blob });
       if (!r.ok) throw { code: r.status === 503 ? "nokey" : "unavailable" };
-      const j = await r.json(); const t = String(j.text || "").trim(); try { window.__usage && window.__usage({ kind: "micro", sec: blob.__sec || 12 }); } catch (e) {}
-      if (t && !/^(sottotitoli|grazie per la visione|amara\.org)/i.test(t)) emit("f", { text: " " + t });
+      const j = await r.json(); const t = String(j.text || "").trim(); try { window.__usage && window.__usage({ kind: "micro", sec: blob.__sec || 5 }); } catch (e) {}
+      if (t && t.length > 1 && !ECO.test(t)) emit("f", { text: " " + t, endOfTurn });
     }
+    function level() { if (!an) return 0; const a = new Float32Array(an.fftSize); an.getFloatTimeDomainData(a); let s2 = 0; for (const x of a) s2 += x * x; return Math.sqrt(s2 / a.length); }
     function segment() {
       const chunks = []; const r = rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      let speech = false, lastVoice = 0, speechMs = 0, floor = 0.006; const t0 = Date.now();
       r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      const t0 = Date.now(); r.onstop = () => { const blob = new Blob(chunks, { type: r.mimeType || mime || "audio/webm" }); blob.__sec = (Date.now() - t0) / 1000;
-        emit("p", { text: "…sto capendo" });
-        queue = queue.then(() => send(blob)).catch(e => { if (e && e.code === "nokey" && fallback) { useFb = true; } }).then(() => { if (!want) emit("p", { text: "" }); });
-        if (want) segment(); else { stream.getTracks().forEach(t => t.stop()); stream = null; queue.then(() => { set("idle", "stopped"); if (stopRes) { stopRes(); stopRes = null; } }); } };
-      r.start(); emit("p", { text: "Ti ascolto…" });
-      clearTimeout(segT); segT = setTimeout(() => { if (want && r.state === "recording") r.stop(); }, 12000);
+      r.onstop = () => { clearInterval(vadT); const blob = new Blob(chunks, { type: r.mimeType || mime || "audio/webm" }); blob.__sec = (Date.now() - t0) / 1000; blob.__speech = speech && speechMs > 250;
+        if (blob.__speech) emit("p", { text: "…sto capendo" });
+        queue = queue.then(() => send(blob, r.__end)).catch(e => { if (e && e.code === "nokey" && fallback) { useFb = true; } }).then(() => { if (want) emit("p", { text: "Ti ascolto…" }); else emit("p", { text: "" }); });
+        if (want) segment(); else { release(); queue.then(() => { set("idle", "stopped"); if (stopRes) { stopRes(); stopRes = null; } }); } };
+      r.start(250); emit("p", { text: "Ti ascolto…" });
+      let last = Date.now();
+      vadT = setInterval(() => { const now = Date.now(), dt = now - last; last = now; const l = level();
+        if (!speech) floor = floor * 0.95 + Math.min(l, 0.05) * 0.05;
+        const voice = l > Math.max(0.018, floor * 3);
+        if (voice) { speech = true; lastVoice = now; speechMs += dt; }
+        const len = now - t0;
+        if (speech && now - lastVoice > (opts.pause || 1100) && r.state === "recording") { r.__end = true; r.stop(); }
+        else if (!speech && len > 15000 && r.state === "recording") r.stop();
+        else if (len > 45000 && r.state === "recording") r.stop();
+      }, 80);
     }
     const api = {
-      async start(o) { if (useFb && fallback) return fallback.start(o);
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-        catch (e) { return Promise.reject({ code: e && e.name === "NotAllowedError" ? "not_granted" : "unavailable" }); }
-        want = true; set("listening"); segment(); },
-      stop() { if (useFb && fallback && fallback.active()) return fallback.stop(); want = false; clearTimeout(segT);
+      async start(o) { opts = o || {}; if (useFb && fallback) return fallback.start(o);
+        clearTimeout(relT); set("listening");
+        if (!stream || !stream.getTracks().some(t => t.readyState === "live")) {
+          try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+          catch (e) { set("idle", "error"); return Promise.reject({ code: e && e.name === "NotAllowedError" ? "not_granted" : "unavailable" }); }
+          try { actx = new (window.AudioContext || window.webkitAudioContext)(); const src = actx.createMediaStreamSource(stream); an = actx.createAnalyser(); an.fftSize = 1024; src.connect(an); } catch (e) { an = null; }
+        } else { try { actx && actx.state === "suspended" && actx.resume(); } catch (e) {} }
+        want = true; segment(); },
+      stop() { if (useFb && fallback && fallback.active()) return fallback.stop(); want = false; clearInterval(vadT);
         if (!rec || rec.state !== "recording") { set("idle", "stopped"); return Promise.resolve(); }
         set("finishing"); return new Promise(r => { stopRes = r; try { rec.stop(); } catch (e) { r(); } }); },
       active: () => (useFb && fallback ? fallback.active() : state !== "idle"),
