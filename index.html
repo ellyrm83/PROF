@@ -312,7 +312,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <button class="btn sm" id="older" hidden style="margin-top:6px">Mostra i messaggi più vecchi</button>
   <div id="noAI" class="card note" hidden>Il prof non riesce a rispondere: controlla la connessione. Se il problema resta, il servizio del prof va configurato (LEGGIMI, passo 6).</div>
   <div class="chat" id="chat" aria-live="polite"></div>
-  <div class="row" style="justify-content:center;margin:6px 0 4px"><button class="btn hi" id="dispBtn" style="font-size:19px;padding:12px 26px">■ Fine sessione · appunti da stampare</button></div>
+  <div class="row" style="justify-content:center;margin:6px 0 4px"><button class="btn hi" id="dispBtn" style="font-size:19px;padding:12px 26px">■ Fine sessione · appunti da stampare</button><button class="btn" id="camLast" hidden>Ultima dispensa → CamScanner</button></div>
   <div class="row" id="quick"><button class="chip" data-q="Ok, vai avanti.">Vai avanti</button><button class="chip" data-q="(Alzo la mano) Prof, ho una domanda: ">Alzo la mano</button><button class="chip" data-q="Non ho capito, me lo rispieghi in modo più semplice?">Non ho capito</button><button class="chip" data-q="Mi fai un esempio concreto?">Un esempio</button><button class="chip" data-q="Dove trovo questo argomento nel mio libro?">Dov'è nel libro?</button></div>
   <div class="thumbs" id="pend"></div>
   <button class="btn hi big" id="talk" hidden style="margin-top:8px">Tocca e parla</button>
@@ -1079,7 +1079,7 @@ function renderProf(){
  ps.innerHTML='<option value="">Nessun argomento preciso</option>'+own.sort((a,b)=>b.updated-a.updated).map(x=>`<option value="${esc(x.id)}">${esc(x.titolo||'Senza titolo')}</option>`).join('');
  if(pId&&!own.some(x=>x.id===pId))pId='';ps.value=pId;
  $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m.id}" aria-pressed="${m.id===mode}">${m.t}</button>`).join('');
- $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
+ $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
  drawChat();scrollEnd(true);
  if(!sample||busy)return;
  if(pending){const t=pending;pending='';ask(t);return}
@@ -1541,6 +1541,9 @@ async function sendToCam(d){const b=$('#dCam');const old=b?.textContent;if(b){b.
   else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('PDF salvato in Download: in CamScanner tocca Importa e sceglilo')}}
  catch(e){toast('Non riesco a preparare il PDF: riprova')}finally{if(b){b.disabled=false;b.textContent=old}}}
 $('#dCam').addEventListener('click',()=>{if(dCur)sendToCam(dCur)});
+
+function drawCamLast(){const b=$('#camLast');if(!b)return;const d=dispense.filter(x=>x.mat===mat).sort((a,c)=>c.date-a.date)[0];b.hidden=!d;b.dataset.id=d?.id||''}
+$('#camLast').addEventListener('click',e=>{const d=dispense.find(x=>x.id===e.currentTarget.dataset.id);if(d)sendToCam(d)});
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1576,7 +1579,7 @@ LEZIONE:
 ${conv}`;
  try{const r=await ai(pr,{complex:true});const html=cleanHTML(r.text);if(!html.trim())throw {message:'vuoto'};
   const t=(new DOMParser().parseFromString(html,'text/html').querySelector('h1')?.textContent||'Appunti di '+matName(mat)).trim();
-  const d={id:'d'+now.toString(36),mat,titolo:t.slice(0,120),html,date:now,schedaId:sc?.id||''};dispense.unshift(d);saveDisp(d);note('Fine sessione: appunti da stampare pronti ('+d.titolo+'). Li trovi anche in Schede → Il mio quaderno.');drawChat();openDisp(d.id);setTimeout(()=>levelUp('SESSIONE COMPLETATA','BRAVO!',`Oggi hai studiato ${matName(mat)}: i tuoi appunti sono pronti da stampare.`,3),300)}
+  const d={id:'d'+now.toString(36),mat,titolo:t.slice(0,120),html,date:now,schedaId:sc?.id||''};dispense.unshift(d);saveDisp(d);drawCamLast();note('Fine sessione: appunti da stampare pronti ('+d.titolo+'). Li trovi anche in Schede → Il mio quaderno.');drawChat();openDisp(d.id);setTimeout(()=>levelUp('SESSIONE COMPLETATA','BRAVO!',`Oggi hai studiato ${matName(mat)}: i tuoi appunti sono pronti da stampare.`,3),300)}
  catch(e){toast(aiErr(e))}finally{b.disabled=false;b.textContent='■ Fine sessione · appunti da stampare'}}
 function openDisp(id){const d=dispense.find(x=>x.id===id);if(!d)return;dCur=d;$('#dPaper').innerHTML=d.html;$('#dispView').hidden=false;shush()}
 function printDisp(d){$('#printArea').innerHTML='<div class="paper">'+d.html+'</div>';setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile qui')}},60)}
