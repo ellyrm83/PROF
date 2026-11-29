@@ -66,6 +66,7 @@
     const token = await auth.currentUser.getIdToken();
     const r = await fetch(AI.replace(/\/$/, "") + "/tts", { method: "POST", signal: o.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text, lang: o.lang || "it", voice: o.voice || "" }) });
     if (!r.ok) throw { code: r.status === 402 ? "credit" : "unavailable", message: "HTTP " + r.status + " · " + (await r.text().catch(() => "")).slice(0, 160) };
+    try { window.__usage && window.__usage({ kind: "voce", chars: String(text).length }); } catch (e) {}
     return await r.blob();
   };
   async function sample(input, opts = {}) {
@@ -80,13 +81,15 @@
     try { r = await fetch(AI, { method: "POST", signal: opts.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ tier: opts.modelTier || "default", messages: msgs, stream: true, web: !!opts.web }) }); }
     catch (e) { if (e && e.name === "AbortError") throw e; throw { code: "unavailable", message: "rete" }; }
     if (!r.ok) { const code = r.status === 402 ? "credit" : r.status === 429 ? "rate_limited" : r.status === 401 || r.status === 403 ? "not_granted" : "unavailable"; let t = await r.text().catch(() => ""); try { const j = JSON.parse(t); t = j.errore ? (j.stato ? "Anthropic " + j.stato + ": " : "") + j.errore : j.error ? "Anthropic: " + (j.error.type || "") + " – " + (j.error.message || "") : t; } catch (e) {} t = "HTTP " + r.status + " · " + String(t).slice(0, 220); throw { code, message: t }; }
-    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", text = "", stop = "";
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", text = "", stop = ""; const usage = { tier: opts.modelTier || "default", tag: opts.tag || "" };
     for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
       let i; while ((i = buf.indexOf("\n\n")) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i + 2);
         const line = ev.split("\n").find(l => l.startsWith("data:")); if (!line) continue; let d; try { d = JSON.parse(line.slice(5)); } catch (e) { continue; }
         if (d.type === "content_block_delta" && d.delta && d.delta.type === "text_delta") { text += d.delta.text; if (opts.onText) try { opts.onText({ text, delta: d.delta.text }); } catch (e) {} }
-        else if (d.type === "message_delta" && d.delta) stop = d.delta.stop_reason || stop;
+        else if (d.type === "message_start" && d.message) { usage.model = d.message.model || ""; Object.assign(usage, d.message.usage || {}); }
+        else if (d.type === "message_delta" && d.delta) { stop = d.delta.stop_reason || stop; if (d.usage) { usage.output_tokens = d.usage.output_tokens || usage.output_tokens; const st = d.usage.server_tool_use; if (st && st.web_search_requests) usage.web = st.web_search_requests; } }
         else if (d.type === "error") throw { code: d.error && d.error.type === "overloaded_error" ? "rate_limited" : "unavailable", message: d.error && d.error.message }; } }
+    try { window.__usage && window.__usage({ kind: "testo", ...usage }); } catch (e) {}
     return { text, truncated: stop === "max_tokens" };
   }
   sample.limits = async () => ({ images: true });
@@ -105,13 +108,13 @@
       const token = await auth.currentUser.getIdToken();
       const r = await fetch(AI.replace(/\/$/, "") + "/stt", { method: "POST", headers: { "Content-Type": blob.type || mime || "audio/webm", Authorization: "Bearer " + token }, body: blob });
       if (!r.ok) throw { code: r.status === 503 ? "nokey" : "unavailable" };
-      const j = await r.json(); const t = String(j.text || "").trim();
+      const j = await r.json(); const t = String(j.text || "").trim(); try { window.__usage && window.__usage({ kind: "micro", sec: blob.__sec || 12 }); } catch (e) {}
       if (t && !/^(sottotitoli|grazie per la visione|amara\.org)/i.test(t)) emit("f", { text: " " + t });
     }
     function segment() {
       const chunks = []; const r = rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      r.onstop = () => { const blob = new Blob(chunks, { type: r.mimeType || mime || "audio/webm" });
+      const t0 = Date.now(); r.onstop = () => { const blob = new Blob(chunks, { type: r.mimeType || mime || "audio/webm" }); blob.__sec = (Date.now() - t0) / 1000;
         emit("p", { text: "…sto capendo" });
         queue = queue.then(() => send(blob)).catch(e => { if (e && e.code === "nokey" && fallback) { useFb = true; } }).then(() => { if (!want) emit("p", { text: "" }); });
         if (want) segment(); else { stream.getTracks().forEach(t => t.stop()); stream = null; queue.then(() => { set("idle", "stopped"); if (stopRes) { stopRes(); stopRes = null; } }); } };

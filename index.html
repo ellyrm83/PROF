@@ -13,7 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js?v=8"></script>
-<script src="adapter.js?v=9"></script>
+<script src="adapter.js?v=10"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -558,7 +558,11 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <div class="wrap">
   <div class="card" id="pinBox"></div>
   <div id="setBox" hidden>
-   <div class="card"><h3>Qualità del prof</h3><p class="hint">Economica (Haiku) costa circa venti volte meno. Alta (Sonnet) ragiona come un vero professore: più preciso nelle spiegazioni, negli esercizi e nelle correzioni. Foto, indici, dispense e correzione finale dell'esposizione usano sempre la qualità alta.</p><div class="row" style="margin-bottom:8px"><button class="btn sm hi" data-qset="liceo">Liceo: alta nelle materie di indirizzo</button><button class="btn sm" data-qset="alta">Tutto alta</button><button class="btn sm" data-qset="eco">Tutto economica</button></div><div id="setQual"></div></div>
+   <div class="card" id="costCard"><h3>Consumi e costi</h3><p class="hint">Calcolati da PROF a ogni risposta con i prezzi ufficiali (Anthropic per il prof, OpenAI per voce e microfono), sommati su tutti i dispositivi. Il conteggio ufficiale è su console.anthropic.com e platform.openai.com.</p>
+    <div id="costBox"><p class="mute">Calcolo…</p></div>
+    <div class="row" style="gap:10px;margin-top:10px;align-items:flex-end"><div style="flex:1 1 150px"><label class="f" for="capEur">Tetto di spesa al mese (€)</label><input type="number" id="capEur" min="0" step="1" placeholder="es. 40"></div><label class="tog" style="flex:2 1 220px"><input type="checkbox" id="capAuto">Raggiunto il tetto, passa da solo alla qualità economica fino a fine mese</label></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="costRefresh">Aggiorna</button></div></div>
+   <div class="card"><h3>Qualità del prof</h3><p class="hint">Economica (Haiku) costa circa venti volte meno. Alta (Sonnet) ragiona come un vero professore: più preciso nelle spiegazioni, negli esercizi e nelle correzioni. Foto, indici, dispense e correzione finale dell'esposizione usano sempre la qualità alta.</p><div class="row" style="margin-bottom:8px"><button class="btn sm hi" data-qset="alta">Tutto alta (consigliato)</button><button class="btn sm" data-qset="liceo">Alta solo nelle materie di indirizzo</button><button class="btn sm" data-qset="eco">Tutto economica</button></div><div id="setQual"></div></div>
    <div class="card"><h3>Voce naturale</h3><p class="hint">Voce realistica di OpenAI, come una persona vera (circa 1,5 centesimi al minuto di parlato). Se non è collegata o il credito finisce, il prof usa la voce del dispositivo qui sotto.</p>
     <label class="tog"><input type="checkbox" id="nvOn">Usa la voce naturale</label>
     <label class="f" for="nvVoice">Voce</label><select id="nvVoice"><option value="cedar">Cedar · maschile, calda</option><option value="ash">Ash · maschile, chiara</option><option value="verse">Verse · maschile, espressiva</option><option value="echo">Echo · maschile, tranquilla</option><option value="marin">Marin · femminile, naturale</option><option value="coral">Coral · femminile, allegra</option><option value="sage">Sage · femminile, calma</option><option value="ballad">Ballad · morbida</option></select>
@@ -755,7 +759,7 @@ const thumbHTML=(m,i,del)=>`<button class="thumb" data-view="${i}" aria-label="A
 function lightbox(m){const d=document.createElement('div');d.className='lightbox';d.innerHTML='<img alt=""><button class="btn hi sm">Chiudi</button>';document.body.appendChild(d);getBlob(m).then(b=>{if(b)d.querySelector('img').src=urls[m.id]||(urls[m.id]=URL.createObjectURL(b))});d.addEventListener('click',()=>d.remove())}
 
 /* AI */
-async function ai(input,o={}){const op={cache:false};if(o.web)op.web=true;if(o.signal)op.signal=o.signal;if(o.onText)op.onText=o.onText;if(o.quick)op.modelTier='quick';if(o.complex)op.modelTier='complex';if(o.images?.length&&imgOK)op.images=o.images.slice(0,8);return sample(input,op)}
+async function ai(input,o={}){const op={cache:false};if(o.web)op.web=true;if(o.signal)op.signal=o.signal;if(o.onText)op.onText=o.onText;if(o.quick)op.modelTier='quick';if(o.complex)op.modelTier='complex';op.tag=o.tag||(typeof mat!=='undefined'?mat:'');if(o.images?.length&&imgOK)op.images=o.images.slice(0,8);return sample(input,op)}
 const aiErr=e=>{if(e?.code==='not_granted'){sample=null;$('#noAI').hidden=false;return 'Il prof non è attivo: il servizio non riconosce questo account o non è ancora configurato.'}if(e?.code==='credit')return 'Il credito del prof è finito: va ricaricato su console.anthropic.com.';return e?.code==='rate_limited'?'Facciamo una pausa di un minuto e poi riprendiamo.':'Non sono riuscito a rispondere. Riprova tra poco.'+(e?.message?' ('+String(e.message).slice(0,160)+')':'')};
 
 /* ---------- percorso ---------- */
@@ -1135,7 +1139,7 @@ async function talk(){if(!sample||busy)return;busy=true;$('#send').disabled=true
  if(msgs[msgs.length-1].role!=='user')msgs.push({role:'user',content:'(continua)'});
  ctrl=new AbortController();
  const ti=await talkImages(),c0=C(k);const web=!bp?.txt&&mat!=='organizzazione';c0.sentPg=c0.sentPg||'';const pgKey=(get(pId)?.bookId||'')+'|'+(get(pId)?.pagine||'');const pimgs=bp?.imgs?.length&&c0.sentPg!==pgKey?bp.imgs:[];
- try{const r=await ai(msgs,{images:[...pimgs,...ti.out].slice(0,8),web,complex:(C(k).qual==='alta')||(ti.out.length+pimgs.length>0&&C(k).qual!=='eco-only'),signal:ctrl.signal,onText:({text})=>{if(k===mat)drawChat(text)}});const t=r.text.trim();c0.sent=[...new Set([...(c0.sent||[]),...ti.ids])].slice(-200);if(pimgs.length)c0.sentPg=pgKey;target.push({role:'assistant',content:t,t:Date.now()});saveChat(k);if(k===mat&&$('#voiceOn').checked)speakOut(t);if(k===mat)pauseFromProf(t);gameFromProf(t,k);routeFromProf(t,k);compitiFromProf(t,k);updMemory(k)}
+ try{const r=await ai(msgs,{images:[...pimgs,...ti.out].slice(0,8),web,complex:(C(k).qual!=='eco'&&!costCapHit())||(ti.out.length+pimgs.length>0),signal:ctrl.signal,onText:({text})=>{if(k===mat)drawChat(text)}});const t=r.text.trim();c0.sent=[...new Set([...(c0.sent||[]),...ti.ids])].slice(-200);if(pimgs.length)c0.sentPg=pgKey;target.push({role:'assistant',content:t,t:Date.now()});saveChat(k);if(k===mat&&$('#voiceOn').checked)speakOut(t);if(k===mat)pauseFromProf(t);gameFromProf(t,k);routeFromProf(t,k);compitiFromProf(t,k);updMemory(k)}
  catch(e){if(e?.name!=='AbortError'&&e?.code!=='aborted')target.push({role:'assistant',content:aiErr(e),t:Date.now(),err:1})}
  busy=false;$('#send').disabled=false;if(k===mat){drawChat();scrollEnd()}}
 async function updMemory(k){const c=C(k);const n=c.messages.length;if(!sample||n-c.memAt<8)return;c.memAt=n;
@@ -1419,6 +1423,43 @@ function supTxt(k){const S=supporti.filter(x=>matKey(x.materia)===k);if(!S.lengt
 function compitiFromProf(t,k){const R=[...String(t).matchAll(/\[\[\s*COMPITO\s*:\s*([^|\]]+?)\s*(?:\|\s*(\d{4}-\d{2}-\d{2}))?\s*\]\]/gi)];if(!R.length)return;let n=0;
  for(const m of R){const testo=m[1].trim(),data=m[2]||'';if(compiti.some(c=>c.testo===testo&&matKey(c.materia)===k))continue;compiti.push({id:'c'+uid(),materia:matName(k),consegna:data,testo,tipo:/verific|interrog/i.test(testo)?'verifica':'esercizi',argomento:'',pagine:'',done:false,schedaId:'',added:Date.now(),fromProf:1});n++}
  if(n){saveCompiti();toast(`Il prof ti ha dato ${n} ${n===1?'compito':'compiti'}: li trovi in Compiti`)}}
+
+/* ---------- consumi e costi (stima in tempo reale) ---------- */
+const PREZZI={haiku:{in:.10,out:.50},sonnet:{in:2,out:10},opus:{in:4,out:20},web:.01,voceMin:.015,microMin:.003,eur:.9};
+const devId=ls.get('prof-dev',null)||(()=>{const d='d'+Math.random().toString(36).slice(2,9);ls.set('prof-dev',d);return d})();
+let costi=ls.get('prof-costi-'+devId,{days:{}}),costT=null,costAll=null;
+const dayKey=()=>today();
+function costAdd(cat,usd,k){const d=costi.days[dayKey()]=costi.days[dayKey()]||{usd:0,cat:{},mat:{},n:0};d.usd+=usd;d.n++;d.cat[cat]=(d.cat[cat]||0)+usd;if(k)d.mat[k]=(d.mat[k]||0)+usd;
+ ls.set('prof-costi-'+devId,costi);clearTimeout(costT);costT=setTimeout(()=>{if(col)col.doc('consumi-'+devId).set(JSON.parse(JSON.stringify(costi))).catch(()=>{})},15000);costAll=null;
+ if(location.hash==='#impostazioni')drawCosti(true);capCheck()}
+window.__usage=u=>{if(u.kind==='voce'){costAdd('Voce naturale',(u.chars||0)/900*PREZZI.voceMin,typeof mat!=='undefined'?mat:'');return}
+ if(u.kind==='micro'){costAdd('Microfono',(u.sec||0)/60*PREZZI.microMin,typeof mat!=='undefined'?mat:'');return}
+ const m=/sonnet/i.test(u.model||'')?'sonnet':/opus/i.test(u.model||'')?'opus':/haiku/i.test(u.model||'')?'haiku':(u.tier==='complex'?'sonnet':'haiku'),P=PREZZI[m];
+ const usd=((u.input_tokens||0)*P.in+(u.cache_creation_input_tokens||0)*P.in*1.25+(u.cache_read_input_tokens||0)*P.in*.1+(u.output_tokens||0)*P.out)/1e6;
+ costAdd(m==='haiku'?'Prof (economico)':'Prof (qualità alta)',usd,u.tag);if(u.web)costAdd('Ricerche sul web',u.web*PREZZI.web,u.tag)};
+async function allCosti(){if(costAll)return costAll;const days={};const merge=c=>{for(const [d,v] of Object.entries(c.days||{})){const t=days[d]=days[d]||{usd:0,cat:{},mat:{},n:0};t.usd+=v.usd||0;t.n+=v.n||0;for(const [a,b] of Object.entries(v.cat||{}))t.cat[a]=(t.cat[a]||0)+b;for(const [a,b] of Object.entries(v.mat||{}))t.mat[a]=(t.mat[a]||0)+b}};
+ merge(costi);try{if(col){const sn=await col.get();sn.docs.forEach(x=>{if(x.id.startsWith('consumi-')&&x.id!=='consumi-'+devId)merge(x.data())})}}catch(e){}return costAll=days}
+const money=u=>`${(u*PREZZI.eur).toLocaleString('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:2})}`;
+async function drawCosti(fast){const el=$('#costBox');if(!el)return;if(!fast)costAll=null;const D=await allCosti();const td=dayKey(),mon=td.slice(0,7);
+ const dayU=D[td]?.usd||0,monD=Object.entries(D).filter(([d])=>d.startsWith(mon)),monU=monD.reduce((a,[,v])=>a+v.usd,0);
+ const last7=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-i);return D[x.toISOString().slice(0,10)]?.usd||0});const avg=last7.reduce((a,b)=>a+b,0)/7;
+ const dim=new Date(+mon.slice(0,4),+mon.slice(5,7),0).getDate(),dnow=+td.slice(8,10),proj=monU+avg*(dim-dnow);
+ const cat={},mt={};monD.forEach(([,v])=>{for(const [a,b] of Object.entries(v.cat))cat[a]=(cat[a]||0)+b;for(const [a,b] of Object.entries(v.mat))mt[a]=(mt[a]||0)+b});
+ const cap=+ls.get('prof-cap',0)||0;
+ el.innerHTML=`<div class="row" style="gap:8px;flex-wrap:wrap">${[['Oggi',dayU],['Questo mese',monU],['Media al giorno (7 gg)',avg],['Previsione fine mese',proj]].map(([l,v])=>`<div style="flex:1 1 130px;background:#ffffff10;border-radius:12px;padding:10px"><div class="hint">${l}</div><div style="font:400 26px/1.1 Anton,Impact,sans-serif;color:${l==='Previsione fine mese'&&cap&&v*PREZZI.eur>cap?'#ff6b7a':'#ffd36b'}">${money(v)}</div></div>`).join('')}</div>
+  ${cap?`<div class="xp" style="height:12px;border-radius:999px;background:#0004;margin:10px 0 2px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,monU*PREZZI.eur/cap*100)}%;background:${monU*PREZZI.eur>=cap?'#ff6b7a':'linear-gradient(90deg,#3ee6c4,#ffb347)'}"></i></div><p class="hint">${money(monU)} su un tetto di ${cap} € (${Math.round(monU*PREZZI.eur/cap*100)}%)</p>`:''}
+  <p class="hint" style="margin:10px 0 4px">Questo mese per voce di spesa</p>${Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([a,b])=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0"><span>${esc(a)}</span><b>${money(b)}</b></div>`).join('')||'<p class="mute">Ancora nessun consumo.</p>'}
+  <p class="hint" style="margin:10px 0 4px">Questo mese per materia</p>${Object.entries(mt).filter(([a])=>a).sort((a,b)=>b[1]-a[1]).map(([a,b])=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0"><span>${esc(matName(a))}</span><b>${money(b)}</b></div>`).join('')}
+  <p class="hint" style="margin-top:8px">Valori in euro al cambio indicativo 1 $ = ${PREZZI.eur} €. ${costCapHit()?'<b style="color:#ff6b7a">Tetto raggiunto: qualità economica attiva fino a fine mese.</b>':''}</p>`}
+function monthUsdLocal(){const mon=dayKey().slice(0,7);let u=0;for(const [d,v] of Object.entries(costAll||costi.days))if(d.startsWith(mon))u+=v.usd||0;return u}
+function costCapHit(){const cap=+ls.get('prof-cap',0)||0;return !!(cap&&ls.get('prof-cap-auto',false)&&monthUsdLocal()*PREZZI.eur>=cap)}
+function capCheck(){const cap=+ls.get('prof-cap',0)||0;if(!cap)return;const u=monthUsdLocal()*PREZZI.eur,flag='prof-cap-warn-'+dayKey().slice(0,7);const w=ls.get(flag,0);
+ if(u>=cap*.8&&w<1){ls.set(flag,1);notifyParent(`Consumi PROF: ${u.toFixed(2)} € su ${cap} € questo mese (80%).`)}if(u>=cap&&w<2){ls.set(flag,2);notifyParent(`Tetto di ${cap} € raggiunto${ls.get('prof-cap-auto',false)?': PROF passa alla qualità economica fino a fine mese':''}.`)}}
+function notifyParent(t){if(location.hash==='#impostazioni')toast(t);ls.set('prof-cap-msg',t)}
+$('#capEur').value=ls.get('prof-cap','')||'';$('#capAuto').checked=!!ls.get('prof-cap-auto',false);
+$('#capEur').addEventListener('change',e=>{ls.set('prof-cap',+e.target.value||0);if(col)col.doc('impostazioni').update({cap:+e.target.value||0,capAuto:$('#capAuto').checked}).catch(()=>{});drawCosti(true)});
+$('#capAuto').addEventListener('change',e=>{ls.set('prof-cap-auto',e.target.checked);if(col)col.doc('impostazioni').update({cap:+$('#capEur').value||0,capAuto:e.target.checked}).catch(()=>{});drawCosti(true)});
+$('#costRefresh').addEventListener('click',()=>drawCosti());
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1677,7 +1718,7 @@ function renderMetodo(){drawPath($('#path3'),null);if($('#metodo').children.leng
 /* ---------- impostazioni del genitore ---------- */
 let setDoc=null,pinHash=ls.get('prof-pin',''),setOpen=false;
 const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('prof:'+t)))).map(b=>b.toString(16).padStart(2,'0')).join('');
-function savePin(h){pinHash=h;ls.set('prof-pin',h);if(setDoc)setDoc.set({pin:h}).catch(()=>{})}
+function savePin(h){pinHash=h;ls.set('prof-pin',h);if(setDoc)setDoc.update({pin:h}).catch(()=>{})}
 function renderSet(){const box=$('#pinBox');$('#setBox').hidden=!setOpen;box.hidden=setOpen;if(setOpen){drawSet();return}
  box.innerHTML=pinHash?`<h3>Inserisci il PIN</h3><input type="password" inputmode="numeric" id="pinIn" placeholder="PIN" style="max-width:200px"><div class="row" style="margin-top:10px"><button class="btn full" id="pinOk">Apri</button></div><p class="hint" id="pinMsg"></p>`
  :`<h3>Crea il PIN del genitore</h3><p class="hint">Da 4 a 8 cifre. Serve per aprire queste impostazioni: non dirlo ad Adriano.</p><input type="password" inputmode="numeric" id="pinIn" placeholder="Nuovo PIN" style="max-width:200px"><input type="password" inputmode="numeric" id="pinIn2" placeholder="Ripeti il PIN" style="max-width:200px;margin-top:8px"><div class="row" style="margin-top:10px"><button class="btn full" id="pinOk">Salva il PIN</button></div><p class="hint" id="pinMsg"></p>`}
@@ -1706,7 +1747,7 @@ $('#vzRate').addEventListener('change',e=>ls.set('prof-vrate',+e.target.value));
 $('#vzTryIt').addEventListener('click',()=>speakOut('Ciao Adriano! Sono il tuo prof. Oggi ripassiamo insieme, un passo alla volta. Pronto?','it'));
 $('#vzTryEn').addEventListener('click',()=>speakOut('Hi Adriano! Let\'s practise some English together. How was your day?','en'));
 function drawSet(){drawLinks();vzFill();$('#setQual').innerHTML=MATERIE.filter(m=>m[0]!=='organizzazione').map(([k,n])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)"><span>${esc(n)}</span><select data-q="${k}" style="width:auto"><option value="eco">Economica (Haiku)</option><option value="alta">Alta (Sonnet)</option></select></div>`).join('');
- document.querySelectorAll('#setQual [data-q]').forEach(x=>x.value=C(x.dataset.q).qual||'eco')}
+ document.querySelectorAll('#setQual [data-q]').forEach(x=>x.value=C(x.dataset.q).qual||'alta');drawCosti()}
 document.querySelector('[data-qset]')?.parentElement.addEventListener('click',e=>{const b=e.target.closest('[data-qset]');if(!b)return;const v=b.dataset.qset;for(const [k] of MATERIE){if(k==='organizzazione')continue;C(k).qual=v==='liceo'?(['matematica','fisica','latino','scienze','italiano'].includes(k)?'alta':'eco'):v;saveChat(k)}drawSet();toast(v==='liceo'?'Qualità alta per matematica, fisica, latino, scienze e italiano':v==='alta'?'Qualità alta per tutte le materie':'Qualità economica per tutte le materie')});
 $('#setQual').addEventListener('change',e=>{const k=e.target.dataset.q;if(!k)return;C(k).qual=e.target.value;saveChat(k);toast(matName(k)+': '+(e.target.value==='alta'?'qualità alta':'economica'))});
 addEventListener('hashchange',()=>{if(location.hash!=='#impostazioni')setOpen=false});
@@ -1729,8 +1770,8 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
   for(const k of Object.keys(chats))if(!snap.docs.some(x=>x.id==='chat-'+k))saveChat(k);
   for(const l of lezioni)if(!snap.docs.some(x=>x.id==='lez-'+l.id))saveLez(l);for(const x of dispense)if(!snap.docs.some(y=>y.id==='disp-'+x.id))saveDisp(x);dispense.sort((a,b)=>b.date-a.date);ls.set('prof-dispense-v1',dispense);lezioni.sort((a,b)=>b.date-a.date);ls.set('prof-lezioni-v1',lezioni);
   ls.set('prof-arcs',arcIdx);ls.set('prof-chats-v1',chats);setMat(mat);
-  setTimeout(()=>sortChats(false),4000);
-  try{setDoc=c.doc('impostazioni');const sd=await lim(setDoc.get());if(sd.exists&&sd.data().pin){pinHash=sd.data().pin;ls.set('prof-pin',pinHash)}else if(pinHash)setDoc.set({pin:pinHash}).catch(()=>{})}catch(e){}
+  setTimeout(()=>sortChats(false),4000);setTimeout(()=>allCosti().catch(()=>{}),3000);
+  try{setDoc=c.doc('impostazioni');const sd=await lim(setDoc.get());if(sd.exists&&sd.data().cap!=null){ls.set('prof-cap',sd.data().cap);ls.set('prof-cap-auto',!!sd.data().capAuto);$('#capEur').value=sd.data().cap||'';$('#capAuto').checked=!!sd.data().capAuto}if(sd.exists&&sd.data().pin){pinHash=sd.data().pin;ls.set('prof-pin',pinHash)}else if(pinHash)setDoc.update({pin:pinHash}).catch(()=>{})}catch(e){}
   try{const pd=c.doc('programma');const ps=await lim(pd.get());pcol=pd;const items=ps.exists?(ps.data().items||[]):[];const ids4=new Set(items.map(i=>i.id));programma=[...items.map(i=>JSON.parse(JSON.stringify(i))),...programma.filter(i=>!ids4.has(i.id))];savePrProg()}catch(e){pcol=null}
   seedProgramma();
   try{const ld=c.doc('livelli');const lsn=await lim(ld.get());lcol=ld;if(lsn.exists&&lsn.data().data){const rem=JSON.parse(JSON.stringify(lsn.data().data));for(const k in rem){const a=rem[k],b=livelli[k];if(!b||((a.hist||[]).slice(-1)[0]?.t||0)>((b.hist||[]).slice(-1)[0]?.t||0))livelli[k]=a}}saveLiv()}catch(e){lcol=null}
