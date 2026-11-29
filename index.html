@@ -272,7 +272,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 </head>
 <body>
 <button class="btn red" id="stopVoice" hidden aria-label="Ferma la voce del prof">■ Ferma la voce</button>
-<div id="dispView" hidden><div class="dbar"><button class="btn hi sm" id="dPrint">Stampa</button><button class="btn sm" id="dClose">Chiudi</button></div><div class="paper" id="dPaper"></div></div>
+<div id="dispView" hidden><div class="dbar"><button class="btn hi sm" id="dCam">Salva su CamScanner</button><button class="btn sm" id="dPrint">Stampa</button><button class="btn sm" id="dClose">Chiudi</button></div><div class="paper" id="dPaper"></div></div>
 <div id="printArea"></div>
 <div id="shareDlg" hidden><div class="card" style="max-width:520px;margin:12vh auto;position:relative"><h3 id="shTitle">File condiviso</h3>
  <label class="f" for="shWhat">Che cos'è?</label><select id="shWhat"><option value="libro">Il libro intero (PDF completo)</option><option value="parte">Alcune pagine di un libro</option><option value="supporto">Materiale di supporto (non è il libro di testo)</option></select>
@@ -1514,6 +1514,33 @@ $('#shOk').addEventListener('click',async()=>{const L=await sharedFiles();const 
   await shareDone();location.hash='#libri';renderLibri();setTimeout(ocrResume,1500)}
  catch(e){st.textContent='Non riesco a salvarlo: spazio pieno o file protetto'}});
 setTimeout(shareCheck,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(shareCheck,800)});
+
+/* ---------- dispensa → PDF → CamScanner (o qualsiasi app) ---------- */
+async function h2c(){if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');return window.html2canvas}
+// PDF scritto a mano: una pagina A4 per ogni immagine JPEG
+async function jpegsToPdf(jpgs){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ const W=595.28,H=841.89,n=jpgs.length,obj=i=>{offs[i]=len};push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ obj(1);push('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');
+ obj(2);push(`2 0 obj<</Type/Pages/Count ${n}/Kids[${jpgs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>endobj\n`);
+ for(let i=0;i<n;i++){const {bytes,w,h}=jpgs[i],P=3+i*3,C=P+1,I=P+2;const sh=W/w*h,y=H-Math.min(H,sh);
+  obj(P);push(`${P} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im${i} ${I} 0 R>>>>/Contents ${C} 0 R>>endobj\n`);
+  const cs=`q ${W} 0 0 ${sh.toFixed(2)} 0 ${y.toFixed(2)} cm /Im${i} Do Q`;obj(C);push(`${C} 0 obj<</Length ${cs.length}>>stream\n${cs}\nendstream endobj\n`);
+  obj(I);push(`${I} 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bytes.length}>>stream\n`);push(bytes);push('\nendstream endobj\n')}
+ const xref=len,tot=3+n*3;push(`xref\n0 ${tot}\n0000000000 65535 f \n`);for(let i=1;i<tot;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');push(`trailer<</Size ${tot}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+async function dispPdf(d){const H2C=await h2c();const box=document.createElement('div');box.className='paper';box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;max-width:none;border-radius:0;padding:40px 46px';box.innerHTML=d.html;document.body.appendChild(box);
+ try{await new Promise(r=>setTimeout(r,150));const cv=await H2C(box,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});const pageH=Math.floor(cv.width*297/210),out=[];
+  // taglia le pagine cercando una riga bianca vicino al bordo, per non spezzare le righe di testo
+  const cx=cv.getContext('2d');let y=0;while(y<cv.height){let end=Math.min(cv.height,y+pageH);if(end<cv.height){for(let t=end;t>end-pageH*.15;t-=2){const row=cx.getImageData(0,t,cv.width,1).data;let white=true;for(let k=0;k<row.length;k+=16)if(row[k]<245||row[k+1]<245||row[k+2]<245){white=false;break}if(white){end=t;break}}}
+   const pc=document.createElement('canvas');pc.width=cv.width;pc.height=pageH;const px=pc.getContext('2d');px.fillStyle='#fff';px.fillRect(0,0,pc.width,pc.height);px.drawImage(cv,0,y,cv.width,end-y,0,0,cv.width,end-y);
+   const b=await new Promise(r=>pc.toBlob(r,'image/jpeg',.88));out.push({bytes:new Uint8Array(await b.arrayBuffer()),w:pc.width,h:pc.height});y=end}
+  return await jpegsToPdf(out)}finally{box.remove()}}
+async function sendToCam(d){const b=$('#dCam');const old=b?.textContent;if(b){b.disabled=true;b.textContent='Preparo il PDF…'}
+ try{const pdf=await dispPdf(d);const name=`${matName(d.mat)} - ${d.titolo}`.replace(/[\\/:*?"<>|]+/g,' ').slice(0,80)+'.pdf';const f=new File([pdf],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});toast('Scegli CamScanner (oppure Drive) per salvarla')}catch(e){if(e?.name!=='AbortError')throw e}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('PDF salvato in Download: in CamScanner tocca Importa e sceglilo')}}
+ catch(e){toast('Non riesco a preparare il PDF: riprova')}finally{if(b){b.disabled=false;b.textContent=old}}}
+$('#dCam').addEventListener('click',()=>{if(dCur)sendToCam(dCur)});
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1558,8 +1585,8 @@ $('#dClose').addEventListener('click',()=>{$('#dispView').hidden=true});
 $('#dPrint').addEventListener('click',()=>{if(dCur)printDisp(dCur)});
 function renderQuaderno(){const el=$('#qList');if(!dispense.length){el.innerHTML='<p class="mute">Ancora vuoto. Alla fine di una lezione col prof tocca "Appunti da stampare".</p>';return}
  const by={};for(const d of dispense)(by[d.mat]=by[d.mat]||[]).push(d);
- el.innerHTML=Object.keys(by).map(k=>`<h4 style="margin:12px 0 4px">${esc(matName(k))}</h4>`+by[k].sort((a,b)=>b.date-a.date).map(d=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0"><span><b>${esc(d.titolo)}</b> <span class="mute">${new Date(d.date).toLocaleDateString('it-IT')}</span></span><span class="row"><button class="btn sm" data-dopen="${d.id}">Apri</button><button class="btn sm hi" data-dprint="${d.id}">Stampa</button><button class="btn sm red" data-ddel="${d.id}">Elimina</button></span></div>`).join('')).join('')}
-$('#qList').addEventListener('click',e=>{const o=e.target.closest('[data-dopen]'),p=e.target.closest('[data-dprint]'),x=e.target.closest('[data-ddel]');
+ el.innerHTML=Object.keys(by).map(k=>`<h4 style="margin:12px 0 4px">${esc(matName(k))}</h4>`+by[k].sort((a,b)=>b.date-a.date).map(d=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0"><span><b>${esc(d.titolo)}</b> <span class="mute">${new Date(d.date).toLocaleDateString('it-IT')}</span></span><span class="row"><button class="btn sm" data-dopen="${d.id}">Apri</button><button class="btn sm hi" data-dprint="${d.id}">Stampa</button><button class="btn sm" data-dcam="${d.id}">CamScanner</button><button class="btn sm red" data-ddel="${d.id}">Elimina</button></span></div>`).join('')).join('')}
+$('#qList').addEventListener('click',e=>{const o=e.target.closest('[data-dopen]'),p=e.target.closest('[data-dprint]'),x=e.target.closest('[data-ddel]'),cm=e.target.closest('[data-dcam]');if(cm){const d=dispense.find(y=>y.id===cm.dataset.dcam);if(d)sendToCam(d);return}
  if(o)openDisp(o.dataset.dopen);if(p){const d=dispense.find(y=>y.id===p.dataset.dprint);if(d)printDisp(d)}
  if(x){if(x.dataset.c!=='1'){x.dataset.c='1';x.textContent='Sicuro?';return}dispense=dispense.filter(y=>y.id!==x.dataset.ddel);ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+x.dataset.ddel).delete().catch(()=>{});renderQuaderno()}});
 $('#memBtn').addEventListener('click',()=>{const b=$('#memBox');if(!b.hidden){b.hidden=true;return}const m=C(mat).memoria,p=ME().memoria;
