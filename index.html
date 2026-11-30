@@ -251,6 +251,17 @@ details li{margin:3px 0}
 #docPlay .dbar2{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:2}
 #docPlay .dend{position:absolute;inset:0;z-index:4;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #docPlay .dend[hidden]{display:none}
+
+#garHome #garMini svg{width:120px;height:auto;display:block}
+#v-garage .gstage{background:radial-gradient(ellipse at 50% 80%,#3ee6c433,#1b0838 70%);overflow:hidden}
+#gCar svg{width:100%;max-width:640px;display:block;margin:0 auto}
+.gshow{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gcard{background:#ffffff10;border:2px solid transparent;border-radius:14px;padding:8px;text-align:center;cursor:pointer}.gcard.cur{border-color:#3ee6c4}.gcard.lock{opacity:.55}
+.gcard svg{width:100%;height:auto}.gcard b{display:block;font:400 18px/1.1 Anton,Impact,sans-serif}
+.gmod{margin:10px 0}.gmod .row{gap:6px;flex-wrap:wrap}.gopt{border:2px solid #ffffff30;background:#ffffff10;color:#fff;border-radius:12px;padding:6px 10px;font-weight:700;cursor:pointer;min-height:44px}.gopt.on{border-color:#3ee6c4;background:#3ee6c422}.gopt .pr{display:block;font-size:12px;opacity:.8}
+.gsw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:6px;border:2px solid #fff6}
+.cashpop{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:97;font:400 40px/1 Anton,Impact,sans-serif;color:#3ee6c4;text-shadow:0 3px 0 #0a3d2f,0 0 16px #3ee6c4;pointer-events:none;animation:cash 1.8s ease-out forwards}
+@keyframes cash{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 #printArea{display:none}
 .vmat{border-left:6px solid var(--line)}.vmat.lo{border-left-color:#ff5d6c}.vmat.mid{border-left-color:#ffb347}.vmat.hi{border-left-color:var(--ok)}
 .vchip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:3px 8px;border-radius:10px;font-weight:800;font-size:17px;border:2px solid currentColor}
@@ -375,6 +386,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <div class="focus" id="focus"></div>
  </div></header>
  <div class="wrap">
+  <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:120px"></span></div></a>
   <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
   <div class="card">
    <div class="mats" id="mats" role="tablist" aria-label="Materie"></div>
@@ -484,6 +496,20 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <label class="f" for="prPag">Pagine del libro (se le sai)</label><input type="text" id="prPag" placeholder="es. 120-145">
    <div class="row" style="margin-top:10px"><button class="btn hi full" id="prAdd">Aggiungi e prepara</button></div>
   </div></details>
+ </div>
+</section>
+
+<section class="view" id="v-garage">
+ <header class="board"><div class="in">
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><h1>Garage</h1><span style="font:400 34px/1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="gCred">0</span></span></div>
+  <p id="gSub">Ogni credito te lo guadagni studiando. Compra auto e modificale in officina.</p>
+ </div></header>
+ <div class="wrap">
+  <div class="card gstage"><div id="gCar"></div><div class="row" style="justify-content:space-between;align-items:center"><b id="gCarName" style="font:400 26px/1 Anton,Impact,sans-serif"></b><span class="hint" id="gCarInfo"></span></div></div>
+  <div class="card"><h3>Officina</h3><div id="gMods"></div></div>
+  <div class="card"><h3>Concessionario</h3><div class="gshow" id="gShow"></div></div>
+  <div class="card"><h3>Premi veri</h3><p class="hint">Li decide la mamma. Quando hai i crediti, chiedi il premio: arriva quando lei lo conferma.</p><div id="gReal"></div></div>
+  <div class="card"><h3>Come si guadagnano i crediti</h3><div id="gHow"></div><h4 style="margin:14px 0 6px">Ultimi guadagni</h4><div id="gLog"></div></div>
  </div>
 </section>
 
@@ -676,6 +702,9 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <div class="wrap">
   <div class="card" id="pinBox"></div>
   <div id="setBox" hidden>
+   <div class="card" id="rewCard"><h3>Premi veri per Adriano</h3><p class="hint">Decidi tu premi e prezzo in crediti (con lo studio normale Adriano guadagna circa 300-800 crediti al giorno). Quando li chiede, li confermi qui.</p>
+    <div class="row" style="gap:8px"><input type="text" id="rwName" placeholder="es. Pizza con gli amici" style="flex:2 1 200px"><input type="number" id="rwCost" placeholder="Crediti" min="100" step="100" style="flex:1 1 100px"><button class="btn sm hi" id="rwAdd">Aggiungi</button></div>
+    <div id="rwList" style="margin-top:8px"></div><div id="rwReq" style="margin-top:8px"></div></div>
    <div class="card" id="costCard"><h3>Consumi e costi</h3><p class="hint">Calcolati da PROF a ogni risposta con i prezzi ufficiali (Anthropic per il prof, OpenAI per voce e microfono), sommati su tutti i dispositivi. Il conteggio ufficiale è su console.anthropic.com e platform.openai.com.</p>
     <div id="costBox"><p class="mute">Calcolo…</p></div>
     <div class="row" style="gap:10px;margin-top:10px;align-items:flex-end"><div style="flex:1 1 150px"><label class="f" for="capEur">Tetto di spesa al mese (€)</label><input type="number" id="capEur" min="0" step="1" placeholder="es. 40"></div><label class="tog" style="flex:2 1 220px"><input type="checkbox" id="capAuto">Raggiunto il tetto, passa da solo alla qualità economica fino a fine mese</label></div>
@@ -886,11 +915,11 @@ function progress(s){const L=s.livelli||[],has=k=>(s[k]||'').trim().length>2;
 function drawPath(el,s){const ok=s?progress(s):[];const now=s?ok.indexOf(false):-1;el.innerHTML=PATH.map((p,i)=>`<span class="${ok[i]?'ok':''} ${i===now?'now':''}">${p}</span>`).join('<i>→</i>')}
 
 /* ---------- router ---------- */
-const VIEWS=['impostazioni','prof','compiti','voti','prepara','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
+const VIEWS=['impostazioni','prof','compiti','voti','prepara','garage','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='prof';if(v==='scheda'&&!get(curId))v='schede';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='scheda'||v==='metodo'||v==='lezione'?'schede':v)));
- ({impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
+ ({impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,garage:renderGarage,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 function opts(sel,val,none){sel.innerHTML=(none?`<option value="">${none}</option>`:'')+[...schede].sort((a,b)=>b.updated-a.updated).map(s=>`<option value="${esc(s.id)}">${esc(name(s))}</option>`).join('');sel.value=val&&get(val)?val:(none?'':schede[0]?.id||'')}
@@ -1042,7 +1071,7 @@ function renderCompiti(){drawLinks();const open=compiti.filter(c=>!c.done).sort(
 function schedaFor(c){let sc=c.schedaId&&get(c.schedaId);if(sc)return sc;const tit=c.argomento||c.testo.slice(0,60);
  sc=schede.find(x=>x.titolo===tit&&x.materia===c.materia);if(!sc){sc=blank();const bk=libri.find(b=>matKey(b.materia)===matKey(c.materia));Object.assign(sc,{materia:c.materia,titolo:tit,capitolo:c.pagine?'pag. '+c.pagine:'',bookId:bk?.id||'',pagine:c.pagine||''});schede.push(sc);save(sc,true)}
  c.schedaId=sc.id;saveCompiti();return sc}
-$('#cList').addEventListener('change',e=>{const id=e.target.dataset.cdone;if(!id)return;const c=compiti.find(x=>x.id===id);c.done=e.target.checked;saveCompiti();if(c.done)toast('Fatto! Un compito in meno.');renderCompiti()});
+$('#cList').addEventListener('change',e=>{const id=e.target.dataset.cdone;if(!id)return;const c=compiti.find(x=>x.id===id);c.done=e.target.checked;saveCompiti();if(c.done&&!c.paid){c.paid=1;saveCompiti();earn(30,'Compito fatto: '+matName(matKey(c.materia)))}if(c.done)toast('Fatto! Un compito in meno.');renderCompiti()});
 $('#cList').addEventListener('click',e=>{const g=e.target.closest('[data-cgo]'),x=e.target.closest('[data-cexp]'),d=e.target.closest('[data-cdel]');
  if(d){if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Sicuro?';return}compiti=compiti.filter(c=>c.id!==d.dataset.cdel);saveCompiti();renderCompiti();return}
  if(x){const c=compiti.find(k=>k.id===x.dataset.cexp);eId=schedaFor(c).id;go('esponi');return}
@@ -1190,7 +1219,7 @@ function renderProf(){
  ps.innerHTML='<option value="">Nessun argomento preciso</option>'+own.sort((a,b)=>b.updated-a.updated).map(x=>`<option value="${esc(x.id)}">${esc(x.titolo||'Senza titolo')}</option>`).join('');
  if(pId&&!own.some(x=>x.id===pId))pId='';ps.value=pId;
  $('#modes').innerHTML=MODES.map(m=>`<button class="chip" data-m="${m.id}" aria-pressed="${m.id===mode}">${m.t}</button>`).join('');
- $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();prepHome();$('#callBtn').hidden=!(mat==='inglese'||mode==='inglese');drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
+ $('#modeHint').textContent=MODES.find(m=>m.id===mode).h;drawMatComp();drawHud();drawMatVoti();drawTests();drawCamLast();prepHome();drawGarHome();$('#callBtn').hidden=!(mat==='inglese'||mode==='inglese');drawPath($('#path1'),get(pId));drawFocus();voiceUI();drawPend();$('#memBox').hidden=true;
  drawChat();scrollEnd(true);
  if(!sample||busy)return;
  if(pending){const t=pending;pending='';ask(t);return}
@@ -1316,6 +1345,7 @@ Regole: copia il voto come scritto (6, 6+, 6-, 6½, 4,5, 7/8 diventa "7½"). Non
   for(const v of L){let lab=String(v.voto||'').trim();const num=vNum(lab);if(isNaN(num)){if(!v.commento)continue;lab='—'}if(/nessun commento/i.test(v.commento||''))v.commento='';const key=(v.materia+'|'+v.data+'|'+lab+'|'+v.tipo).toLowerCase();
    if(voti.some(x=>(x.materia+'|'+x.data+'|'+x.label+'|'+x.tipo).toLowerCase()===key))continue;
    const dup=voti.find(x=>x.from&&matKey(x.materia)===matKey(v.materia)&&vNum(x.label)===num&&Math.abs(new Date((x.data||today())+'T12:00')-new Date((v.data||today())+'T12:00'))<8*864e5);if(dup){if(v.commento&&!/nessun commento/i.test(v.commento))dup.note=[dup.note,'Prof: '+v.commento].filter(Boolean).join('. ');dup.from='';continue}
+   {const dd=/^\d{4}-\d{2}-\d{2}$/.test(v.data)?v.data:'';if(num>=6&&dd&&dayDiff(dd)>=-30){const bef=vStats(matKey(v.materia)).m;setTimeout(()=>{earn(500,`Voto ${lab} in ${matName(matKey(v.materia))}`,true);const af=vStats(matKey(v.materia)).m;if(!isNaN(bef)&&af>bef)earn(300,`La media di ${matName(matKey(v.materia))} sale`,true)},1500*(++readVoti.k||(readVoti.k=1)))}}
    voti.push({id:'v'+uid(),materia:String(v.materia||''),data:/^\d{4}-\d{2}-\d{2}$/.test(v.data)?v.data:'',label:lab,n:num,tipo:String(v.tipo||''),argomento:String(v.argomento||''),note:String(v.commento||''),errori:'',peso:1,added:Date.now()});n++}
   saveVoti();setTimeout(()=>{toast(st.textContent);drawMatVoti()},50);st.textContent=n?`Ho aggiunto ${n} voti. Aggiungi l'argomento e com'è andata: così il prof sa cosa ripassare.`:L.length?'Questi voti c\'erano già.':'Non ho trovato voti: prova con uno screenshot più nitido.';renderVoti()}
  catch(e){st.textContent=aiErr(e)}}
@@ -1482,9 +1512,9 @@ function levelUp(small,big,sub,stars){$('#lvSmall').textContent=small;$('#lvBig'
 $('#lvOk').addEventListener('click',()=>{$('#lvUp').hidden=true});
 function levelDown(sub){$('#lvSmall').textContent='LIVELLO GIÙ';$('#lvBig').textContent='OPS!';$('#lvSub').textContent=sub;$('#lvStars').textContent='';$('#confetti').innerHTML='';$('#lvUp').hidden=false;playSfx('down');try{navigator.vibrate&&navigator.vibrate([200,100,400])}catch(e){}clearTimeout(levelUp.t);levelUp.t=setTimeout(()=>{$('#lvUp').hidden=true},5000)}
 function gameFromProf(t,k){if(k==='organizzazione')return;const m=String(t).match(/voto\s+indicativo\s*:?\s*\**\s*(\d{1,2}\s*½|\d{1,2}(?:[.,]\d+)?)\s*([+-])?\s*(?:\/\s*10)?/i);if(!m)return;
- let n=vNum(m[1].replace(/\s/g,'')+(m[2]||''));if(isNaN(n)||n<1||n>10)return;const G=L_(k),prev=G.lv;G.lv=n;G.src='prof';G.pt=Date.now();G.best=Math.max(G.best||0,n);G.hist=[...(G.hist||[]),{n,t:Date.now()}].slice(-40);saveLiv();
+ let n=vNum(m[1].replace(/\s/g,'')+(m[2]||''));if(isNaN(n)||n<1||n>10)return;{const lu=[...C(k).messages].reverse().find(x=>x.role==='user'&&!x.hidden);if(lu&&/SIMULAZIONE|interrogami|interrogazione/i.test(lu.content)&&!C(k).simPaid?.[today()]){C(k).simPaid={[today()]:1};earn(200,`Prova completata in ${matName(k)}`)}}const G=L_(k),prev=G.lv;G.lv=n;G.src='prof';G.pt=Date.now();G.best=Math.max(G.best||0,n);G.hist=[...(G.hist||[]),{n,t:Date.now()}].slice(-40);saveLiv();
  if(prev==null){drawHud();toast(`Livello di partenza in ${matName(k)}: ${fmtV(Math.floor(n*2)/2)}. Ora si sale!`);return}
- if(Math.floor(n)>Math.floor(prev)){const lv=Math.floor(n);levelUp(lv>=6&&Math.floor(prev)<6?'SUFFICIENZA RAGGIUNTA':'LEVEL UP',`LIVELLO ${lv}`,lv>=6&&Math.floor(prev)<6?`Bravo! Sei a ${lv} in ${matName(k)}: ora aumentiamo la tua media!`:lv<6?`Da ${Math.floor(prev)} a ${lv} in ${matName(k)}! Ancora ${6-lv} e arrivi al 6!`:`Da ${Math.floor(prev)} a ${lv} in ${matName(k)}! Prossima missione: ${Math.min(10,lv+1)}.`,Math.min(5,Math.max(1,lv-3)))}
+ if(Math.floor(n)>Math.floor(prev)){const lv=Math.floor(n);setTimeout(()=>earn(lv>=6&&Math.floor(prev)<6?500:250,`${matName(k)}: livello ${lv} raggiunto`),2600);levelUp(lv>=6&&Math.floor(prev)<6?'SUFFICIENZA RAGGIUNTA':'LEVEL UP',`LIVELLO ${lv}`,lv>=6&&Math.floor(prev)<6?`Bravo! Sei a ${lv} in ${matName(k)}: ora aumentiamo la tua media!`:lv<6?`Da ${Math.floor(prev)} a ${lv} in ${matName(k)}! Ancora ${6-lv} e arrivi al 6!`:`Da ${Math.floor(prev)} a ${lv} in ${matName(k)}! Prossima missione: ${Math.min(10,lv+1)}.`,Math.min(5,Math.max(1,lv-3)))}
  else if(Math.floor(n)<Math.floor(prev))levelDown(`Sei sceso a ${fmtV(Math.floor(n*2)/2)} in ${matName(k)}. Succede anche ai campioni: un altro tentativo e risali!`);else if(n<prev)toast('Questa volta un po\' peggio: niente panico, recuperiamo insieme.');drawHud()}
 function voteCelebrate(k,label,before){const n=vNum(label);if(isNaN(n))return;const after=vStats(k).m;
  if(n>=6&&(isNaN(before)||before<6||n>before))levelUp('VOTO IN PAGELLA',fmtV(n),`${matName(k)}: ${n>=6?'sufficienza! ':''}${!isNaN(before)&&after>before?`La media sale da ${before.toFixed(1)} a ${after.toFixed(1)}!`:'Continua così!'}`,Math.min(5,Math.max(2,Math.floor(n)-4)))
@@ -1761,6 +1791,84 @@ $('#dPrev').addEventListener('click',()=>{dfPaused=false;$('#dPause').textConten
 $('#dPause').addEventListener('click',()=>{dfPaused=!dfPaused;$('#dPause').textContent=dfPaused?'▶︎ Riprendi':'❚❚ Pausa';$('#dImg').style.animationPlayState=dfPaused?'paused':'running';try{if(dfPaused){nAud.pause();speechSynthesis.pause()}else{nAud.play().catch(()=>{});speechSynthesis.resume()}}catch(e){}});
 $('#dAgain').addEventListener('click',()=>{$('#dEnd').hidden=true;docScene(0)});
 $('#dQuiz').addEventListener('click',()=>{const d=DF;docClose();if(!d)return;ask(`Ho appena visto il mini-documentario "${d.titolo}". Fammi queste domande una alla volta e correggimi: ${d.domande.map((q,i)=>(i+1)+') '+q).join(' ')}`)});
+
+/* ---------- gioco: crediti, garage, officina, premi veri ---------- */
+let premiD=Object.assign({lista:[],decisioni:{}},ls.get('prof-premi-v1',{}));
+function savePremi(){ls.set('prof-premi-v1',premiD);if(col)col.doc('premi').set(JSON.parse(JSON.stringify(premiD))).catch(()=>{})}
+async function syncPremi(){try{if(!col)return;const d=await col.doc('premi').get();if(d.exists){premiD=Object.assign({lista:[],decisioni:{}},JSON.parse(JSON.stringify(d.data())));ls.set('prof-premi-v1',premiD)}
+ let ch=false;for(const r of gioco.richieste){const dec=premiD.decisioni[r.t];if(dec==='ok'&&!r.ok){r.ok=true;ch=true}if(dec==='no'&&!r.refunded){r.refunded=true;r.ok=true;gioco.crediti+=r.costo;gioco.log=[{n:r.costo,why:'Rimborso: '+r.nome,t:Date.now()},...gioco.log].slice(0,40);ch=true}}if(ch)saveGioco()}catch(e){}}
+async function freshGioco(){try{if(!col)return gioco;const d=await col.doc('gioco').get();if(!d.exists)return gioco;const r=JSON.parse(JSON.stringify(d.data()));const lt=g=>Math.max(0,...(g.log||[]).map(x=>x.t||0),...(g.richieste||[]).map(x=>x.t||0));return lt(r)>lt(gioco)?r:gioco}catch(e){return gioco}}
+let gioco=Object.assign({crediti:0,totale:0,log:[],day:'',oggi:0,streak:0,lastDay:'',owned:['lampo'],cur:'lampo',mods:{},richieste:[]},ls.get('prof-gioco-v1',{})),gcol=null;
+function saveGioco(){ls.set('prof-gioco-v1',gioco);clearTimeout(saveGioco.t);saveGioco.t=setTimeout(()=>{if(gcol)gcol.set(JSON.parse(JSON.stringify(gioco))).catch(()=>{})},1500)}
+const CAP_GIORNO=1500;
+function cashSfx(){try{if(!sfx.cash){const L=[[84,0,.06,'sq',.2],[88,.06,.06,'sq',.2],[91,.12,.06,'sq',.2],[96,.18,.3,'sq',.22],[0,0,.08,'noi',.3],[0,.18,.12,'noi',.2]];sfx.cash=new Audio(chipWav(L,.6))}playSfx('cash')}catch(e){}}
+function earn(n,why,noCap){const d=today();if(gioco.day!==d){gioco.day=d;gioco.oggi=0}
+ if(!noCap){const room=Math.max(0,CAP_GIORNO-gioco.oggi);n=Math.min(n,room);if(n<=0)return 0}gioco.oggi+=noCap?0:n;gioco.crediti+=n;gioco.totale+=n;gioco.log=[{n,why,t:Date.now()},...gioco.log].slice(0,40);saveGioco();
+ const el=document.createElement('div');el.className='cashpop';el.textContent='+'+n.toLocaleString('it-IT')+' 💰';document.body.appendChild(el);setTimeout(()=>el.remove(),1900);cashSfx();toast(`+${n} crediti: ${why}`);drawGarHome();if(location.hash==='#garage')renderGarage2();return n}
+function studyDay(){const d=today();if(gioco.lastDay===d)return;const y=new Date();y.setDate(y.getDate()-1);gioco.streak=gioco.lastDay===y.toISOString().slice(0,10)?gioco.streak+1:1;gioco.lastDay=d;saveGioco();if(gioco.streak>1)earn(Math.min(7,gioco.streak)*50,`${gioco.streak} giorni di studio di fila 🔥`)}
+// auto originali (disegnate qui, nessun marchio vero)
+const CARS=[
+ {id:'lampo',nome:'Lampo',tipo:'city',prezzo:0,desc:'Citycar da città, la prima di tutti'},
+ {id:'hatch',nome:'Hatch GT',tipo:'hatch',prezzo:2500,desc:'Compatta sportiva'},
+ {id:'dune',nome:'Dune Pickup',tipo:'pickup',prezzo:4500,desc:'Pickup da spiaggia'},
+ {id:'vice',nome:'Vice Muscle',tipo:'muscle',prezzo:7000,desc:'Muscle car anni \'80'},
+ {id:'neon',nome:'Neon Coupé',tipo:'coupe',prezzo:10000,desc:'Coupé da lungomare'},
+ {id:'turbo',nome:'Turbo RS',tipo:'sport',prezzo:15000,desc:'Sportiva da pista'},
+ {id:'aurora',nome:'Aurora',tipo:'super',prezzo:24000,desc:'Supercar'},
+ {id:'zenit',nome:'Zenit X',tipo:'hyper',prezzo:40000,desc:'Hypercar, la più veloce'}];
+const COLORI=[['#e53935','Rosso',0],['#1e88e5','Blu',300],['#fdd835','Giallo',300],['#43a047','Verde',300],['#212121','Nero',300],['#fafafa','Bianco',300],['#ff4fa3','Rosa Vice',600],['#ff7a3d','Arancio tramonto',600],['#3ee6c4','Turchese',600],['chrome','Cromata',1500],['pearl','Perlata',1200],['chameleon','Camaleonte',2500]];
+const MODS={ruote:[['base','Base',0],['sport','Sportive',600],['oro','Dorate',1200],['neon','Luminose',1800]],spoiler:[['no','Nessuno',0],['piccolo','Piccolo',500],['gt','Alettone GT',1200]],neon:[['no','Spento',0],['#3ee6c4','Turchese',900],['#ff4fa3','Rosa',900],['#9b6bff','Viola',900],['#ffe14d','Giallo',900]],strisce:[['no','Nessuna',0],['racing','Racing',500],['fiamme','Fiamme',900],['numero','Numero gara',700]],assetto:[['no','Normale',0],['basso','Ribassato',800]],vetri:[['chiari','Chiari',0],['scuri','Oscurati',400]]};
+const MODNOMI={colore:'Vernice',ruote:'Cerchi',spoiler:'Spoiler',neon:'Neon sotto',strisce:'Adesivi',assetto:'Assetto',vetri:'Vetri'};
+const SHAPES={city:'M40 150 Q42 112 78 108 L120 72 Q130 64 150 64 L250 64 Q272 64 290 86 L320 112 Q352 116 356 150 Z',
+ hatch:'M30 150 Q30 116 70 110 L118 74 Q128 66 146 66 L262 66 Q282 66 300 92 L326 112 Q364 118 368 150 Z',
+ pickup:'M22 150 L22 112 Q24 104 40 104 L150 104 L172 70 Q178 62 192 62 L262 62 Q276 62 286 80 L304 108 Q376 110 378 150 Z',
+ muscle:'M14 150 Q14 124 44 118 L120 110 L158 80 Q166 74 182 74 L262 74 Q280 74 296 96 L312 112 Q384 114 386 150 Z',
+ coupe:'M18 150 Q18 122 52 116 L130 106 L176 76 Q186 70 204 70 L258 72 Q284 76 306 102 L320 114 Q382 118 384 150 Z',
+ sport:'M10 150 Q12 128 46 122 L140 110 L190 82 Q200 76 220 76 L262 78 Q292 84 318 108 L344 118 Q388 124 390 150 Z',
+ super:'M6 150 Q8 132 40 126 L150 116 L206 86 Q218 80 238 82 Q284 88 324 112 L356 122 Q392 128 394 150 Z',
+ hyper:'M4 150 Q6 134 34 130 L150 122 L214 90 Q226 84 246 86 Q300 94 340 118 L372 128 Q396 134 396 150 Z'};
+const WIN={city:'M90 108 L124 78 L250 78 Q264 80 276 94 L296 110 Z',hatch:'M84 110 L122 80 L258 80 Q274 82 288 98 L304 112 Z',pickup:'M176 104 L186 76 L258 76 Q270 78 278 92 L290 106 Z',muscle:'M134 110 L164 86 L258 86 Q272 88 284 102 L294 112 Z',coupe:'M144 108 L182 82 L254 84 Q274 88 292 106 Z',sport:'M156 112 L196 88 L258 90 Q282 96 302 112 Z',super:'M168 116 L212 92 Q250 92 290 108 L304 114 Z',hyper:'M170 122 L220 96 Q262 98 304 116 L320 122 Z'};
+function paint(c,id){if(c==='chrome')return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9aa4ad"/><stop offset=".55" stop-color="#5d6770"/><stop offset="1" stop-color="#d9dee3"/></linearGradient>`;
+ if(c==='pearl')return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#f3e5f5"/><stop offset="1" stop-color="#e0f7fa"/></linearGradient>`;
+ if(c==='chameleon')return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a1b9a"/><stop offset=".5" stop-color="#00897b"/><stop offset="1" stop-color="#f9a825"/></linearGradient>`;
+ return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></linearGradient>`}
+const CARCOL={lampo:'#e53935',hatch:'#1e88e5',dune:'#ff7a3d',vice:'#ff4fa3',neon:'#3ee6c4',turbo:'#fdd835',aurora:'#212121',zenit:'chameleon'};
+function carSVG(carId,m,big){const car=CARS.find(x=>x.id===carId)||CARS[0];m=Object.assign({colore:CARCOL[car.id]||'#e53935',ruote:'base',spoiler:'no',neon:'no',strisce:'no',assetto:'no',vetri:'chiari'},m||{});const uid2='g'+Math.random().toString(36).slice(2,7);
+ const low=m.assetto==='basso'?6:0,wy=150+low;const rim={base:['#9e9e9e','#616161'],sport:['#212121','#e53935'],oro:['#ffd54f','#ff8f00'],neon:['#3ee6c4','#0d3b3b']}[m.ruote];
+ const wheel=x=>`<g transform="translate(${x} ${wy})"><circle r="26" fill="#111"/><circle r="17" fill="${rim[0]}"/>${[0,60,120].map(a=>`<rect x="-2.5" y="-16" width="5" height="32" fill="${rim[1]}" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#333"/>${m.ruote==='neon'?'<circle r="21" fill="none" stroke="#3ee6c4" stroke-width="2"/>':''}</g>`;
+ const stripe=m.strisce==='racing'?`<path d="M40 128 L360 128 L360 136 L40 136Z" fill="#fff" opacity=".85"/>`:m.strisce==='fiamme'?`<path d="M60 140 q20-30 40-6 q10-24 30-4 q12-22 34 0 q8-16 26 4 L190 140Z" fill="#ff7a3d" opacity=".9"/>`:m.strisce==='numero'?`<circle cx="205" cy="128" r="17" fill="#fff"/><text x="205" y="135" text-anchor="middle" font-family="Anton,Impact" font-size="20" fill="#111">14</text>`:'';
+ const sp=m.spoiler==='gt'?'<path d="M70 92 L28 88 L26 96 L68 100Z M54 98 L52 116 M40 96 L38 116" fill="#111" stroke="#111" stroke-width="4"/>':m.spoiler==='piccolo'?'<path d="M64 106 L36 104 L36 110 L62 112Z" fill="#111"/>':'';
+ return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(car.nome)}"><defs>${paint(m.colore,uid2)}<filter id="${uid2}b"><feGaussianBlur stdDeviation="8"/></filter></defs>
+  ${m.neon!=='no'?`<ellipse cx="200" cy="${wy+20}" rx="170" ry="12" fill="${m.neon}" filter="url(#${uid2}b)" opacity=".9"/>`:`<ellipse cx="200" cy="${wy+24}" rx="170" ry="8" fill="#000" opacity=".35"/>`}
+  <g transform="translate(0 ${low})"><path d="${SHAPES[car.tipo]}" fill="url(#${uid2})" stroke="#0006" stroke-width="2"/><path d="${WIN[car.tipo]}" fill="${m.vetri==='scuri'?'#111a':'#bfe8ff'}" stroke="#0005"/>${stripe}${sp}
+  <circle cx="${car.tipo==='hyper'||car.tipo==='super'?388:360}" cy="134" r="5" fill="#ffe14d"/><rect x="${car.tipo==='hyper'?8:20}" y="128" width="10" height="8" rx="2" fill="#e53935"/></g>
+  ${wheel(car.tipo==='pickup'?80:92)}${wheel(car.tipo==='pickup'?314:300)}</svg>`}
+function drawGarHome(){if(!$('#garCred'))return;$('#garCred').textContent=gioco.crediti.toLocaleString('it-IT');const nx=CARS.find(c=>!gioco.owned.includes(c.id));$('#garTxt').textContent=nx?`Prossima auto: ${nx.nome} (${nx.prezzo.toLocaleString('it-IT')}) · oggi +${gioco.oggi||0}${gioco.streak>1?' · 🔥 '+gioco.streak+' giorni':''}`:'Hai tutte le auto: ora modificale!';$('#garMini').innerHTML=carSVG(gioco.cur,gioco.mods[gioco.cur])}
+function renderGarage(){if(!renderGarage.s){renderGarage.s=1;syncPremi().then(()=>{renderGarage.s=0;if(location.hash==='#garage')renderGarage2()})}renderGarage2()}
+function renderGarage2(){const car=CARS.find(c=>c.id===gioco.cur)||CARS[0],m=gioco.mods[car.id]=gioco.mods[car.id]||{};
+ $('#gCred').textContent=gioco.crediti.toLocaleString('it-IT');$('#gSub').textContent=`Guadagnati in tutto: ${gioco.totale.toLocaleString('it-IT')} · oggi ${gioco.oggi||0}/${CAP_GIORNO}${gioco.streak>1?' · 🔥 '+gioco.streak+' giorni di fila':''}`;
+ $('#gCar').innerHTML=carSVG(car.id,m,true);$('#gCarName').textContent=car.nome;$('#gCarInfo').textContent=car.desc;
+ const opt=(k,v,l,pr,extra='')=>{const own=(m.owned||{})[k+':'+v]||pr===0,on=(m[k]||(k==='colore'?(CARCOL[car.id]||'#e53935'):MODS[k]?.[0][0]))===v;return `<button class="gopt ${on?'on':''}" data-mk="${k}" data-mv="${esc(v)}" data-mp="${pr}">${extra}${esc(l)}<span class="pr">${on?'montato':own?'tuo':pr.toLocaleString('it-IT')+' 💰'}</span></button>`};
+ $('#gMods').innerHTML=`<div class="gmod"><b>${MODNOMI.colore}</b><div class="row">${COLORI.map(([c,l,p])=>opt('colore',c,l,p,`<span class="gsw" style="background:${c==='chrome'?'linear-gradient(#fff,#777)':c==='pearl'?'linear-gradient(#fffaf0,#e0f7fa)':c==='chameleon'?'linear-gradient(90deg,#6a1b9a,#00897b,#f9a825)':c}"></span>`)).join('')}</div></div>`+Object.entries(MODS).map(([k,L])=>`<div class="gmod"><b>${MODNOMI[k]}</b><div class="row">${L.map(([v,l,p])=>opt(k,v,l,p)).join('')}</div></div>`).join('');
+ $('#gShow').innerHTML=CARS.map(c=>{const own=gioco.owned.includes(c.id);return `<div class="gcard ${c.id===gioco.cur?'cur':''} ${!own&&gioco.crediti<c.prezzo?'lock':''}" data-car="${c.id}">${carSVG(c.id,gioco.mods[c.id])}<b>${esc(c.nome)}</b><span class="hint">${own?(c.id===gioco.cur?'In garage':'Tua · tocca per usarla'):c.prezzo.toLocaleString('it-IT')+' 💰'}</span></div>`}).join('');
+ $('#gReal').innerHTML=premiD.lista.length?premiD.lista.map(p=>{const pend=gioco.richieste.find(r=>r.id===p.id&&!r.ok);return `<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0"><span><b>${esc(p.nome)}</b> <span class="mute">${p.costo.toLocaleString('it-IT')} 💰</span></span>${pend?'<span class="hint">In attesa della mamma</span>':`<button class="btn sm ${gioco.crediti>=p.costo?'hi':''}" data-rq="${p.id}" ${gioco.crediti>=p.costo?'':'disabled'}>Chiedi</button>`}</div>`}).join(''):'<p class="mute">La mamma non ha ancora messo premi.</p>';
+ $('#gHow').innerHTML=[['30 minuti di studio completati','+100'],['Livello di preparazione che sale','+250'],['Arrivare al 6 in una materia','+500'],['Voto vero sufficiente','+500'],['La media che sale','+300'],['Simulazione di verifica o interrogazione','+200'],['Fine sessione con gli appunti','+50'],['Compito fatto','+30'],['Giorni di studio di fila','+50 al giorno (fino a +350)']].map(([a,b])=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span>${a}</span><b style="color:#3ee6c4">${b}</b></div>`).join('')+`<p class="hint">Massimo ${CAP_GIORNO} crediti al giorno dallo studio (i voti veri non hanno limite).</p>`;
+ $('#gLog').innerHTML=gioco.log.slice(0,10).map(x=>`<div class="row" style="justify-content:space-between;padding:2px 0"><span class="mute">${new Date(x.t).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</span><span style="flex:1;margin:0 8px">${esc(x.why)}</span><b style="color:${x.n>=0?'#3ee6c4':'#ff6b7a'}">${x.n>=0?'+':''}${x.n}</b></div>`).join('')||'<p class="mute">Ancora niente: comincia a studiare!</p>';drawGarHome()}
+function spend(n,why){if(gioco.crediti<n){toast(`Ti mancano ${(n-gioco.crediti).toLocaleString('it-IT')} crediti`);return false}gioco.crediti-=n;gioco.log=[{n:-n,why,t:Date.now()},...gioco.log].slice(0,40);saveGioco();cashSfx();return true}
+$('#gMods').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const car=gioco.cur,m=gioco.mods[car]=gioco.mods[car]||{};m.owned=m.owned||{};const k=b.dataset.mk,v=b.dataset.mv,p=+b.dataset.mp,key=k+':'+v;
+ if(!m.owned[key]&&p>0){if(!spend(p,`${MODNOMI[k]} ${b.textContent.split(/\d/)[0].trim()} per la ${CARS.find(c=>c.id===car).nome}`))return;m.owned[key]=1}m[k]=v;saveGioco();renderGarage2()});
+$('#gShow').addEventListener('click',e=>{const c=CARS.find(x=>x.id===e.target.closest('[data-car]')?.dataset.car);if(!c)return;
+ if(!gioco.owned.includes(c.id)){if(!spend(c.prezzo,`Comprata la ${c.nome}`))return;gioco.owned.push(c.id);gioco.cur=c.id;saveGioco();renderGarage2();levelUp('NUOVA AUTO',c.nome.toUpperCase(),'È nel tuo garage. Ora portala in officina!',5);$('#gCar').scrollIntoView({behavior:'smooth'});return}
+ gioco.cur=c.id;saveGioco();renderGarage2();$('#gCar').scrollIntoView({behavior:'smooth'})});
+$('#gReal').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const p=premiD.lista.find(x=>x.id===b.dataset.rq);if(!p||!spend(p.costo,`Premio chiesto: ${p.nome}`))return;gioco.richieste.push({id:p.id,nome:p.nome,costo:p.costo,t:Date.now(),ok:false});saveGioco();if(gcol)gcol.set(JSON.parse(JSON.stringify(gioco))).catch(()=>{});renderGarage2();toast('Richiesta inviata alla mamma!')});
+// genitore: premi veri
+async function drawRew(){await syncPremi();const G=await freshGioco();
+ $('#rwList').innerHTML=premiD.lista.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0"><span>${esc(p.nome)} · <b>${p.costo.toLocaleString('it-IT')}</b> crediti</span><button class="btn sm red" data-rwdel="${p.id}">Togli</button></div>`).join('')||'<p class="mute">Nessun premio.</p>';
+ const R=(G.richieste||[]).filter(r=>!r.ok&&!premiD.decisioni[r.t]);$('#rwReq').innerHTML=`<p class="hint" style="margin:6px 0">Adriano ha ${Number(G.crediti||0).toLocaleString('it-IT')} crediti (guadagnati in tutto: ${Number(G.totale||0).toLocaleString('it-IT')}).</p>`+(R.length?'<p class="hint" style="margin:6px 0"><b>Richieste da confermare:</b></p>'+R.map(r=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span><b>${esc(r.nome)}</b> <span class="mute">${new Date(r.t).toLocaleDateString('it-IT')}</span></span><span class="row"><button class="btn sm hi" data-rwok="${r.t}">Consegnato</button><button class="btn sm" data-rwno="${r.t}">Rifiuta (rimborso)</button></span></div>`).join(''):'')}
+$('#rwAdd').addEventListener('click',()=>{const n=$('#rwName').value.trim(),c=parseInt($('#rwCost').value,10);if(!n||!c){toast('Scrivi premio e crediti');return}premiD.lista.push({id:'r'+uid(),nome:n,costo:c});savePremi();$('#rwName').value='';$('#rwCost').value='';drawRew()});
+$('#rewCard').addEventListener('click',e=>{const d=e.target.dataset;if(d.rwdel){premiD.lista=premiD.lista.filter(p=>p.id!==d.rwdel);savePremi();drawRew()}
+ if(d.rwok){premiD.decisioni[d.rwok]='ok';savePremi();syncPremi().then(drawRew);toast('Confermato')}
+ if(d.rwno){premiD.decisioni[d.rwno]='no';savePremi();syncPremi().then(drawRew);toast('Rifiutato: i crediti tornano ad Adriano')}});
 /* ---------- appunti da stampare (quaderno) ---------- */
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
@@ -1796,7 +1904,7 @@ LEZIONE:
 ${conv}`;
  try{const r=await ai(pr,{complex:true});const html=cleanHTML(r.text);if(!html.trim())throw {message:'vuoto'};
   const t=(new DOMParser().parseFromString(html,'text/html').querySelector('h1')?.textContent||'Appunti di '+matName(mat)).trim();
-  const d={id:'d'+now.toString(36),mat,titolo:t.slice(0,120),html,date:now,schedaId:sc?.id||''};dispense.unshift(d);saveDisp(d);drawCamLast();note('Fine sessione: appunti da stampare pronti ('+d.titolo+'). Li trovi anche in Schede → Il mio quaderno.');drawChat();openDisp(d.id);setTimeout(()=>levelUp('SESSIONE COMPLETATA','BRAVO!',`Oggi hai studiato ${matName(mat)}: i tuoi appunti sono pronti da stampare.`,3),300)}
+  const d={id:'d'+now.toString(36),mat,titolo:t.slice(0,120),html,date:now,schedaId:sc?.id||''};dispense.unshift(d);saveDisp(d);drawCamLast();note('Fine sessione: appunti da stampare pronti ('+d.titolo+'). Li trovi anche in Schede → Il mio quaderno.');drawChat();openDisp(d.id);setTimeout(()=>{earn(50,'Fine sessione con gli appunti');studyDay()},4000);setTimeout(()=>levelUp('SESSIONE COMPLETATA','BRAVO!',`Oggi hai studiato ${matName(mat)}: i tuoi appunti sono pronti da stampare.`,3),300)}
  catch(e){toast(aiErr(e))}finally{b.disabled=false;b.textContent='■ Fine sessione · appunti da stampare'}}
 function openDisp(id){const d=dispense.find(x=>x.id===id);if(!d)return;dCur=d;$('#dPaper').innerHTML=d.html;$('#dispView').hidden=false;shush()}
 function printDisp(d){$('#printArea').innerHTML='<div class="paper">'+d.html+'</div>';setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile qui')}},60)}
@@ -1906,7 +2014,7 @@ function pauseFromProf(t){const m=String(t).match(/pausa\s+di\s+(\d{1,2})\s*min|
 function drawFocus(){const el=$('#focus');if(!fz){el.innerHTML='<button class="bbtn" id="fzGo">Inizia 30 minuti di studio</button>';return}
  const left=Math.max(0,(fz.end-Date.now())/1000),tot=fz.tot||(fz.phase==='studio'?1800:300);
  el.innerHTML=`<span>${fz.phase==='studio'?'Concentrazione':'Pausa'}</span><b>${fmtT(left)}</b><span class="bar"><i style="width:${(1-left/tot)*100}%"></i></span><button class="bbtn" id="fzStop">Stop</button>`}
-function tick(){if(!fz)return;if(Date.now()>=fz.end){if(fz.phase==='studio'){fz={phase:'pausa',end:Date.now()+300000,tot:300};ring();notify('Bravo, 30 minuti fatti!','Ora 5 minuti di pausa: alzati e muoviti.');toast('Bravo! 30 minuti fatti. Ora 5 minuti di pausa: alzati e muoviti.')}
+function tick(){if(!fz)return;if(Date.now()>=fz.end){if(fz.phase==='studio'){setTimeout(()=>{earn(100,'30 minuti di studio completati');studyDay()},2500);fz={phase:'pausa',end:Date.now()+300000,tot:300};ring();notify('Bravo, 30 minuti fatti!','Ora 5 minuti di pausa: alzati e muoviti.');toast('Bravo! 30 minuti fatti. Ora 5 minuti di pausa: alzati e muoviti.')}
  else{fz=null;alarmStart();notify('Pausa finita!','Torna dal prof: si riparte.');wake(false)}ls.set('prof-focus',fz)}drawFocus()}
 $('#focus').addEventListener('click',e=>{if(e.target.id==='fzGo'){fz={phase:'studio',end:Date.now()+1800000,tot:1800};audioCtx();askNotify();wake(true)}else if(e.target.id==='fzStop'){fz=null;wake(false)}else return;ls.set('prof-focus',fz);drawFocus()});
 fzT=setInterval(tick,1000);
@@ -2049,7 +2157,7 @@ $('#vzRate').addEventListener('change',e=>ls.set('prof-vrate',+e.target.value));
 $('#vzTryIt').addEventListener('click',()=>speakOut('Ciao Adriano! Sono il tuo prof. Oggi ripassiamo insieme, un passo alla volta. Pronto?','it'));
 $('#vzTryEn').addEventListener('click',()=>speakOut('Hi Adriano! Let\'s practise some English together. How was your day?','en'));
 function drawSet(){drawLinks();vzFill();$('#setQual').innerHTML=MATERIE.filter(m=>m[0]!=='organizzazione').map(([k,n])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)"><span>${esc(n)}</span><select data-q="${k}" style="width:auto"><option value="eco">Economica (Haiku)</option><option value="alta">Alta (Sonnet)</option></select></div>`).join('');
- document.querySelectorAll('#setQual [data-q]').forEach(x=>x.value=C(x.dataset.q).qual||'alta');drawCosti()}
+ document.querySelectorAll('#setQual [data-q]').forEach(x=>x.value=C(x.dataset.q).qual||'alta');drawCosti();drawRew()}
 document.querySelector('[data-qset]')?.parentElement.addEventListener('click',e=>{const b=e.target.closest('[data-qset]');if(!b)return;const v=b.dataset.qset;for(const [k] of MATERIE){if(k==='organizzazione')continue;C(k).qual=v==='liceo'?(['matematica','fisica','latino','scienze','italiano'].includes(k)?'alta':'eco'):v;saveChat(k)}drawSet();toast(v==='liceo'?'Qualità alta per matematica, fisica, latino, scienze e italiano':v==='alta'?'Qualità alta per tutte le materie':'Qualità economica per tutte le materie')});
 $('#setQual').addEventListener('change',e=>{const k=e.target.dataset.q;if(!k)return;C(k).qual=e.target.value;saveChat(k);toast(matName(k)+': '+(e.target.value==='alta'?'qualità alta':'economica'))});
 addEventListener('hashchange',()=>{if(location.hash!=='#impostazioni')setOpen=false});
@@ -2075,6 +2183,7 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
   ls.set('prof-arcs',arcIdx);ls.set('prof-chats-v1',chats);setMat(mat);
   setTimeout(()=>sortChats(false),4000);setTimeout(()=>allCosti().catch(()=>{}),3000);
   try{setDoc=c.doc('impostazioni');const sd=await lim(setDoc.get());if(sd.exists&&sd.data().cap!=null){ls.set('prof-cap',sd.data().cap);ls.set('prof-cap-auto',!!sd.data().capAuto);$('#capEur').value=sd.data().cap||'';$('#capAuto').checked=!!sd.data().capAuto}if(sd.exists&&sd.data().pin){pinHash=sd.data().pin;ls.set('prof-pin',pinHash)}else if(pinHash)setDoc.update({pin:pinHash}).catch(()=>{})}catch(e){}
+  try{const gd=c.doc('gioco');const gs=await lim(gd.get());gcol=gd;if(gs.exists){const r=JSON.parse(JSON.stringify(gs.data()));if((r.totale||0)>(gioco.totale||0)||((r.totale||0)===(gioco.totale||0)&&(r.log||[]).length>(gioco.log||[]).length)){gioco=Object.assign(gioco,r);ls.set('prof-gioco-v1',gioco)}}saveGioco();syncPremi();drawGarHome()}catch(e){gcol=null}
   try{const pd=c.doc('programma');const ps=await lim(pd.get());pcol=pd;const items=ps.exists?(ps.data().items||[]):[];const ids4=new Set(items.map(i=>i.id));programma=[...items.map(i=>JSON.parse(JSON.stringify(i))),...programma.filter(i=>!ids4.has(i.id))];savePrProg()}catch(e){pcol=null}
   seedProgramma();
   try{const ld=c.doc('livelli');const lsn=await lim(ld.get());lcol=ld;if(lsn.exists&&lsn.data().data){const rem=JSON.parse(JSON.stringify(lsn.data().data));for(const k in rem){const a=rem[k],b=livelli[k];if(!b||((a.hist||[]).slice(-1)[0]?.t||0)>((b.hist||[]).slice(-1)[0]?.t||0))livelli[k]=a}}saveLiv()}catch(e){lcol=null}
