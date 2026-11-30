@@ -253,9 +253,19 @@ details li{margin:3px 0}
 #docPlay .dend[hidden]{display:none}
 
 #garHome #garMini svg{width:120px;height:auto;display:block}
+#garHome #garMini .cpic{width:130px}
+.cpic{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:3/2;background:linear-gradient(#2a1450,#120626)}.cpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cpic .cph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;opacity:.6;flex-direction:column}
+.cpic.big{border:3px solid #ffffff25;box-shadow:0 10px 30px #0008}.cneon{position:absolute;left:12%;right:12%;bottom:2%;height:6%;border-radius:50%;filter:blur(8px);opacity:.95;mix-blend-mode:screen}
+.ctarga{position:absolute;right:10px;bottom:10px;background:#fff;color:#111;font:700 15px/1 monospace;padding:5px 9px;border-radius:5px;border:2px solid #222;border-left:10px solid #1e4fb3;letter-spacing:1px}
+.cpic.sc-vice{border-color:#ff4fa3;box-shadow:0 0 0 3px #3ee6c4,0 0 30px #ff4fa3}.cpic.sc-vice::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ff4fa355,transparent 45%,#3ee6c440);mix-blend-mode:overlay;pointer-events:none}
+.cpic.sc-tramonto::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ff7a3d66,#ffe14d22 50%,#6a1b9a44);mix-blend-mode:soft-light;pointer-events:none}.cpic.sc-tramonto{border-color:#ff7a3d}
+.cpic.sc-pista{border:6px solid transparent;border-image:repeating-linear-gradient(45deg,#fff 0 10px,#111 10px 20px) 6}
+.cstat{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px}.cstat div{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:6px;font-size:13px}.cstat i{position:relative;height:9px;background:#ffffff18;border-radius:5px;overflow:hidden}.cstat b{position:absolute;left:0;top:0;bottom:0;background:#3ee6c4;border-radius:5px}.cstat u{position:absolute;top:0;bottom:0;background:#ffe14d}.cstat em{font-style:normal;font-weight:700;text-align:right}
+.gcat{font:400 18px/1 Anton,Impact,sans-serif;color:#ffe14d;margin:14px 0 6px;letter-spacing:.5px}.gshowrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.gcard .cpic{margin-bottom:6px}
+
 #v-garage .gstage{background:radial-gradient(ellipse at 50% 80%,#3ee6c433,#1b0838 70%);overflow:hidden}
 #gCar svg{width:100%;max-width:640px;display:block;margin:0 auto}
-.gshow{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gshow{display:block}
 .gcard{background:#ffffff10;border:2px solid transparent;border-radius:14px;padding:8px;text-align:center;cursor:pointer}.gcard.cur{border-color:#3ee6c4}.gcard.lock{opacity:.55}
 .gcard svg{width:100%;height:auto}.gcard b{display:block;font:400 18px/1.1 Anton,Impact,sans-serif}
 .gmod{margin:10px 0}.gmod .row{gap:6px;flex-wrap:wrap}.gopt{border:2px solid #ffffff30;background:#ffffff10;color:#fff;border-radius:12px;padding:6px 10px;font-weight:700;cursor:pointer;min-height:44px}.gopt.on{border-color:#3ee6c4;background:#3ee6c422}.gopt .pr{display:block;font-size:12px;opacity:.8}
@@ -386,7 +396,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <div class="focus" id="focus"></div>
  </div></header>
  <div class="wrap">
-  <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:120px"></span></div></a>
+  <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:130px"></span></div></a>
   <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
   <div class="card">
    <div class="mats" id="mats" role="tablist" aria-label="Materie"></div>
@@ -1798,7 +1808,7 @@ function savePremi(){ls.set('prof-premi-v1',premiD);if(col)col.doc('premi').set(
 async function syncPremi(){try{if(!col)return;const d=await col.doc('premi').get();if(d.exists){premiD=Object.assign({lista:[],decisioni:{}},JSON.parse(JSON.stringify(d.data())));ls.set('prof-premi-v1',premiD)}
  let ch=false;for(const r of gioco.richieste){const dec=premiD.decisioni[r.t];if(dec==='ok'&&!r.ok){r.ok=true;ch=true}if(dec==='no'&&!r.refunded){r.refunded=true;r.ok=true;gioco.crediti+=r.costo;gioco.log=[{n:r.costo,why:'Rimborso: '+r.nome,t:Date.now()},...gioco.log].slice(0,40);ch=true}}if(ch)saveGioco()}catch(e){}}
 async function freshGioco(){try{if(!col)return gioco;const d=await col.doc('gioco').get();if(!d.exists)return gioco;const r=JSON.parse(JSON.stringify(d.data()));const lt=g=>Math.max(0,...(g.log||[]).map(x=>x.t||0),...(g.richieste||[]).map(x=>x.t||0));return lt(r)>lt(gioco)?r:gioco}catch(e){return gioco}}
-let gioco=Object.assign({crediti:0,totale:0,log:[],day:'',oggi:0,streak:0,lastDay:'',owned:['lampo'],cur:'lampo',mods:{},richieste:[]},ls.get('prof-gioco-v1',{})),gcol=null;
+let gioco=Object.assign({crediti:0,totale:0,log:[],day:'',oggi:0,streak:0,lastDay:'',owned:['fiat500'],cur:'fiat500',mods:{},richieste:[]},ls.get('prof-gioco-v1',{})),gcol=null;
 function saveGioco(){ls.set('prof-gioco-v1',gioco);clearTimeout(saveGioco.t);saveGioco.t=setTimeout(()=>{if(gcol)gcol.set(JSON.parse(JSON.stringify(gioco))).catch(()=>{})},1500)}
 const CAP_GIORNO=1500;
 function cashSfx(){try{if(!sfx.cash){const L=[[84,0,.06,'sq',.2],[88,.06,.06,'sq',.2],[91,.12,.06,'sq',.2],[96,.18,.3,'sq',.22],[0,0,.08,'noi',.3],[0,.18,.12,'noi',.2]];sfx.cash=new Audio(chipWav(L,.6))}playSfx('cash')}catch(e){}}
@@ -1806,51 +1816,61 @@ function earn(n,why,noCap){const d=today();if(gioco.day!==d){gioco.day=d;gioco.o
  if(!noCap){const room=Math.max(0,CAP_GIORNO-gioco.oggi);n=Math.min(n,room);if(n<=0)return 0}gioco.oggi+=noCap?0:n;gioco.crediti+=n;gioco.totale+=n;gioco.log=[{n,why,t:Date.now()},...gioco.log].slice(0,40);saveGioco();
  const el=document.createElement('div');el.className='cashpop';el.textContent='+'+n.toLocaleString('it-IT')+' 💰';document.body.appendChild(el);setTimeout(()=>el.remove(),1900);cashSfx();toast(`+${n} crediti: ${why}`);drawGarHome();if(location.hash==='#garage')renderGarage2();return n}
 function studyDay(){const d=today();if(gioco.lastDay===d)return;const y=new Date();y.setDate(y.getDate()-1);gioco.streak=gioco.lastDay===y.toISOString().slice(0,10)?gioco.streak+1:1;gioco.lastDay=d;saveGioco();if(gioco.streak>1)earn(Math.min(7,gioco.streak)*50,`${gioco.streak} giorni di studio di fila 🔥`)}
-// auto originali (disegnate qui, nessun marchio vero)
+// auto vere: foto libere da Wikipedia/Wikimedia Commons (caricate sul tablet, con i crediti dell'autore)
 const CARS=[
- {id:'lampo',nome:'Lampo',tipo:'city',prezzo:0,desc:'Citycar da città, la prima di tutti'},
- {id:'hatch',nome:'Hatch GT',tipo:'hatch',prezzo:2500,desc:'Compatta sportiva'},
- {id:'dune',nome:'Dune Pickup',tipo:'pickup',prezzo:4500,desc:'Pickup da spiaggia'},
- {id:'vice',nome:'Vice Muscle',tipo:'muscle',prezzo:7000,desc:'Muscle car anni \'80'},
- {id:'neon',nome:'Neon Coupé',tipo:'coupe',prezzo:10000,desc:'Coupé da lungomare'},
- {id:'turbo',nome:'Turbo RS',tipo:'sport',prezzo:15000,desc:'Sportiva da pista'},
- {id:'aurora',nome:'Aurora',tipo:'super',prezzo:24000,desc:'Supercar'},
- {id:'zenit',nome:'Zenit X',tipo:'hyper',prezzo:40000,desc:'Hypercar, la più veloce'}];
-const COLORI=[['#e53935','Rosso',0],['#1e88e5','Blu',300],['#fdd835','Giallo',300],['#43a047','Verde',300],['#212121','Nero',300],['#fafafa','Bianco',300],['#ff4fa3','Rosa Vice',600],['#ff7a3d','Arancio tramonto',600],['#3ee6c4','Turchese',600],['chrome','Cromata',1500],['pearl','Perlata',1200],['chameleon','Camaleonte',2500]];
-const MODS={ruote:[['base','Base',0],['sport','Sportive',600],['oro','Dorate',1200],['neon','Luminose',1800]],spoiler:[['no','Nessuno',0],['piccolo','Piccolo',500],['gt','Alettone GT',1200]],neon:[['no','Spento',0],['#3ee6c4','Turchese',900],['#ff4fa3','Rosa',900],['#9b6bff','Viola',900],['#ffe14d','Giallo',900]],strisce:[['no','Nessuna',0],['racing','Racing',500],['fiamme','Fiamme',900],['numero','Numero gara',700]],assetto:[['no','Normale',0],['basso','Ribassato',800]],vetri:[['chiari','Chiari',0],['scuri','Oscurati',400]]};
-const MODNOMI={colore:'Vernice',ruote:'Cerchi',spoiler:'Spoiler',neon:'Neon sotto',strisce:'Adesivi',assetto:'Assetto',vetri:'Vetri'};
-const SHAPES={city:'M40 150 Q42 112 78 108 L120 72 Q130 64 150 64 L250 64 Q272 64 290 86 L320 112 Q352 116 356 150 Z',
- hatch:'M30 150 Q30 116 70 110 L118 74 Q128 66 146 66 L262 66 Q282 66 300 92 L326 112 Q364 118 368 150 Z',
- pickup:'M22 150 L22 112 Q24 104 40 104 L150 104 L172 70 Q178 62 192 62 L262 62 Q276 62 286 80 L304 108 Q376 110 378 150 Z',
- muscle:'M14 150 Q14 124 44 118 L120 110 L158 80 Q166 74 182 74 L262 74 Q280 74 296 96 L312 112 Q384 114 386 150 Z',
- coupe:'M18 150 Q18 122 52 116 L130 106 L176 76 Q186 70 204 70 L258 72 Q284 76 306 102 L320 114 Q382 118 384 150 Z',
- sport:'M10 150 Q12 128 46 122 L140 110 L190 82 Q200 76 220 76 L262 78 Q292 84 318 108 L344 118 Q388 124 390 150 Z',
- super:'M6 150 Q8 132 40 126 L150 116 L206 86 Q218 80 238 82 Q284 88 324 112 L356 122 Q392 128 394 150 Z',
- hyper:'M4 150 Q6 134 34 130 L150 122 L214 90 Q226 84 246 86 Q300 94 340 118 L372 128 Q396 134 396 150 Z'};
-const WIN={city:'M90 108 L124 78 L250 78 Q264 80 276 94 L296 110 Z',hatch:'M84 110 L122 80 L258 80 Q274 82 288 98 L304 112 Z',pickup:'M176 104 L186 76 L258 76 Q270 78 278 92 L290 106 Z',muscle:'M134 110 L164 86 L258 86 Q272 88 284 102 L294 112 Z',coupe:'M144 108 L182 82 L254 84 Q274 88 292 106 Z',sport:'M156 112 L196 88 L258 90 Q282 96 302 112 Z',super:'M168 116 L212 92 Q250 92 290 108 L304 114 Z',hyper:'M170 122 L220 96 Q262 98 304 116 L320 122 Z'};
-function paint(c,id){if(c==='chrome')return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9aa4ad"/><stop offset=".55" stop-color="#5d6770"/><stop offset="1" stop-color="#d9dee3"/></linearGradient>`;
- if(c==='pearl')return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#f3e5f5"/><stop offset="1" stop-color="#e0f7fa"/></linearGradient>`;
- if(c==='chameleon')return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a1b9a"/><stop offset=".5" stop-color="#00897b"/><stop offset="1" stop-color="#f9a825"/></linearGradient>`;
- return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></linearGradient>`}
-const CARCOL={lampo:'#e53935',hatch:'#1e88e5',dune:'#ff7a3d',vice:'#ff4fa3',neon:'#3ee6c4',turbo:'#fdd835',aurora:'#212121',zenit:'chameleon'};
-function carSVG(carId,m,big){const car=CARS.find(x=>x.id===carId)||CARS[0];m=Object.assign({colore:CARCOL[car.id]||'#e53935',ruote:'base',spoiler:'no',neon:'no',strisce:'no',assetto:'no',vetri:'chiari'},m||{});const uid2='g'+Math.random().toString(36).slice(2,7);
- const low=m.assetto==='basso'?6:0,wy=150+low;const rim={base:['#9e9e9e','#616161'],sport:['#212121','#e53935'],oro:['#ffd54f','#ff8f00'],neon:['#3ee6c4','#0d3b3b']}[m.ruote];
- const wheel=x=>`<g transform="translate(${x} ${wy})"><circle r="26" fill="#111"/><circle r="17" fill="${rim[0]}"/>${[0,60,120].map(a=>`<rect x="-2.5" y="-16" width="5" height="32" fill="${rim[1]}" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#333"/>${m.ruote==='neon'?'<circle r="21" fill="none" stroke="#3ee6c4" stroke-width="2"/>':''}</g>`;
- const stripe=m.strisce==='racing'?`<path d="M40 128 L360 128 L360 136 L40 136Z" fill="#fff" opacity=".85"/>`:m.strisce==='fiamme'?`<path d="M60 140 q20-30 40-6 q10-24 30-4 q12-22 34 0 q8-16 26 4 L190 140Z" fill="#ff7a3d" opacity=".9"/>`:m.strisce==='numero'?`<circle cx="205" cy="128" r="17" fill="#fff"/><text x="205" y="135" text-anchor="middle" font-family="Anton,Impact" font-size="20" fill="#111">14</text>`:'';
- const sp=m.spoiler==='gt'?'<path d="M70 92 L28 88 L26 96 L68 100Z M54 98 L52 116 M40 96 L38 116" fill="#111" stroke="#111" stroke-width="4"/>':m.spoiler==='piccolo'?'<path d="M64 106 L36 104 L36 110 L62 112Z" fill="#111"/>':'';
- return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(car.nome)}"><defs>${paint(m.colore,uid2)}<filter id="${uid2}b"><feGaussianBlur stdDeviation="8"/></filter></defs>
-  ${m.neon!=='no'?`<ellipse cx="200" cy="${wy+20}" rx="170" ry="12" fill="${m.neon}" filter="url(#${uid2}b)" opacity=".9"/>`:`<ellipse cx="200" cy="${wy+24}" rx="170" ry="8" fill="#000" opacity=".35"/>`}
-  <g transform="translate(0 ${low})"><path d="${SHAPES[car.tipo]}" fill="url(#${uid2})" stroke="#0006" stroke-width="2"/><path d="${WIN[car.tipo]}" fill="${m.vetri==='scuri'?'#111a':'#bfe8ff'}" stroke="#0005"/>${stripe}${sp}
-  <circle cx="${car.tipo==='hyper'||car.tipo==='super'?388:360}" cy="134" r="5" fill="#ffe14d"/><rect x="${car.tipo==='hyper'?8:20}" y="128" width="10" height="8" rx="2" fill="#e53935"/></g>
-  ${wheel(car.tipo==='pickup'?80:92)}${wheel(car.tipo==='pickup'?314:300)}</svg>`}
-function drawGarHome(){if(!$('#garCred'))return;$('#garCred').textContent=gioco.crediti.toLocaleString('it-IT');const nx=CARS.find(c=>!gioco.owned.includes(c.id));$('#garTxt').textContent=nx?`Prossima auto: ${nx.nome} (${nx.prezzo.toLocaleString('it-IT')}) · oggi +${gioco.oggi||0}${gioco.streak>1?' · 🔥 '+gioco.streak+' giorni':''}`:'Hai tutte le auto: ora modificale!';$('#garMini').innerHTML=carSVG(gioco.cur,gioco.mods[gioco.cur])}
+ {id:'fiat500',nome:'Fiat 500',wiki:'Fiat 500 (2007)',prezzo:0,cat:'Citycar',st:[3,2.5,4,4.5]},
+ {id:'civic',nome:'Honda Civic Type R',wiki:'Honda Civic Type R',prezzo:2000,cat:'Giapponese',st:[6,6,6,7]},
+ {id:'golf',nome:'Volkswagen Golf GTI',wiki:'Volkswagen Golf GTI',prezzo:2500,cat:'Compatta sportiva',st:[5.5,5.5,6,6.5]},
+ {id:'rx7',nome:'Mazda RX-7',wiki:'Mazda RX-7',prezzo:3500,cat:'Giapponese',st:[6,6,6,7]},
+ {id:'mustang',nome:'Ford Mustang',wiki:'Ford Mustang',prezzo:5000,cat:'Muscle car',st:[7,7,5,5]},
+ {id:'camaro',nome:'Chevrolet Camaro',wiki:'Chevrolet Camaro',prezzo:6000,cat:'Muscle car',st:[7,7,5.5,5.5]},
+ {id:'supra',nome:'Toyota Supra',wiki:'Toyota Supra',prezzo:7500,cat:'Giapponese',st:[7,7,6.5,6.5]},
+ {id:'challenger',nome:'Dodge Challenger',wiki:'Dodge Challenger',prezzo:9000,cat:'Muscle car',st:[7.5,7.5,5,4.5]},
+ {id:'m3',nome:'BMW M3',wiki:'BMW M3',prezzo:10000,cat:'Sportiva',st:[7,7,7,7.5]},
+ {id:'skyline',nome:'Nissan Skyline GT-R',wiki:'Nissan Skyline GT-R',prezzo:12000,cat:'Giapponese',st:[7,7.5,7,8]},
+ {id:'gtr',nome:'Nissan GT-R',wiki:'Nissan GT-R',prezzo:15000,cat:'Giapponese',st:[8,8.5,7.5,8]},
+ {id:'p911',nome:'Porsche 911',wiki:'Porsche 911',prezzo:18000,cat:'Sportiva',st:[8,8,8,8]},
+ {id:'amg',nome:'Mercedes-AMG GT',wiki:'Mercedes-AMG GT',prezzo:22000,cat:'Sportiva',st:[8,8,7.5,7.5]},
+ {id:'r8',nome:'Audi R8',wiki:'Audi R8',prezzo:26000,cat:'Supercar',st:[8.5,8.5,8,8.5]},
+ {id:'f488',nome:'Ferrari 488',wiki:'Ferrari 488',prezzo:32000,cat:'Supercar',st:[9,9,8.5,8.5]},
+ {id:'huracan',nome:'Lamborghini Huracán',wiki:'Lamborghini Huracán',prezzo:38000,cat:'Supercar',st:[9,9,8.5,8.5]},
+ {id:'m720',nome:'McLaren 720S',wiki:'McLaren 720S',prezzo:45000,cat:'Supercar',st:[9.3,9.4,9,8.8]},
+ {id:'aventador',nome:'Lamborghini Aventador',wiki:'Lamborghini Aventador',prezzo:55000,cat:'Supercar',st:[9.5,9.3,8.8,8.6]},
+ {id:'chiron',nome:'Bugatti Chiron',wiki:'Bugatti Chiron',prezzo:75000,cat:'Hypercar',st:[10,9.8,9.2,8.8]}];
+const STATN=['Velocità','Accelerazione','Frenata','Aderenza'];
+// officina stile GTA: potenziamenti (alzano le barre) + estetica che si può applicare a una foto
+const MODS={motore:[['1','Di serie',0],['2','Livello 2',800],['3','Livello 3',1600],['4','Livello 4',3000]],turbo:[['no','No',0],['si','Turbo',2000]],freni:[['1','Di serie',0],['2','Sportivi',600],['3','Da corsa',1500]],gomme:[['1','Di serie',0],['2','Sportive',700],['3','Slick',1800]],sosp:[['1','Di serie',0],['2','Sportive',600],['3','Da corsa',1400]],neon:[['no','Spento',0],['#3ee6c4','Turchese',900],['#ff4fa3','Rosa',900],['#9b6bff','Viola',900],['#ffe14d','Giallo',900]],targa:[['no','Normale',0],['ADRIANO','ADRIANO',500],['PROF 10','PROF 10',500],['N° 1','N° 1',500]],scena:[['garage','Garage',0],['vice','Vice City di notte',800],['pista','Pista',800],['tramonto','Tramonto',800]]};
+const MODNOMI={motore:'Motore',turbo:'Turbo',freni:'Freni',gomme:'Gomme',sosp:'Sospensioni',neon:'Neon sotto',targa:'Targa',scena:'Sfondo foto'};
+function carStats(car,m){m=m||{};const mo=(+m.motore||1)-1,tu=m.turbo==='si'?1:0,fr=(+m.freni||1)-1,go=(+m.gomme||1)-1,so=(+m.sosp||1)-1;const c=x=>Math.min(10,Math.round(x*10)/10);
+ return [c(car.st[0]+mo*.3+tu*.3),c(car.st[1]+mo*.35+tu*.6),c(car.st[2]+fr*.5+go*.25),c(car.st[3]+so*.4+go*.35)]}
+let carImg=ls.get('prof-carimg-v1',{});
+async function loadCarImgs(){const miss=CARS.filter(c=>!carImg[c.id]);if(!miss.length||loadCarImgs.busy)return;loadCarImgs.busy=1;
+ try{const api='https://en.wikipedia.org/w/api.php?format=json&origin=*&action=query';
+  const r=await (await fetch(api+'&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=900&titles='+encodeURIComponent(miss.map(c=>c.wiki).join('|')))).json();const q=r.query||{};
+  const map=t=>{(q.normalized||[]).forEach(n=>{if(n.from===t)t=n.to});(q.redirects||[]).forEach(n=>{if(n.from===t)t=n.to});return t};
+  const pages=Object.values(q.pages||{});const files={};
+  miss.forEach(c=>{const p=pages.find(x=>x.title===map(c.wiki));if(p&&p.thumbnail){carImg[c.id]={u:p.thumbnail.source,f:p.pageimage,cr:''};files['File:'+p.pageimage]=c.id}});
+  const fl=Object.keys(files);if(fl.length){try{const r2=await (await fetch(api+'&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles='+encodeURIComponent(fl.join('|')))).json();
+   const tx=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.trim().slice(0,60)};
+   Object.values(r2.query?.pages||{}).forEach(p=>{const md=p.imageinfo?.[0]?.extmetadata||{};const id=files[p.title]||files[(r2.query.normalized||[]).find(n=>n.to===p.title)?.from];if(id&&carImg[id])carImg[id].cr=`Foto: ${tx(md.Artist?.value)||'autore su Wikimedia'} · ${tx(md.LicenseShortName?.value)||'licenza libera'} · Wikimedia Commons`})}catch(e){}}
+  ls.set('prof-carimg-v1',carImg);document.querySelectorAll('img[data-cimg]').forEach(i=>{const x=carImg[i.dataset.cimg];if(x&&!i.getAttribute('src'))i.src=x.u});
+  document.querySelectorAll('[data-ccr]').forEach(e=>{e.textContent=carImg[e.dataset.ccr]?.cr||''})}catch(e){}loadCarImgs.busy=0}
+function carPic(carId,m,big){const car=CARS.find(x=>x.id===carId)||CARS[0];m=m||{};const im=carImg[car.id];
+ return `<div class="cpic sc-${esc(m.scena||'garage')}${big?' big':''}"><div class="cph">🏎️<br>${esc(car.nome)}</div><img data-cimg="${car.id}" ${im?`src="${im.u}"`:''} alt="${esc(car.nome)}" loading="lazy" onerror="this.style.display='none'">${m.neon&&m.neon!=='no'?`<div class="cneon" style="background:${m.neon};box-shadow:0 0 30px 12px ${m.neon}"></div>`:''}${big&&m.targa&&m.targa!=='no'?`<span class="ctarga">${esc(m.targa)}</span>`:''}</div>`}
+const OLDCARS={lampo:0,hatch:2500,dune:4500,vice:7000,neon:10000,turbo:15000,aurora:24000,zenit:40000};
+const OLDMODP={colore:{'#1e88e5':300,'#fdd835':300,'#43a047':300,'#212121':300,'#fafafa':300,'#ff4fa3':600,'#ff7a3d':600,'#3ee6c4':600,chrome:1500,pearl:1200,chameleon:2500},ruote:{sport:600,oro:1200,neon:1800},spoiler:{piccolo:500,gt:1200},neon:{'#3ee6c4':900,'#ff4fa3':900,'#9b6bff':900,'#ffe14d':900},strisce:{racing:500,fiamme:900,numero:700},assetto:{basso:800},vetri:{scuri:400}};
+function migraAuto(){if(!(gioco.owned||[]).some(id=>id in OLDCARS))return;let rimb=0;
+ gioco.owned.forEach(id=>{if(id in OLDCARS){rimb+=OLDCARS[id];Object.keys((gioco.mods[id]||{}).owned||{}).forEach(k=>{const [a,b]=k.split(':');rimb+=OLDMODP[a]?.[b]||0})}});
+ gioco.owned=gioco.owned.filter(id=>!(id in OLDCARS));if(!gioco.owned.includes('fiat500'))gioco.owned.unshift('fiat500');Object.keys(OLDCARS).forEach(id=>delete gioco.mods[id]);
+ if(!CARS.some(c=>c.id===gioco.cur))gioco.cur='fiat500';if(rimb>0){gioco.crediti+=rimb;gioco.log=[{n:rimb,why:'Rimborso: le vecchie auto disegnate sono diventate auto vere',t:Date.now()},...gioco.log].slice(0,40)}saveGioco()}
+function drawGarHome(){if(!$('#garCred'))return;migraAuto();loadCarImgs();$('#garCred').textContent=gioco.crediti.toLocaleString('it-IT');const nx=CARS.find(c=>!gioco.owned.includes(c.id));$('#garTxt').textContent=nx?`Prossima auto: ${nx.nome} (${nx.prezzo.toLocaleString('it-IT')}) · oggi +${gioco.oggi||0}${gioco.streak>1?' · 🔥 '+gioco.streak+' giorni':''}`:'Hai tutte le auto: ora modificale!';$('#garMini').innerHTML=carPic(gioco.cur,gioco.mods[gioco.cur])}
 function renderGarage(){if(!renderGarage.s){renderGarage.s=1;syncPremi().then(()=>{renderGarage.s=0;if(location.hash==='#garage')renderGarage2()})}renderGarage2()}
-function renderGarage2(){const car=CARS.find(c=>c.id===gioco.cur)||CARS[0],m=gioco.mods[car.id]=gioco.mods[car.id]||{};
+function renderGarage2(){migraAuto();loadCarImgs();const car=CARS.find(c=>c.id===gioco.cur)||CARS[0],m=gioco.mods[car.id]=gioco.mods[car.id]||{};
  $('#gCred').textContent=gioco.crediti.toLocaleString('it-IT');$('#gSub').textContent=`Guadagnati in tutto: ${gioco.totale.toLocaleString('it-IT')} · oggi ${gioco.oggi||0}/${CAP_GIORNO}${gioco.streak>1?' · 🔥 '+gioco.streak+' giorni di fila':''}`;
- $('#gCar').innerHTML=carSVG(car.id,m,true);$('#gCarName').textContent=car.nome;$('#gCarInfo').textContent=car.desc;
- const opt=(k,v,l,pr,extra='')=>{const own=(m.owned||{})[k+':'+v]||pr===0,on=(m[k]||(k==='colore'?(CARCOL[car.id]||'#e53935'):MODS[k]?.[0][0]))===v;return `<button class="gopt ${on?'on':''}" data-mk="${k}" data-mv="${esc(v)}" data-mp="${pr}">${extra}${esc(l)}<span class="pr">${on?'montato':own?'tuo':pr.toLocaleString('it-IT')+' 💰'}</span></button>`};
- $('#gMods').innerHTML=`<div class="gmod"><b>${MODNOMI.colore}</b><div class="row">${COLORI.map(([c,l,p])=>opt('colore',c,l,p,`<span class="gsw" style="background:${c==='chrome'?'linear-gradient(#fff,#777)':c==='pearl'?'linear-gradient(#fffaf0,#e0f7fa)':c==='chameleon'?'linear-gradient(90deg,#6a1b9a,#00897b,#f9a825)':c}"></span>`)).join('')}</div></div>`+Object.entries(MODS).map(([k,L])=>`<div class="gmod"><b>${MODNOMI[k]}</b><div class="row">${L.map(([v,l,p])=>opt(k,v,l,p)).join('')}</div></div>`).join('');
- $('#gShow').innerHTML=CARS.map(c=>{const own=gioco.owned.includes(c.id);return `<div class="gcard ${c.id===gioco.cur?'cur':''} ${!own&&gioco.crediti<c.prezzo?'lock':''}" data-car="${c.id}">${carSVG(c.id,gioco.mods[c.id])}<b>${esc(c.nome)}</b><span class="hint">${own?(c.id===gioco.cur?'In garage':'Tua · tocca per usarla'):c.prezzo.toLocaleString('it-IT')+' 💰'}</span></div>`}).join('');
+ const sts=carStats(car,m);$('#gCar').innerHTML=carPic(car.id,m,true)+`<div class="cstat">${STATN.map((n,i)=>`<div><span>${n}</span><i><b style="width:${sts[i]*10}%"></b><u style="width:${Math.max(0,(sts[i]-car.st[i])*10)}%;left:${car.st[i]*10}%"></u></i><em>${sts[i].toFixed(1)}</em></div>`).join('')}</div><p class="hint" data-ccr="${car.id}" style="margin:4px 0 0;font-size:11px">${esc(carImg[car.id]?.cr||'')}</p>`;$('#gCarName').textContent=car.nome;$('#gCarInfo').textContent=car.cat;
+ const opt=(k,v,l,pr)=>{const own=(m.owned||{})[k+':'+v]||pr===0,on=(m[k]||MODS[k][0][0])===v;return `<button class="gopt ${on?'on':''}" data-mk="${k}" data-mv="${esc(v)}" data-mp="${pr}">${k==='neon'&&v!=='no'?`<span class="gsw" style="background:${v}"></span>`:''}${esc(l)}<span class="pr">${on?'montato':own?'tuo':pr.toLocaleString('it-IT')+' 💰'}</span></button>`};
+ $('#gMods').innerHTML='<p class="hint" style="margin:0">Potenziamenti: alzano le barre della tua auto.</p>'+Object.entries(MODS).map(([k,L])=>(k==='neon'?'<p class="hint" style="margin:12px 0 0">Estetica</p>':'')+`<div class="gmod"><b>${MODNOMI[k]}</b><div class="row">${L.map(([v,l,p])=>opt(k,v,l,p)).join('')}</div></div>`).join('');
+ $('#gShow').innerHTML=['Citycar','Compatta sportiva','Giapponese','Muscle car','Sportiva','Supercar','Hypercar'].map(cat=>`<h3 class="gcat">${esc(cat)}</h3><div class="gshowrow">`+CARS.filter(c=>c.cat===cat).map(c=>{const own=gioco.owned.includes(c.id);return `<div class="gcard ${c.id===gioco.cur?'cur':''} ${!own&&gioco.crediti<c.prezzo?'lock':''}" data-car="${c.id}">${carPic(c.id,gioco.mods[c.id])}<b>${esc(c.nome)}</b><span class="hint">${own?(c.id===gioco.cur?'In garage':'Tua · tocca per usarla'):c.prezzo?c.prezzo.toLocaleString('it-IT')+' 💰':'Gratis'}</span></div>`}).join('')+'</div>').join('');
  $('#gReal').innerHTML=premiD.lista.length?premiD.lista.map(p=>{const pend=gioco.richieste.find(r=>r.id===p.id&&!r.ok);return `<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0"><span><b>${esc(p.nome)}</b> <span class="mute">${p.costo.toLocaleString('it-IT')} 💰</span></span>${pend?'<span class="hint">In attesa della mamma</span>':`<button class="btn sm ${gioco.crediti>=p.costo?'hi':''}" data-rq="${p.id}" ${gioco.crediti>=p.costo?'':'disabled'}>Chiedi</button>`}</div>`}).join(''):'<p class="mute">La mamma non ha ancora messo premi.</p>';
  $('#gHow').innerHTML=[['30 minuti di studio completati','+100'],['Livello di preparazione che sale','+250'],['Arrivare al 6 in una materia','+500'],['Voto vero sufficiente','+500'],['La media che sale','+300'],['Simulazione di verifica o interrogazione','+200'],['Fine sessione con gli appunti','+50'],['Compito fatto','+30'],['Giorni di studio di fila','+50 al giorno (fino a +350)']].map(([a,b])=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span>${a}</span><b style="color:#3ee6c4">${b}</b></div>`).join('')+`<p class="hint">Massimo ${CAP_GIORNO} crediti al giorno dallo studio (i voti veri non hanno limite).</p>`;
  $('#gLog').innerHTML=gioco.log.slice(0,10).map(x=>`<div class="row" style="justify-content:space-between;padding:2px 0"><span class="mute">${new Date(x.t).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</span><span style="flex:1;margin:0 8px">${esc(x.why)}</span><b style="color:${x.n>=0?'#3ee6c4':'#ff6b7a'}">${x.n>=0?'+':''}${x.n}</b></div>`).join('')||'<p class="mute">Ancora niente: comincia a studiare!</p>';drawGarHome()}
