@@ -1,19 +1,19 @@
 {
-"versione": 1,
-"fonte": "Registro Axios, video del 26/11/2026",
+"versione": 2,
+"fonte": "Registro Axios: video del 26/11/2026 e screenshot del 06/12/2026",
 "argomenti": [
-{
-"id": "ps000",
-"materia": "Scienze naturali",
-"data": "2026-09-14",
-"argomento": "Presentazione del corso",
-"seed": 1
-},
 {
 "id": "ps001",
 "materia": "Educazione civica",
 "data": "2026-09-14",
 "argomento": "Illustrazione del regolamento d'istituto (con particolare attenzione all'uso del cellulare)",
+"seed": 1
+},
+{
+"id": "ps000",
+"materia": "Scienze naturali",
+"data": "2026-09-14",
+"argomento": "Presentazione del corso",
 "seed": 1
 },
 {
@@ -122,17 +122,17 @@
 "seed": 1
 },
 {
-"id": "ps017",
-"materia": "Matematica",
-"data": "2026-09-23",
-"argomento": "Correzione esercizi e ripasso: multipli e divisori, MCD e mcm; traduzione dalle parole ai simboli",
-"seed": 1
-},
-{
 "id": "ps018",
 "materia": "Italiano",
 "data": "2026-09-23",
 "argomento": "Analisi logica: soggetto del verbo attivo e passivo, complemento d'agente; analisi grammaticale: articolo determinativo e indeterminativo, articolo partitivo",
+"seed": 1
+},
+{
+"id": "ps017",
+"materia": "Matematica",
+"data": "2026-09-23",
+"argomento": "Correzione esercizi e ripasso: multipli e divisori, MCD e mcm; traduzione dalle parole ai simboli",
 "seed": 1
 },
 {
@@ -241,17 +241,17 @@
 "seed": 1
 },
 {
-"id": "ps034",
-"materia": "Latino",
-"data": "2026-10-01",
-"argomento": "La traduzione delle parole latine",
-"seed": 1
-},
-{
 "id": "ps035",
 "materia": "Italiano",
 "data": "2026-10-01",
 "argomento": "Il nome; fondamenti di analisi logica",
+"seed": 1
+},
+{
+"id": "ps034",
+"materia": "Latino",
+"data": "2026-10-01",
+"argomento": "La traduzione delle parole latine",
 "seed": 1
 },
 {
@@ -367,6 +367,13 @@
 "seed": 1
 },
 {
+"id": "ps054",
+"materia": "Fisica",
+"data": "2026-10-09",
+"argomento": "Ripasso dei capitoli 1 e 2",
+"seed": 1
+},
+{
 "id": "ps052",
 "materia": "Italiano",
 "data": "2026-10-09",
@@ -378,13 +385,6 @@
 "materia": "Matematica",
 "data": "2026-10-09",
 "argomento": "Recupero del test d'ingresso; esercitazione sulle espressioni con le proprietà delle potenze",
-"seed": 1
-},
-{
-"id": "ps054",
-"materia": "Fisica",
-"data": "2026-10-09",
-"argomento": "Ripasso dei capitoli 1 e 2",
 "seed": 1
 },
 {
@@ -479,13 +479,6 @@
 "seed": 1
 },
 {
-"id": "ps068",
-"materia": "Storia e geografia",
-"data": "2026-10-16",
-"argomento": "Gli Assiri; il secondo impero babilonese",
-"seed": 1
-},
-{
 "id": "ps069",
 "materia": "Matematica",
 "data": "2026-10-16",
@@ -493,10 +486,10 @@
 "seed": 1
 },
 {
-"id": "ps070",
-"materia": "Matematica",
-"data": "2026-10-19",
-"argomento": "Esercitazione per la verifica",
+"id": "ps068",
+"materia": "Storia e geografia",
+"data": "2026-10-16",
+"argomento": "Gli Assiri; il secondo impero babilonese",
 "seed": 1
 },
 {
@@ -507,24 +500,10 @@
 "seed": 1
 },
 {
-"id": "ps072",
-"materia": "Storia e geografia",
-"data": "2026-10-20",
-"argomento": "L'Egitto: la società egizia",
-"seed": 1
-},
-{
-"id": "ps073",
-"materia": "Scienze naturali",
-"data": "2026-10-20",
-"argomento": "Verifica orale; le soluzioni",
-"seed": 1
-},
-{
-"id": "ps074",
-"materia": "Latino",
-"data": "2026-10-20",
-"argomento": "Uso del dizionario; le particolarità della prima declinazione",
+"id": "ps070",
+"materia": "Matematica",
+"data": "2026-10-19",
+"argomento": "Esercitazione per la verifica",
 "seed": 1
 },
 {
@@ -535,17 +514,24 @@
 "seed": 1
 },
 {
-"id": "ps076",
-"materia": "Scienze motorie",
-"data": "2026-10-21",
-"argomento": "Esercitazione a corpo libero (sarà oggetto di valutazione pratica); pallavolo: fondamentali",
+"id": "ps074",
+"materia": "Latino",
+"data": "2026-10-20",
+"argomento": "Uso del dizionario; le particolarità della prima declinazione",
 "seed": 1
 },
 {
-"id": "ps077",
-"materia": "Matematica",
-"data": "2026-10-21",
-"argomento": "Verifica scritta sui numeri (naturali, interi, razionali, esponente negativo, proprietà delle potenze, espressioni)",
+"id": "ps073",
+"materia": "Scienze naturali",
+"data": "2026-10-20",
+"argomento": "Verifica orale; le soluzioni",
+"seed": 1
+},
+{
+"id": "ps072",
+"materia": "Storia e geografia",
+"data": "2026-10-20",
+"argomento": "L'Egitto: la società egizia",
 "seed": 1
 },
 {
@@ -563,24 +549,31 @@
 "seed": 1
 },
 {
+"id": "ps077",
+"materia": "Matematica",
+"data": "2026-10-21",
+"argomento": "Verifica scritta sui numeri (naturali, interi, razionali, esponente negativo, proprietà delle potenze, espressioni)",
+"seed": 1
+},
+{
+"id": "ps076",
+"materia": "Scienze motorie",
+"data": "2026-10-21",
+"argomento": "Esercitazione a corpo libero (sarà oggetto di valutazione pratica); pallavolo: fondamentali",
+"seed": 1
+},
+{
+"id": "ps155",
+"materia": "Scienze motorie",
+"data": "2026-10-21",
+"argomento": "Pallavolo: i fondamentali",
+"seed": 1
+},
+{
 "id": "ps080",
 "materia": "Latino",
 "data": "2026-10-22",
 "argomento": "Predicato nominale e verbale",
-"seed": 1
-},
-{
-"id": "ps081",
-"materia": "Storia e geografia",
-"data": "2026-10-23",
-"argomento": "Egitto: l'Antico Regno e le piramidi",
-"seed": 1
-},
-{
-"id": "ps082",
-"materia": "Italiano",
-"data": "2026-10-23",
-"argomento": "Fabula e intreccio, analessi e prolessi, schema narrativo",
 "seed": 1
 },
 {
@@ -591,6 +584,20 @@
 "seed": 1
 },
 {
+"id": "ps082",
+"materia": "Italiano",
+"data": "2026-10-23",
+"argomento": "Fabula e intreccio, analessi e prolessi, schema narrativo",
+"seed": 1
+},
+{
+"id": "ps081",
+"materia": "Storia e geografia",
+"data": "2026-10-23",
+"argomento": "Egitto: l'Antico Regno e le piramidi",
+"seed": 1
+},
+{
 "id": "ps084",
 "materia": "Disegno e storia dell'arte",
 "data": "2026-10-26",
@@ -598,10 +605,10 @@
 "seed": 1
 },
 {
-"id": "ps085",
-"materia": "Matematica",
+"id": "ps087",
+"materia": "Educazione civica",
 "data": "2026-10-26",
-"argomento": "Introduzione alla geometria (enti geometrici, postulati e teoremi, segmento, semiretta, semipiano, figure concave e convesse); insiemistica: definizioni e rappresentazione",
+"argomento": "Il valore dei beni culturali e la loro tutela",
 "seed": 1
 },
 {
@@ -612,10 +619,10 @@
 "seed": 1
 },
 {
-"id": "ps087",
-"materia": "Educazione civica",
+"id": "ps085",
+"materia": "Matematica",
 "data": "2026-10-26",
-"argomento": "Il valore dei beni culturali e la loro tutela",
+"argomento": "Introduzione alla geometria (enti geometrici, postulati e teoremi, segmento, semiretta, semipiano, figure concave e convesse); insiemistica: definizioni e rappresentazione",
 "seed": 1
 },
 {
@@ -717,17 +724,17 @@
 "seed": 1
 },
 {
-"id": "ps102",
-"materia": "Matematica",
-"data": "2026-11-02",
-"argomento": "Correzione esercizi e ripasso; insiemistica: unione, intersezione",
-"seed": 1
-},
-{
 "id": "ps103",
 "materia": "Italiano",
 "data": "2026-11-02",
 "argomento": "Prova comune",
+"seed": 1
+},
+{
+"id": "ps102",
+"materia": "Matematica",
+"data": "2026-11-02",
+"argomento": "Correzione esercizi e ripasso; insiemistica: unione, intersezione",
 "seed": 1
 },
 {
@@ -892,6 +899,13 @@
 "seed": 1
 },
 {
+"id": "ps153",
+"materia": "Scienze naturali",
+"data": "2026-11-12",
+"argomento": "Dibattito in classe",
+"seed": 1
+},
+{
 "id": "ps127",
 "materia": "Fisica",
 "data": "2026-11-13",
@@ -913,17 +927,17 @@
 "seed": 1
 },
 {
-"id": "ps130",
-"materia": "Italiano",
-"data": "2026-11-16",
-"argomento": "Compito in classe di epica",
-"seed": 1
-},
-{
 "id": "ps131",
 "materia": "Educazione civica",
 "data": "2026-11-16",
 "argomento": "Verifiche orali",
+"seed": 1
+},
+{
+"id": "ps130",
+"materia": "Italiano",
+"data": "2026-11-16",
+"argomento": "Compito in classe di epica",
 "seed": 1
 },
 {
@@ -1004,6 +1018,13 @@
 "seed": 1
 },
 {
+"id": "ps154",
+"materia": "Scienze naturali",
+"data": "2026-11-19",
+"argomento": "Verifica orale; l'ebollizione",
+"seed": 1
+},
+{
 "id": "ps143",
 "materia": "Storia e geografia",
 "data": "2026-11-19",
@@ -1049,7 +1070,7 @@
 "id": "ps149",
 "materia": "Disegno e storia dell'arte",
 "data": "2026-11-30",
-"argomento": "Arte greca (in programma)",
+"argomento": "Arte greca",
 "seed": 1
 },
 {

@@ -1524,10 +1524,10 @@ function lettureTxt(k){const rec=chat.slice(-12).map(m=>m.content||'').join(' ')
  const L=LETTURE.filter(l=>l.mat===k&&(mode==='esponi'||l.re.test(rec)));if(!L.length)return '';
  return L.map(l=>`LETTURA ASSEGNATA: ${l.titolo}. ${l.note}\nDOMANDE APERTE PREPARATE (usale per le domande; chiedi sempre risposte argomentate con riferimenti al testo; prima chiedi fino a che capitolo ha letto e non anticipare la trama dei capitoli che non ha ancora letto):\n`+l.cap.map(([n,sint,d])=>`Cap. ${n} – ${sint}\n  ${d.map(q=>'• '+q).join('\n  ')}`).join('\n')+`\nDomande generali (a libro finito):\n  ${l.generali.map(q=>'• '+q).join('\n  ')}`).join('\n')}
 
-async function seedProgramma(){if(programma.some(x=>x.seed)||ls.get('prof-seed-prog',0))return;
- try{const r=await fetch('programma-seed.json?v=1');if(!r.ok)return;const j=await r.json();let n=0;
-  for(const a of j.argomenti||[]){const key=(matKey(a.materia)+'|'+a.data+'|'+a.argomento).toLowerCase();if(programma.some(x=>(matKey(x.materia)+'|'+x.data+'|'+x.argomento).toLowerCase()===key))continue;programma.push({...a,added:Date.now()});n++}
-  ls.set('prof-seed-prog',1);if(n){savePrProg();if(location.hash==='#lezione')renderProgramma();if(location.hash===''||location.hash==='#prof')drawMatVoti()}}catch(e){}}
+async function seedProgramma(){const have=+ls.get('prof-seed-prog',0)||0;
+ try{const r=await fetch('programma-seed.json?v=2');if(!r.ok)return;const j=await r.json();if(have>=(j.versione||1))return;let n=0;
+  for(const a of j.argomenti||[]){const ex=programma.find(x=>x.id===a.id);if(ex){if(ex.argomento!==a.argomento&&ex.seed){ex.argomento=a.argomento;n++}continue}const key=(matKey(a.materia)+'|'+a.data+'|'+a.argomento).toLowerCase();if(programma.some(x=>(matKey(x.materia)+'|'+x.data+'|'+x.argomento).toLowerCase()===key))continue;programma.push({...a,added:Date.now()});n++}
+  ls.set('prof-seed-prog',j.versione||1);if(n){savePrProg();if(location.hash==='#lezione')renderProgramma();if(location.hash===''||location.hash==='#prof'){drawMatVoti();drawPiano()}}}catch(e){}}
 
 function recuperoMsg(k){if(k==='organizzazione')return 'Prof, guarda i miei voti e il programma svolto e fammi un piano di recupero delle insufficienze: quali materie e argomenti per primi, quanto tempo al giorno, e come arrivo pronto alle prossime verifiche.';
  const low=vAll(k).filter(v=>v.n<6||v.label==='—').slice(-6).map(v=>`${v.label} ${v.tipo||''}${v.argomento?' su '+v.argomento:''}${v.note?' ('+v.note+')':''}`);
