@@ -494,14 +494,14 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <div class="wrap">
   <div class="card" id="pcCard" style="border:2px solid #ffd36b">
    <h3 style="margin-top:0">Preparami per il compito in classe</h3>
-   <p class="hint">Scegli la materia: il prof prende <b>tutte le lezioni fatte</b> (dal programma del registro) e prepara un compito in classe come quello della tua professoressa. Poi lo svolgi, lui lo corregge e ti dà il voto.</p>
+   <p class="hint">Scegli la materia: il prof prende <b>tutte le lezioni fatte</b> (dal programma del registro) e prepara un compito in classe come quello della tua professoressa. <b>Lo svolgi tu</b>, poi il prof lo corregge e ti dà il voto.</p>
    <div class="row" style="gap:10px">
     <div style="flex:1 1 160px"><label class="f" for="pcMat">Materia</label><select id="pcMat"></select></div>
     <div style="flex:1 1 140px"><label class="f" for="pcDate">Data del compito (se la sai)</label><input type="date" id="pcDate"></div>
    </div>
    <div id="pcInfo" class="hint" style="margin-top:8px"></div>
    <p class="hint" style="margin-top:6px">Il programma non è aggiornato? <a href="#lezione" style="color:#ffd36b">Carica gli argomenti da Axios</a>: il prof li divide per materia.</p>
-   <div class="row" style="margin-top:10px"><button class="btn hi" id="pcSim">Fammi il compito in classe</button><button class="btn" id="pcPrep">Preparami con un ripasso</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn hi" id="pcSim">Simulazione del compito</button><button class="btn" id="pcPrep">Ripasso per il compito</button></div>
   </div>
   <div class="card">
    <h3>Dal registro elettronico</h3>
@@ -1800,7 +1800,7 @@ function pcStart(sim){const k=$('#pcMat').value;if(!k){toast('Scegli la materia'
 ARGOMENTI NUOVI dall'ultimo compito (il cuore del compito):
 ${lst(P.nuovi)||'- (nessuno: usa tutto il programma)'}
 ${P.prima.length?'ARGOMENTI GIÀ FATTI PRIMA (base che la prof dà per scontata e può far tornare):\n'+lst(P.prima):''}`;
- const msg=sim?`Prof, fammi adesso un COMPITO IN CLASSE SIMULATO di ${matName(k)}, costruito su TUTTE le lezioni fatte finora.
+ const msg=sim?`Prof, dammi un compito in classe simulato di ${matName(k)} su TUTTE le lezioni fatte finora: lo svolgo io e poi me lo correggi.
 ${base}
 Fallo come lo darebbe davvero una professoressa di primo liceo scientifico: stessa struttura, stessa difficoltà, stesse tipologie di esercizi del libro di testo${k==='latino'?' (per latino: una versione di 70-110 parole che usi SOLO le forme e le funzioni studiate, più esercizi su forme verbali, declinazioni, funzioni logiche e frasi da tradurre dall\'italiano)':''}, con il punteggio di ogni esercizio e il tempo (un\'ora). Non mettere argomenti non ancora fatti. Dammi il compito completo tutto insieme; io lo svolgo e poi lo correggi esercizio per esercizio, con il voto indicativo e cosa ripassare.`
  :`Prof, preparami per il compito in classe di ${matName(k)}, partendo da TUTTE le lezioni fatte finora.
@@ -1808,7 +1808,7 @@ ${base}
 Fai la mappa di tutto quello che serve sapere, controlla dove sono debole con poche domande veloci, poi ripassiamo un punto alla volta con esercizi dello stesso tipo del compito${quando?' e un piano giorno per giorno fino a '+quando:''}. Alla fine fammi una simulazione completa.`;
  let extra=null,msg2=msg;
  if(k==='latino'){const i=(+ls.get('prof-pc-latv',0)||0)%PC_VERS_LAT.length,V=PC_VERS_LAT[i];
-  if(sim){ls.set('prof-pc-latv',i+1);msg2=`Prof, fammi adesso un COMPITO IN CLASSE SIMULATO di Latino, su tutte le lezioni fatte finora. Come in classe: una versione da tradurre più qualche esercizio. Dammi il compito con il punteggio e il tempo (un'ora); io lo svolgo col mio metodo in colonna e poi lo correggi con il voto.`;
+  if(sim){ls.set('prof-pc-latv',i+1);msg2=`Prof, dammi un compito in classe simulato di Latino su tutte le lezioni fatte finora: lo svolgo io. Come in classe: una versione da tradurre più qualche esercizio. Dammi il compito con il punteggio e il tempo (un'ora); io lo svolgo col mio metodo in colonna e poi lo correggi con il voto.`;
    extra=[{role:'user',hidden:true,content:`(ISTRUZIONI PER IL PROF, Adriano non le vede. ${base}
 VERSIONE DEL COMPITO: usa questa, titolo "${V.t}", scritta apposta sugli argomenti fatti. Riportala identica, con il titolo.
 ${V.la}
