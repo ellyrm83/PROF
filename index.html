@@ -400,6 +400,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <div class="wrap">
   <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:130px"></span></div></a>
   <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
+  <a class="card" href="#lezione" id="progHome" style="display:block;text-decoration:none;border:2px solid #ffd36b;background:linear-gradient(135deg,#3b2a0d,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 22px/1.1 Anton,Impact,sans-serif;color:#ffd36b">CARICA IL PROGRAMMA SVOLTO</b><br><span class="hint" style="color:#ffe9f4">Carica tutti gli screenshot (o un video) degli argomenti da Axios: il prof li divide da solo materia per materia.</span></span><span class="btn hi sm">Carica</span></div></a>
   <div class="card">
    <div class="mats" id="mats" role="tablist" aria-label="Materie"></div>
    <div class="row" id="modes" role="group" aria-label="Che cosa facciamo" style="margin-top:10px"></div>
@@ -499,6 +500,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
     <div style="flex:1 1 140px"><label class="f" for="pcDate">Data del compito (se la sai)</label><input type="date" id="pcDate"></div>
    </div>
    <div id="pcInfo" class="hint" style="margin-top:8px"></div>
+   <p class="hint" style="margin-top:6px">Il programma non è aggiornato? <a href="#lezione" style="color:#ffd36b">Carica gli argomenti da Axios</a>: il prof li divide per materia.</p>
    <div class="row" style="margin-top:10px"><button class="btn hi" id="pcSim">Fammi il compito in classe</button><button class="btn" id="pcPrep">Preparami con un ripasso</button></div>
   </div>
   <div class="card">
@@ -543,7 +545,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <div class="wrap">
   <div class="card" id="progCard">
    <h3>Programma svolto in classe</h3>
-   <p class="hint">Su Axios apri <b>Registro di classe → Argomenti delle lezioni</b>, poi carica gli screenshot oppure un <b>video</b> mentre scorri la pagina (anche registrazione dello schermo): il prof saprà a che punto è la classe in ogni materia.</p>
+   <p class="hint"><b>Carica tutto insieme</b>, anche tutte le materie mescolate: il prof legge ogni lezione e la mette da solo nella materia giusta, senza doppioni. Su Axios apri <b>Registro di classe → Argomenti delle lezioni</b>, poi carica gli screenshot oppure un <b>video</b> mentre scorri la pagina (anche registrazione dello schermo): il prof saprà a che punto è la classe in ogni materia.</p>
    <div class="row"><label class="btn hi" for="pShot">Carica screenshot o video delle lezioni</label></div>
    <input type="file" id="pShot" accept="image/*,application/pdf,video/*" multiple hidden>
    <p class="hint" id="pStatus"></p>
