@@ -491,6 +491,16 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <p>Compiti in classe e interrogazioni: il prof prepara un piano fino al giorno della prova e alla fine fa una simulazione vera.</p>
  </div></header>
  <div class="wrap">
+  <div class="card" id="pcCard" style="border:2px solid #ffd36b">
+   <h3 style="margin-top:0">Preparami per il compito in classe</h3>
+   <p class="hint">Scegli la materia: il prof prende <b>tutte le lezioni fatte</b> (dal programma del registro) e prepara un compito in classe come quello della tua professoressa. Poi lo svolgi, lui lo corregge e ti dà il voto.</p>
+   <div class="row" style="gap:10px">
+    <div style="flex:1 1 160px"><label class="f" for="pcMat">Materia</label><select id="pcMat"></select></div>
+    <div style="flex:1 1 140px"><label class="f" for="pcDate">Data del compito (se la sai)</label><input type="date" id="pcDate"></div>
+   </div>
+   <div id="pcInfo" class="hint" style="margin-top:8px"></div>
+   <div class="row" style="margin-top:10px"><button class="btn hi" id="pcSim">Fammi il compito in classe</button><button class="btn" id="pcPrep">Preparami con un ripasso</button></div>
+  </div>
   <div class="card">
    <h3>Dal registro elettronico</h3>
    <p class="hint">Su Axios apri l'<b>agenda</b> (o i compiti) con le verifiche e le interrogazioni in programma e carica lo screenshot o il video: il prof le mette qui in ordine di data, dalla più vicina.</p>
@@ -1759,7 +1769,35 @@ $('#camLast').addEventListener('click',e=>{const d=dispense.find(x=>x.id===e.cur
 /* ---------- prepara compiti in classe e interrogazioni ---------- */
 function allTests(){return compiti.filter(c=>isTest(c)&&c.consegna&&dayDiff(c.consegna)>=-1&&!c.fb).sort((a,b)=>a.consegna.localeCompare(b.consegna))}
 function prepHome(){const T=allTests().filter(c=>dayDiff(c.consegna)>=0);const el=$('#prepHomeTxt');if(!el)return;el.textContent=T.length?`Prepara il prossimo: ${testName(T[0])} ${dayDiff(T[0].consegna)===0?'oggi':dayDiff(T[0].consegna)===1?'domani':'tra '+dayDiff(T[0].consegna)+' giorni'}${T.length>1?' · in tutto '+T.length+' prove in arrivo':''}`:'Segna la prossima prova: il prof ti prepara fino al giorno giusto.'}
-function renderPrepara(){const UP=allTests().filter(c=>dayDiff(c.consegna)>=0);$('#prNext').innerHTML=UP.length?`<div class="card" style="border:2px solid var(--hi)"><h3 style="margin-top:0">Prepara il prossimo compito in classe o interrogazione</h3><label class="f" for="prSel">Quale prepariamo?</label><select id="prSel">${UP.map(c=>`<option value="${c.id}">${esc(new Date(c.consegna+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(testName(c))} · ${esc((c.argomento||c.testo).slice(0,60))}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button class="btn hi" id="prGo">Preparami</button><button class="btn" id="prSim">Fammi la simulazione</button></div></div>`:'';if(!$('#prDate').value){const d=new Date();d.setDate(d.getDate()+7);$('#prDate').value=d.toISOString().slice(0,10)}
+/* ---------- preparami per il compito in classe (da tutte le lezioni fatte) ---------- */
+const PC_NOCONT=/^\s*(interrogazion[ei]|compito in classe|verifica( scritta)?|ripasso|esercizi( di traduzione)?|esercizi sui verbi( latini)?)\s*$/i;
+const pcIsTest=a=>/^\s*(compito in classe|verifica)/i.test(a||'');
+function pcLessons(k){const L=programma.filter(x=>matKey(x.materia)===k&&pDone(x)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+ let i=-1;L.forEach((x,j)=>{if(pcIsTest(x.argomento))i=j});
+ const nuovi=L.slice(i+1).filter(x=>!PC_NOCONT.test(x.argomento||'')),prima=L.slice(0,Math.max(i,0)).filter(x=>!PC_NOCONT.test(x.argomento||'')&&!pcIsTest(x.argomento));
+ return {nuovi,prima,ultimo:i>=0?L[i]:null}}
+function prCompRender(){const sel=$('#pcMat');if(!sel)return;const keys=[...new Set(programma.filter(pDone).map(x=>matKey(x.materia)))].filter(k=>k&&k!=='organizzazione').sort((a,b)=>matName(a).localeCompare(matName(b)));
+ const cur=sel.value||ls.get('prof-pc-mat','');sel.innerHTML=keys.length?keys.map(k=>`<option value="${k}"${k===cur?' selected':''}>${esc(matName(k))}</option>`).join(''):'<option value="">Carica prima il programma dal registro</option>';pcInfo()}
+function pcInfo(){const k=$('#pcMat').value,el=$('#pcInfo');if(!k){el.textContent='';return}const P=pcLessons(k);
+ el.innerHTML=(P.ultimo?`Ultimo compito: ${esc(new Date(P.ultimo.data+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'long'}))}. `:'')+(P.nuovi.length?`<b>${P.nuovi.length} argomenti nuovi</b> da allora: `+P.nuovi.map(x=>esc(x.argomento)).join(' · '):'Nessun argomento nuovo dopo l\'ultimo compito.')+(P.prima.length?` <br>Più gli argomenti di prima, che il prof dà per buoni e può richiedere.`:'')}
+function pcStart(sim){const k=$('#pcMat').value;if(!k){toast('Scegli la materia');return}ls.set('prof-pc-mat',k);const P=pcLessons(k),d=$('#pcDate').value;
+ const lst=A=>A.map(x=>`- ${x.data}: ${x.argomento}`).join('\n');
+ const quando=d?(dayDiff(d)===0?'oggi':dayDiff(d)===1?'domani':'il '+new Date(d+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})):'';
+ const base=`Materia: ${matName(k)}.${quando?' Il compito è '+quando+'.':''}
+ARGOMENTI NUOVI dall'ultimo compito (il cuore del compito):
+${lst(P.nuovi)||'- (nessuno: usa tutto il programma)'}
+${P.prima.length?'ARGOMENTI GIÀ FATTI PRIMA (base che la prof dà per scontata e può far tornare):\n'+lst(P.prima):''}`;
+ const msg=sim?`Prof, fammi adesso un COMPITO IN CLASSE SIMULATO di ${matName(k)}, costruito su TUTTE le lezioni fatte finora.
+${base}
+Fallo come lo darebbe davvero una professoressa di primo liceo scientifico: stessa struttura, stessa difficoltà, stesse tipologie di esercizi del libro di testo${k==='latino'?' (per latino: una versione di 70-110 parole che usi SOLO le forme e le funzioni studiate, più esercizi su forme verbali, declinazioni, funzioni logiche e frasi da tradurre dall\'italiano)':''}, con il punteggio di ogni esercizio e il tempo (un\'ora). Non mettere argomenti non ancora fatti. Dammi il compito completo tutto insieme; io lo svolgo e poi lo correggi esercizio per esercizio, con il voto indicativo e cosa ripassare.`
+ :`Prof, preparami per il compito in classe di ${matName(k)}, partendo da TUTTE le lezioni fatte finora.
+${base}
+Fai la mappa di tutto quello che serve sapere, controlla dove sono debole con poche domande veloci, poi ripassiamo un punto alla volta con esercizi dello stesso tipo del compito${quando?' e un piano giorno per giorno fino a '+quando:''}. Alla fine fammi una simulazione completa.`;
+ openProf(null,['italiano','geostoria','scienze','arte'].includes(k)?'esponi':'esercizi',msg,null,k)}
+$('#pcMat').addEventListener('change',pcInfo);
+$('#pcSim').addEventListener('click',()=>pcStart(true));
+$('#pcPrep').addEventListener('click',()=>pcStart(false));
+function renderPrepara(){try{prCompRender()}catch(e){}const UP=allTests().filter(c=>dayDiff(c.consegna)>=0);$('#prNext').innerHTML=UP.length?`<div class="card" style="border:2px solid var(--hi)"><h3 style="margin-top:0">Prepara il prossimo compito in classe o interrogazione</h3><label class="f" for="prSel">Quale prepariamo?</label><select id="prSel">${UP.map(c=>`<option value="${c.id}">${esc(new Date(c.consegna+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(testName(c))} · ${esc((c.argomento||c.testo).slice(0,60))}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button class="btn hi" id="prGo">Preparami</button><button class="btn" id="prSim">Fammi la simulazione</button></div></div>`:'';if(!$('#prDate').value){const d=new Date();d.setDate(d.getDate()+7);$('#prDate').value=d.toISOString().slice(0,10)}
  const T=allTests();$('#prList').innerHTML=T.length?T.map(c=>{const n=dayDiff(c.consegna),or=provaTipo(c)==='orale',k=matKey(c.materia),lv=L_(k).lv;
   const days=n<0?'ieri':n===0?'OGGI':n===1?'DOMANI':'tra '+n+' giorni';
   return `<div class="card" style="border-left:6px solid ${n<=2?'#ff6b7a':n<=7?'#ffb347':'#3ee6c4'}"><div class="row" style="justify-content:space-between;align-items:flex-start"><span><b style="font:400 22px/1.1 Anton,Impact,sans-serif">${esc(testName(c)).toUpperCase()}</b><br><span class="hint">${esc(new Date(c.consegna+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))} · <b>${days}</b>${lv!=null?' · livello attuale '+fmtV(Math.floor(lv*2)/2):''}</span></span>
