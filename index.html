@@ -13,7 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js?v=8"></script>
-<script src="adapter.js?v=11"></script>
+<script src="adapter.js?v=12"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -942,7 +942,7 @@ function lightbox(m){const d=document.createElement('div');d.className='lightbox
 
 /* AI */
 async function ai(input,o={}){const op={cache:false};if(o.web)op.web=true;if(o.signal)op.signal=o.signal;if(o.onText)op.onText=o.onText;if(o.quick)op.modelTier='quick';if(o.complex)op.modelTier='complex';op.tag=o.tag||(typeof mat!=='undefined'?mat:'');if(o.images?.length&&imgOK)op.images=o.images.slice(0,8);return sample(input,op)}
-const aiErr=e=>{if(e?.code==='not_granted'){sample=null;$('#noAI').hidden=false;return 'Il prof non è attivo: il servizio non riconosce questo account o non è ancora configurato.'}if(e?.code==='credit')return 'Il credito del prof è finito: va ricaricato su console.anthropic.com.';return e?.code==='rate_limited'?'Facciamo una pausa di un minuto e poi riprendiamo.':'Non sono riuscito a rispondere. Riprova tra poco.'+(e?.message?' ('+String(e.message).slice(0,160)+')':'')};
+const aiErr=e=>{if(e?.code==='not_granted'){sample=null;$('#noAI').hidden=false;return 'Il prof non è attivo: il servizio non riconosce questo account o non è ancora configurato.'}if(e?.code==='credit')return 'Il credito del prof è finito: va ricaricato su console.anthropic.com.';if(!navigator.onLine||/network|failed to fetch|load failed|networkerror|timeout|unreachable/i.test((e?.code||'')+' '+(e?.message||'')))return 'Il tablet non riesce a collegarsi a internet, quindi non posso rispondere. Controlla il Wi-Fi: se sull\'icona del Wi-Fi c\'è un punto esclamativo, la rete è collegata ma senza internet (prova a spegnere e riaccendere il Wi-Fi o il modem). Appena torna la connessione, rimanda la domanda.';return e?.code==='rate_limited'?'Facciamo una pausa di un minuto e poi riprendiamo.':'Non sono riuscito a rispondere. Riprova tra poco.'+(e?.message?' ('+String(e.message).slice(0,160)+')':'')};
 
 /* ---------- percorso ---------- */
 function progress(s){const L=s.livelli||[],has=k=>(s[k]||'').trim().length>2;

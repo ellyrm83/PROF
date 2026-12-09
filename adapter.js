@@ -52,6 +52,9 @@
     get: () => ref.get().then(dsnap).catch(e => { throw err(e); }), set: d => ref.set(clean(d)).catch(e => { throw err(e); }),
     update: d => ref.set(clean(d), { merge: true }).catch(e => { throw err(e); }), delete: () => ref.delete().catch(e => { throw err(e); }),
     onSnapshot: (n, b) => ref.onSnapshot(s => n(dsnap(s)), e => b && b(err(e))), collection: c => colRef(path + "/" + c) }; }
+  // token con nuovi tentativi: su rete instabile il primo rinnovo può fallire
+  async function idTok(){let last;for(let i=0;i<3;i++){try{return await auth.currentUser.getIdToken()}catch(e){last=e;if(!/network/i.test(e?.code||e?.message||''))throw e;await new Promise(r=>setTimeout(r,1200*(i+1)))}}throw last}
+
   function colRef(path) { const ref = fs.collection(path); return { path,
     doc: id => docRef(path + "/" + (id || ref.doc().id)), add: d => ref.add(clean(d)).then(r => docRef(path + "/" + r.id)),
     get: () => ref.get().then(qsnap).catch(e => { throw err(e); }), onSnapshot: (n, b) => ref.onSnapshot(s => n(qsnap(s)), e => b && b(err(e))),
@@ -63,7 +66,7 @@
   // voce naturale (OpenAI, tramite il servizio su Cloudflare): restituisce l'audio mp3
   window.__aiTts = async (text, o = {}) => {
     if (!AI || !auth.currentUser) throw { code: "unavailable" };
-    const token = await auth.currentUser.getIdToken();
+    const token = await idTok();
     const r = await fetch(AI.replace(/\/$/, "") + "/tts", { method: "POST", signal: o.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text, lang: o.lang || "it", voice: o.voice || "" }) });
     if (!r.ok) throw { code: r.status === 402 ? "credit" : "unavailable", message: "HTTP " + r.status + " · " + (await r.text().catch(() => "")).slice(0, 160) };
     try { window.__usage && window.__usage({ kind: "voce", chars: String(text).length }); } catch (e) {}
@@ -76,7 +79,7 @@
     // il primo messaggio (istruzioni del prof) resta in memoria per 5 minuti: costa molto meno
     if (msgs.length > 1 && msgs[0].content[0].text.length > 3000) msgs[0].content[0].cache_control = { type: "ephemeral" };
     if (opts.images && opts.images.length) { const last = msgs[msgs.length - 1]; for (const im of opts.images.slice(0, 8)) last.content.unshift({ type: "image", source: { type: "base64", media_type: im.type && im.type.startsWith("image/") ? im.type : "image/jpeg", data: await b64(im) } }); }
-    const token = await auth.currentUser.getIdToken();
+    const token = await idTok();
     let r;
     try { r = await fetch(AI, { method: "POST", signal: opts.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ tier: opts.modelTier || "default", messages: msgs, stream: true, web: !!opts.web }) }); }
     catch (e) { if (e && e.name === "AbortError") throw e; throw { code: "unavailable", message: "rete" }; }
@@ -109,7 +112,7 @@
     const ECO = /studente italiano|parla con il suo professore|english speaking practice|trascrivi esattamente|senza tradurre|sottotitoli|grazie per la visione|amara\.org|iscriviti al canale/i;
     async function send(blob, endOfTurn) {
       if (blob.size < 2500 || !blob.__speech) return;
-      const token = await auth.currentUser.getIdToken();
+      const token = await idTok();
       const r = await fetch(AI.replace(/\/$/, "") + "/stt", { method: "POST", headers: { "Content-Type": blob.type || mime || "audio/webm", Authorization: "Bearer " + token }, body: blob });
       if (!r.ok) throw { code: r.status === 503 ? "nokey" : "unavailable" };
       const j = await r.json(); const t = String(j.text || "").trim(); try { window.__usage && window.__usage({ kind: "micro", sec: blob.__sec || 5 }); } catch (e) {}
