@@ -113,10 +113,15 @@
     async function send(blob, endOfTurn) {
       if (blob.size < 2500 || !blob.__speech) return;
       const token = await idTok();
-      const r = await fetch(AI.replace(/\/$/, "") + "/stt", { method: "POST", headers: { "Content-Type": blob.type || mime || "audio/webm", Authorization: "Bearer " + token }, body: blob });
+      const hd = { "Content-Type": blob.type || mime || "audio/webm", Authorization: "Bearer " + token };
+      if (/^(it|en)$/.test(opts.language || "")) hd["X-Lingua"] = opts.language;
+      const pr = String(opts.prompt || "").slice(0, 500); if (pr) hd["X-Contesto"] = encodeURIComponent(pr);
+      const r = await fetch(AI.replace(/\/$/, "") + "/stt", { method: "POST", headers: hd, body: blob });
       if (!r.ok) throw { code: r.status === 503 ? "nokey" : "unavailable" };
       const j = await r.json(); const t = String(j.text || "").trim(); try { window.__usage && window.__usage({ kind: "micro", sec: blob.__sec || 5 }); } catch (e) {}
-      if (t && t.length > 1 && !ECO.test(t)) emit("f", { text: " " + t, endOfTurn });
+      const norm = x => x.toLowerCase().replace(/[^a-zà-ù0-9 ]/gi, " ").replace(/\s+/g, " ").trim();
+      const eco2 = (() => { const p = norm(opts.prompt || ""), q = norm(t); if (!p || q.length < 4) return false; if (p.includes(q)) return true; const w = q.split(" "), P = new Set(p.split(" ")); return w.length >= 4 && w.filter(x => P.has(x)).length / w.length > 0.85; })();
+      if (t && t.length > 1 && !ECO.test(t) && !eco2) emit("f", { text: " " + t, endOfTurn });
     }
     function level() { if (!an) return 0; const a = new Float32Array(an.fftSize); an.getFloatTimeDomainData(a); let s2 = 0; for (const x of a) s2 += x * x; return Math.sqrt(s2 / a.length); }
     function segment() {

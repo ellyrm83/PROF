@@ -37,10 +37,10 @@ export default {
   async fetch(req, env) {
     const origin = env.ORIGIN || "https://ellyrm83.github.io";
     const PID = env.PROJECT_ID || "prof-2de3c";
-    const cors = { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+    const cors = { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Lingua, X-Contesto", "Access-Control-Allow-Methods": "POST, OPTIONS" };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST") {
-      return new Response("PROF AI: attivo · versione 6 · voce " + (env.OPENAI_API_KEY ? "naturale pronta" : "da collegare"), { headers: cors });
+      return new Response("PROF AI: attivo · versione 7 · voce " + (env.OPENAI_API_KEY ? "naturale pronta" : "da collegare"), { headers: cors });
     }
     const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     let uid; try { uid = await verificaToken(tok, PID); } catch (e) { return new Response("accesso negato", { status: 401, headers: cors }); }
@@ -53,7 +53,9 @@ export default {
       const ext = /mp4|m4a|aac/.test(type) ? "mp4" : /ogg/.test(type) ? "ogg" : /wav/.test(type) ? "wav" : /mpeg|mp3/.test(type) ? "mp3" : "webm";
       const fd = new FormData();
       fd.append("file", new File([buf], "voce." + ext, { type }));
-      fd.append("model", "gpt-4o-mini-transcribe");
+      fd.append("model", "gpt-4o-transcribe");
+      let ctx = ""; try { ctx = decodeURIComponent(req.headers.get("X-Contesto") || "").slice(0, 500); } catch (e) {}
+      if (ctx) fd.append("prompt", ctx);
       fd.append("response_format", "json");
       const lingua = (req.headers.get("X-Lingua") || "").slice(0, 2); if (/^(it|en)$/.test(lingua)) fd.append("language", lingua);
       let r;
