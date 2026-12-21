@@ -262,6 +262,10 @@ details li{margin:3px 0}
 #aOra,#aData{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px;font:inherit;color-scheme:dark}
 .cgrp{margin:14px 0 4px;font-weight:800;color:var(--hi)}
 @media(max-width:520px){nav.tabs a{font-size:10px}.cal-d{min-height:46px}.cal-d .tg{display:none}}
+.recbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-radius:14px;margin:8px 0 0;font-size:15px}.recbar.rec{background:#ff2d55;color:#fff;box-shadow:0 0 0 0 #ff2d5599;animation:recp 1.4s infinite}.recbar.proc{background:#ffe14d;color:#1b0838}.recbar.ok{background:#3ee6c4;color:#120822}.recbar .rh{margin-left:auto;font-size:13px;opacity:.9}
+.rdot{width:12px;height:12px;border-radius:50%;background:#fff;animation:rblink 1s infinite}@keyframes rblink{50%{opacity:.2}}@keyframes recp{0%{box-shadow:0 0 0 0 #ff2d5580}70%{box-shadow:0 0 0 12px #ff2d5500}100%{box-shadow:0 0 0 0 #ff2d5500}}
+#mic{width:54px;height:54px;flex:none;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#mic svg{width:26px;height:26px}#mic.live{background:#ff2d55!important;color:#fff!important;border-color:#ff2d55!important;transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){.recbar.rec,.rdot{animation:none}}
 .plnext{display:inline-block;background:#ffe14d;color:#1b0838;border-radius:8px;padding:1px 7px;font-weight:800;font-size:11px;margin-left:4px}.plstep{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer;min-height:64px;text-align:center}.plstep span{display:block;font-size:20px}.plstep small{display:block;font-weight:400;opacity:.75;font-size:11px}.plstep.ok{border-color:var(--ok);background:#3ee6c41c}.plstep.now{border-color:#ffe14d;box-shadow:0 0 0 2px #ffe14d55}
 #garHome #garMini svg{width:120px;height:auto;display:block}
 #garHome #garMini .cpic{width:130px}
@@ -435,6 +439,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <div class="row" id="quick"><button class="chip" data-q="Ok, vai avanti.">Vai avanti</button><button class="chip" data-q="(Alzo la mano) Prof, ho una domanda: ">Alzo la mano</button><button class="chip" data-q="Non ho capito, me lo rispieghi in modo più semplice?">Non ho capito</button><button class="chip" data-q="Prof, preparami lo schema per il prossimo compito in classe o interrogazione di questa materia.">📋 Schema per la verifica</button><button class="chip" data-q="Prof, dammi un indizio in più per andare avanti da solo, ma non la soluzione.">💡 Un indizio</button><button class="chip" data-q="Mi fai un esempio concreto?">Un esempio</button><button class="chip" data-q="Dove trovo questo argomento nel mio libro?">Dov'è nel libro?</button></div>
   <div class="thumbs" id="pend"></div>
   <button class="btn hi big" id="talk" hidden style="margin-top:8px">Tocca e parla</button>
+  <div id="recBar" class="recbar" hidden role="status" aria-live="polite"></div>
   <div class="composer">
    <button class="icon" id="clip" aria-label="Allega foto o PDF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
    <textarea id="say" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="Scrivi o detta la tua risposta…" aria-label="La tua risposta"></textarea>
@@ -2192,8 +2197,21 @@ function dictStart(target){if(!dict)return false;dTarget=target;shush();const en
  const p=dict.start({language:en?'en':mat==='inglese'?'':'it',prompt:(voc?voc+'. ':'')+lastProf,pause:convo||inCall?1400:1900});
  p.catch(e=>{if(e?.code==='not_granted'){dict=null;voiceUI();toast('Microfono non consentito: usa quello della tastiera')}else if(e?.code==='unavailable')toast('Dettatura non disponibile qui: usa il microfono della tastiera');else if(e?.code!=='stopped')toast('Microfono non disponibile, riprova')});return true}
 let convo=false;
-function micToggle(){if(!dict)return;if(micToggle.lock&&Date.now()-micToggle.lock<600)return;micToggle.lock=Date.now();if(dict.active()){convo=false;$('#mic').classList.remove('live');dict.stop().catch(()=>{});return}$('#mic').classList.add('live');$('#say').placeholder='Ti ascolto…';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}convo=!!$('#voiceOn')?.checked;if(convo)toast('Conversazione a voce: parla, quando fai una pausa il prof risponde. Tocca il microfono per smettere.');dictStart('say')}
-$('#mic').addEventListener('click',micToggle);$('#talk').addEventListener('click',micToggle);
+let recT=null,recT0=0,recHide=null;
+function recBar(st){const b=$('#recBar');if(!b)return;clearInterval(recT);clearTimeout(recHide);
+ if(st==='rec'){if(b.hidden||!b.classList.contains('rec'))recT0=Date.now();const up=()=>{const s=Math.floor((Date.now()-recT0)/1000);b.innerHTML=`<span class="rdot"></span><b>REGISTRAZIONE AVVIATA</b> · parla · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}<span class="rh">${micHold?'rilascia per fermare':'tocca il microfono per fermare'}</span>`};up();recT=setInterval(up,500);b.className='recbar rec';b.hidden=false}
+ else if(st==='proc'){b.className='recbar proc';b.innerHTML='<b>■ Registrazione interrotta</b> · sto scrivendo quello che hai detto…';b.hidden=false;recHide=setTimeout(()=>{b.hidden=true},12000)}
+ else if(st==='done'){b.className='recbar ok';b.innerHTML='<b>✓ Fatto</b> · controlla il testo e invia';b.hidden=false;recHide=setTimeout(()=>{b.hidden=true},2500)}
+ else if(st==='none'){b.className='recbar proc';b.innerHTML='<b>Non ho sentito nulla</b> · riprova parlando un po\' più vicino al tablet';b.hidden=false;recHide=setTimeout(()=>{b.hidden=true},3000)}
+ else b.hidden=true}
+let micHold=false;
+function micToggle(){if(!dict)return;if(micToggle.lock&&Date.now()-micToggle.lock<250)return;micToggle.lock=Date.now();if(dict.active()){convo=false;$('#mic').classList.remove('live');try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}recBar('proc');dict.stop().catch(()=>{}).then(()=>{if($('#recBar').classList.contains('proc'))recBar($('#say').value.trim()?'done':'none')});return}$('#mic').classList.add('live');recBar('rec');$('#say').placeholder='Ti ascolto…';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}convo=!!$('#voiceOn')?.checked;if(convo)toast('Conversazione a voce: parla, quando fai una pausa il prof risponde. Tocca il microfono per smettere.');dictStart('say')}
+// microfono: un tocco avvia, un altro tocco ferma; se lo tieni premuto, registra finché non lo rilasci
+{const m=$('#mic');let downT=0,started=false;
+ m.addEventListener('pointerdown',e=>{e.preventDefault();downT=Date.now();started=false;micHold=false;if(!dict)return;if(dict.active()){micToggle();return}micToggle();started=true;setTimeout(()=>{if(started&&downT&&dict.active()){micHold=true;recBar('rec')}},550)});
+ const up=()=>{if(!downT)return;const held=Date.now()-downT;downT=0;if(started&&held>550&&dict&&dict.active()){micToggle.lock=0;micToggle()}micHold=false};
+ m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);m.addEventListener('contextmenu',e=>e.preventDefault());m.addEventListener('click',e=>{if(e.detail===0)micToggle()});}
+$('#talk').addEventListener('click',micToggle);
 
 /* ---------- concentrazione ---------- */
 let fz=ls.get('prof-focus',null),fzT=null,actx=null;
@@ -2409,11 +2427,11 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
 (async()=>{sample=await use('sample');if(sample){try{imgOK=!!(await sample.limits?.())?.images}catch(e){imgOK=false}}if(!sample)$('#noAI').hidden=false;const v=location.hash.slice(1);if(v==='prof'||!v)renderProf()})();
 (async()=>{dict=await use('dictation');if(!dict){voiceUI();return}
  const dT=()=>dTarget==='esp'?$('#eText'):dTarget==='lez'?$('#lRaw'):$('#say');
- dict.onFinal(({text,endOfTurn})=>{const t=dT();t.value=t.value?t.value+text:text.trimStart();if(inCall)$('#cMe').textContent=t.value;if(dTarget==='esp')eLive();
+ dict.onFinal(({text,endOfTurn})=>{const t=dT();t.value=t.value?t.value+text:text.trimStart();if(dTarget==='say'&&$('#recBar').classList.contains('proc'))recBar('done');if(inCall)$('#cMe').textContent=t.value;if(dTarget==='esp')eLive();
   if(endOfTurn&&convo&&dTarget==='say'&&t.value.trim()){dict.stop().catch(()=>{});setTimeout(()=>{if(!busy)$('#send').click()},150)}});
  dict.onPartial(({text})=>{const t=dT();t.placeholder=text||'…'});
  dict.onState(({state,reason})=>{const on=state==='listening'||state==='starting';
-  if(dTarget==='say'){$('#mic').classList.toggle('live',on);$('#talk').textContent=on?'Ho finito, invia':'Tocca e parla';$('#talk').classList.toggle('live',on);
+  if(dTarget==='say'){$('#mic').classList.toggle('live',on);if(state==='idle'&&!$('#recBar').hidden&&$('#recBar').classList.contains('rec'))recBar(reason==='error'?'':'proc');$('#talk').textContent=on?'Ho finito, invia':'Tocca e parla';$('#talk').classList.toggle('live',on);
    if(state==='idle'&&$('#voiceOn').checked&&(reason==='stopped'||reason==='viewer_stopped')&&$('#say').value.trim())sendNow()}
   else if(dTarget==='lez'){if(state==='idle'&&lOn){lStop();if(reason!=='stopped')toast(reason==='time_limit'?'60 minuti raggiunti: tocca Continua':'Il microfono si è fermato: tocca Continua')}}
   else if(state==='idle'&&eOn&&reason!=='stopped')ePause()});
