@@ -1,6 +1,6 @@
 {
-"versione": 3,
-"fonte": "Registro Axios: video del 26/11/2026 e screenshot del 06/12/2026",
+"versione": 4,
+"fonte": "Registro Axios: video 26/11, screenshot 6/12, video 31/12/2026",
 "argomenti": [
 {
 "id": "ps001",
@@ -1070,29 +1070,237 @@
 "id": "ps149",
 "materia": "Disegno e storia dell'arte",
 "data": "2026-11-30",
-"argomento": "Arte greca (in programma)",
+"argomento": "Arte greca",
 "seed": 1
 },
 {
-"id": "ps150",
-"materia": "Matematica",
-"data": "2026-12-02",
-"argomento": "Geometria: angoli, congruenza, primi teoremi; algebra: monomi (in programma)",
+"id": "ps158",
+"materia": "Educazione civica",
+"data": "2026-12-09",
+"argomento": "Verifica di educazione finanziaria (parte 1)",
 "seed": 1
 },
 {
-"id": "ps151",
-"materia": "Matematica",
-"data": "2026-12-03",
-"argomento": "Operazioni con i monomi (in programma)",
+"id": "ps157",
+"materia": "Latino",
+"data": "2026-12-09",
+"argomento": "Seconda declinazione: sostantivi in -UM",
 "seed": 1
 },
 {
-"id": "ps152",
+"id": "ps156",
 "materia": "Matematica",
 "data": "2026-12-09",
-"argomento": "Geometria: controllo teoria ed esercizi; algebra: i polinomi (in programma)",
+"argomento": "Introduzione ai monomi",
+"seed": 1
+},
+{
+"id": "ps163",
+"materia": "Italiano",
+"data": "2026-12-10",
+"argomento": "Ripasso di grammatica",
+"seed": 1
+},
+{
+"id": "ps162",
+"materia": "Latino",
+"data": "2026-12-10",
+"argomento": "Particolarità della seconda declinazione",
+"seed": 1
+},
+{
+"id": "ps161",
+"materia": "Matematica",
+"data": "2026-12-10",
+"argomento": "Geometria: angoli. Problemi per la verifica",
+"seed": 1
+},
+{
+"id": "ps160",
+"materia": "Scienze naturali",
+"data": "2026-12-10",
+"argomento": "Verifica di scienze",
+"seed": 1
+},
+{
+"id": "ps159",
+"materia": "Storia e geografia",
+"data": "2026-12-10",
+"argomento": "La civiltà cretese",
+"seed": 1
+},
+{
+"id": "ps166",
+"materia": "Italiano",
+"data": "2026-12-11",
+"argomento": "Ripasso di grammatica",
+"seed": 1
+},
+{
+"id": "ps165",
+"materia": "Matematica",
+"data": "2026-12-11",
+"argomento": "Verifica scritta su problemi di educazione finanziaria (parte 2)",
+"seed": 1
+},
+{
+"id": "ps164",
+"materia": "Storia e geografia",
+"data": "2026-12-11",
+"argomento": "I Micenei",
+"seed": 1
+},
+{
+"id": "ps168",
+"materia": "Disegno e storia dell'arte",
+"data": "2026-12-14",
+"argomento": "Interrogazione di recupero. Arte greca: la civiltà dell'Egeo",
+"seed": 1
+},
+{
+"id": "ps167",
+"materia": "Matematica",
+"data": "2026-12-14",
+"argomento": "Operazioni con i monomi (addizione, sottrazione, moltiplicazione). Espressioni",
+"seed": 1
+},
+{
+"id": "ps171",
+"materia": "Fisica",
+"data": "2026-12-15",
+"argomento": "Interrogazione: formule inverse",
+"seed": 1
+},
+{
+"id": "ps170",
+"materia": "Scienze naturali",
+"data": "2026-12-15",
+"argomento": "Le soste termiche",
+"seed": 1
+},
+{
+"id": "ps169",
+"materia": "Storia e geografia",
+"data": "2026-12-15",
+"argomento": "Il medioevo ellenico",
+"seed": 1
+},
+{
+"id": "ps174",
+"materia": "Latino",
+"data": "2026-12-16",
+"argomento": "Particolarità dei complementi di luogo. La proposizione causale",
+"seed": 1
+},
+{
+"id": "ps173",
+"materia": "Matematica",
+"data": "2026-12-16",
+"argomento": "Geometria. MCD e mcm di monomi. Polinomi",
+"seed": 1
+},
+{
+"id": "ps172",
+"materia": "Scienze motorie",
+"data": "2026-12-16",
+"argomento": "Valutazioni pratiche",
+"seed": 1
+},
+{
+"id": "ps177",
+"materia": "Latino",
+"data": "2026-12-17",
+"argomento": "Gli aggettivi della prima classe",
+"seed": 1
+},
+{
+"id": "ps176",
+"materia": "Scienze naturali",
+"data": "2026-12-17",
+"argomento": "Verifica orale per gli assenti",
+"seed": 1
+},
+{
+"id": "ps175",
+"materia": "Storia e geografia",
+"data": "2026-12-17",
+"argomento": "La polis",
+"seed": 1
+},
+{
+"id": "ps181",
+"materia": "Fisica",
+"data": "2026-12-18",
+"argomento": "La forza di gravitazione universale di un satellite (500 kg a 10.000 km o a 1000 km di altezza). Forza elastica e forza di attrito: formule e termini",
+"seed": 1
+},
+{
+"id": "ps180",
+"materia": "Italiano",
+"data": "2026-12-18",
+"argomento": "Forma attiva e passiva, grammatica",
+"seed": 1
+},
+{
+"id": "ps179",
+"materia": "Matematica",
+"data": "2026-12-18",
+"argomento": "Correzione esercizi e ripasso. Geometria: congruenza e proprietà, la poligonale. Algebra: MCD e mcm di monomi",
+"seed": 1
+},
+{
+"id": "ps178",
+"materia": "Storia e geografia",
+"data": "2026-12-18",
+"argomento": "La seconda colonizzazione greca",
+"seed": 1
+},
+{
+"id": "ps183",
+"materia": "Disegno e storia dell'arte",
+"data": "2026-12-21",
+"argomento": "Interrogazione. Arte greca: Micene, dal sistema architravato all'archivoltato",
+"seed": 1
+},
+{
+"id": "ps182",
+"materia": "Matematica",
+"data": "2026-12-21",
+"argomento": "Consegna e correzione delle verifiche. Ripasso. Somma e sottrazione, multipli e sottomultipli di segmenti e angoli",
+"seed": 1
+},
+{
+"id": "ps187",
+"materia": "Fisica",
+"data": "2026-12-22",
+"argomento": "Esercizio sulla molla e forza peso statica",
+"seed": 1
+},
+{
+"id": "ps186",
+"materia": "Latino",
+"data": "2026-12-22",
+"argomento": "Ripasso",
+"seed": 1
+},
+{
+"id": "ps185",
+"materia": "Scienze naturali",
+"data": "2026-12-22",
+"argomento": "Ricapitolazione",
+"seed": 1
+},
+{
+"id": "ps184",
+"materia": "Storia e geografia",
+"data": "2026-12-22",
+"argomento": "Ripasso",
 "seed": 1
 }
+],
+"rimuovi": [
+"ps150",
+"ps151",
+"ps152"
 ]
 }
