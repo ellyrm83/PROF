@@ -406,6 +406,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 
 <div id="shareDlg" hidden><div class="card" style="max-width:520px;margin:12vh auto;position:relative"><h3 id="shTitle">File condiviso</h3>
  <label class="f" for="shWhat">Che cos'è?</label><select id="shWhat"><option value="libro">Il libro intero (PDF completo)</option><option value="parte">Alcune pagine di un libro</option><option value="supporto">Materiale di supporto (non è il libro di testo)</option></select>
+ <div id="shSupM" hidden><label class="f" for="shSMat">Materia</label><input type="text" id="shSMat" list="materie" value="Matematica"></div>
  <label class="f" for="shBook">Libro</label><select id="shBook"></select>
  <div id="shNew" hidden><div class="row" style="gap:8px"><input type="text" id="shNMat" list="materie" placeholder="Materia" style="flex:1 1 130px"><input type="text" id="shNTit" placeholder="Titolo del libro" style="flex:2 1 200px"></div></div>
  <div id="shPart" hidden><label class="f" for="shFrom">La prima pagina del file è la pagina numero</label><input type="number" id="shFrom" min="1" placeholder="es. 120"></div>
@@ -642,8 +643,8 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <h3>Materiali di supporto</h3>
    <p class="hint">Libri e dispense <b>che non sono il libro di testo</b> (per esempio la collana Studio Facile). Il prof li usa per spiegare meglio, con disegni, esempi ed esercizi, ma il riferimento per lo studio e le interrogazioni resta sempre il libro di testo.</p>
    <div class="row" style="gap:10px"><div style="flex:1 1 160px"><label class="f" for="supMat">Materia</label><input type="text" id="supMat" list="materie" value="Matematica"></div></div>
-   <div class="row" style="margin-top:8px"><label class="btn hi" for="supFile">Carica PDF di supporto</label><span class="hint" id="supStatus"></span></div>
-   <input type="file" id="supFile" accept="application/pdf" multiple hidden>
+   <div class="row" style="margin-top:8px"><label class="btn hi" for="supFile">Carica PDF o foto</label><span class="hint" id="supStatus"></span></div>
+   <input type="file" id="supFile" accept="application/pdf,image/*" multiple hidden>
    <div id="supList" style="margin-top:8px"></div>
   </div>
   <div class="card" id="addBook">
@@ -1890,12 +1891,19 @@ ${cand.map((e,j)=>`#${j}\n${e.txt}`).join('\n\n').slice(-30000)}`;
 /* ---------- materiali di supporto (non libri di testo) ---------- */
 let supporti=ls.get('prof-sup-v1',[]);
 function saveSup(x){ls.set('prof-sup-v1',supporti.map(y=>({...y,pages:y.pages.map(t=>t.slice(0,1500))})));if(col)col.doc('sup-'+x.id).set(JSON.parse(JSON.stringify(x))).catch(()=>toast('Materiale salvato solo su questo dispositivo'))}
-async function readSup(files){const st=$('#supStatus');const m=$('#supMat').value.trim()||'Matematica';
- for(const f of files){st.textContent='Leggo '+f.name+'…';try{const lib=await pdfjs();const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;const pages=[];
+async function supOcr(blobs,label,st){const out=[];for(let i=0;i<blobs.length;i+=4){if(st)st.textContent=`Il prof legge le pagine… ${Math.min(i+4,blobs.length)} di ${blobs.length}`;const B=blobs.slice(i,i+4);
+ const pr=`Queste ${B.length} immagini sono pagine di materiale scolastico italiano (slide, schede, appunti o pagine di libro${label?': "'+label+'"':''}), in ordine. Trascrivi FEDELMENTE tutto il testo di ogni pagina (titoli, paragrafi, definizioni, esercizi con i numeri), senza riassumere e senza aggiungere nulla. Le formule scrivile in LaTeX tra $. Per figure e grafici scrivi [Figura: breve descrizione]. Rispondi SOLO con JSON: {"pagine":["testo pagina 1","testo pagina 2"]}`;
+ try{const r=await ai(pr,{images:B,quick:true,tag:'libri'});const P=parseJSON(r.text)?.pagine||[];B.forEach((_,j)=>out.push(String(P[j]||'').slice(0,4000)))}catch(e){B.forEach(()=>out.push(''));if(st)st.textContent=aiErr(e)}}return out}
+async function readSup(files){const st=$('#supStatus');const m=$('#supMat').value.trim()||'Matematica';if(!files.length)return;
+ const imgs=files.filter(f=>/^image\//.test(f.type)),pdfs=files.filter(f=>!/^image\//.test(f.type));
+ const add=(tit,pages)=>{const x={id:'u'+uid(),titolo:String(tit).slice(0,120),materia:m,pages,added:Date.now()};supporti=supporti.filter(y=>y.titolo!==x.titolo||matKey(y.materia)!==matKey(m));supporti.push(x);saveSup(x);st.textContent=`Aggiunto: ${x.titolo} (${pages.length} pagine)`};
+ if(imgs.length){if(!sample){$('#noAI').hidden=false;return}const blobs=[];for(const f of imgs){try{blobs.push(await toJpeg(f))}catch(e){}}
+  const tit=`Foto di ${matName(matKey(m))} del ${new Date().toLocaleDateString('it-IT')} ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`;const pages=await supOcr(blobs,'',st);if(pages.join('').trim().length>15)add(tit,pages);else st.textContent='Non sono riuscito a leggere le foto: riprova con foto più nitide.'}
+ for(const f of pdfs){st.textContent='Leggo '+f.name+'…';try{const lib=await pdfjs();const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;let pages=[];
   for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();pages.push(tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,4000))}
-  const tot=pages.join('').length;if(tot<200){st.textContent=f.name+': è fatto solo di immagini, il prof non riesce a leggerlo. Serve la versione con il testo.';continue}
   const tit=(await doc.getMetadata().catch(()=>null))?.info?.Title||f.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ');
-  const x={id:'u'+uid(),titolo:String(tit).slice(0,120),materia:m,pages,added:Date.now()};supporti=supporti.filter(y=>y.titolo!==x.titolo||matKey(y.materia)!==matKey(m));supporti.push(x);saveSup(x);st.textContent=`Aggiunto: ${x.titolo} (${pages.length} pagine)`}
+  if(pages.join('').length<200){if(!sample){$('#noAI').hidden=false;continue}if(doc.numPages>150){st.textContent=f.name+': è una scansione molto lunga, caricala come libro nella sezione sotto.';continue}const blobs=[];for(let i=1;i<=doc.numPages;i++){try{blobs.push(await renderPage(doc,i))}catch(e){}}pages=await supOcr(blobs,tit,st)}
+  add(tit,pages)}
   catch(e){st.textContent='Non riesco ad aprire '+f.name}}renderSup()}
 function renderSup(){const el=$('#supList');if(!el)return;el.innerHTML=supporti.length?supporti.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0"><span><b>${esc(x.titolo)}</b> <span class="mute">· ${esc(matName(matKey(x.materia)))} · ${x.pages.length} pag.</span></span><button class="btn sm red" data-supdel="${x.id}">Togli</button></div>`).join(''):'<p class="mute">Nessun materiale di supporto.</p>'}
 $('#supFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';readSup(f)});
@@ -1978,15 +1986,15 @@ async function sharedFiles(){try{if(!('caches' in window))return[];const c=await
 async function shareCheck(){const L=await sharedFiles();if(!L.length)return;const f=L[0];const dlg=$('#shareDlg');
  $('#shTitle').textContent=`Hai condiviso «${f.name}» (${(f.blob.size/1048576).toFixed(1)} MB)`;
  $('#shBook').innerHTML='<option value="">Scegli il libro…</option>'+libri.map(b=>`<option value="${esc(b.id)}">${esc(matName(matKey(b.materia)))} · ${esc(b.titolo)}</option>`).join('')+'<option value="__new">+ Nuovo libro</option>';
- $('#shNew').hidden=true;dlg.hidden=false;dlg.dataset.k=f.req.url}
+ $('#shNew').hidden=true;if(/^image\//.test(f.blob.type)){$('#shWhat').value='supporto';$('#shWhat').dispatchEvent(new Event('change'))}dlg.hidden=false;dlg.dataset.k=f.req.url}
 async function shareDone(){const c=await caches.open('prof-condivisi');await c.delete($('#shareDlg').dataset.k);$('#shareDlg').hidden=true;setTimeout(shareCheck,300)}
 
 $('#shBook').addEventListener('change',e=>{$('#shNew').hidden=e.target.value!=='__new'});
-$('#shWhat').addEventListener('change',e=>{$('#shPart').hidden=e.target.value!=='parte';$('#shBook').parentElement;$('#shBook').hidden=e.target.value==='supporto';$('label[for=shBook]').hidden=e.target.value==='supporto'});
+$('#shWhat').addEventListener('change',e=>{$('#shPart').hidden=e.target.value!=='parte';$('#shBook').parentElement;$('#shBook').hidden=e.target.value==='supporto';$('label[for=shBook]').hidden=e.target.value==='supporto';$('#shSupM').hidden=e.target.value!=='supporto'});
 $('#shNo').addEventListener('click',shareDone);
 $('#shOk').addEventListener('click',async()=>{const L=await sharedFiles();const f=L.find(x=>x.req.url===$('#shareDlg').dataset.k)||L[0];if(!f)return;const what=$('#shWhat').value,st=$('#shSt');
  const file=new File([f.blob],f.name,{type:f.blob.type||'application/pdf'});
- if(what==='supporto'){st.textContent='Leggo il materiale…';await readSup([file]);await shareDone();return}
+ if(what==='supporto'){st.textContent='Leggo il materiale…';$('#supMat').value=$('#shSMat').value.trim()||'Matematica';await readSup([file]);st.textContent=$('#supStatus').textContent;await shareDone();return}
  let id=$('#shBook').value;if(!id){st.textContent='Scegli il libro';return}
  if(id==='__new'){const t=$('#shNTit').value.trim(),m=$('#shNMat').value.trim();if(!t||!m){st.textContent='Scrivi materia e titolo';return}const b={id:'b'+uid(),materia:m,titolo:t,capitoli:[],added:Date.now()};libri.push(b);saveBook(b);id=b.id}
  const b=libri.find(x=>x.id===id);st.textContent='Salvo sul tablet…';
