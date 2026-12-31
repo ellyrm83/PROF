@@ -71,7 +71,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .hint{color:var(--mute);font-size:15px;margin:4px 0}
 .mute{color:var(--mute)}
 .tog{display:flex;gap:8px;align-items:center;font-weight:700}.tog input{width:22px;height:22px;accent-color:var(--pen)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:13px}
 nav.tabs a svg{width:26px;height:26px}
 nav.tabs a.on{color:var(--pen)}
@@ -261,7 +261,7 @@ details li{margin:3px 0}
 .nuovo{background:#3ee6c4;color:#120822;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
 #aOra,#aData{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px;font:inherit;color-scheme:dark}
 .cgrp{margin:14px 0 4px;font-weight:800;color:var(--hi)}
-@media(max-width:520px){nav.tabs a{font-size:10px}.cal-d{min-height:46px}.cal-d .tg{display:none}}
+@media(max-width:520px){nav.tabs a{font-size:9.5px;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis}nav.tabs svg{width:20px;height:20px}.cal-d{min-height:46px}.cal-d .tg{display:none}}
 .recbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-radius:14px;margin:8px 0 0;font-size:15px}.recbar.rec{background:#ff2d55;color:#fff;box-shadow:0 0 0 0 #ff2d5599;animation:recp 1.4s infinite}.recbar.proc{background:#ffe14d;color:#1b0838}.recbar.ok{background:#3ee6c4;color:#120822}.recbar .rh{margin-left:auto;font-size:13px;opacity:.9}
 .rdot{width:12px;height:12px;border-radius:50%;background:#fff;animation:rblink 1s infinite}@keyframes rblink{50%{opacity:.2}}@keyframes recp{0%{box-shadow:0 0 0 0 #ff2d5580}70%{box-shadow:0 0 0 12px #ff2d5500}100%{box-shadow:0 0 0 0 #ff2d5500}}
 #mic{width:54px;height:54px;flex:none;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#mic svg{width:26px;height:26px}#mic.live{background:#ff2d55!important;color:#fff!important;border-color:#ff2d55!important;transform:scale(1.08)}
@@ -414,7 +414,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  </div></header>
  <div class="wrap">
   <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:130px"></span></div></a>
-  <a class="card" href="#recupero" id="recHome" hidden style="display:block;text-decoration:none;border:2px solid #ff6b6b;background:linear-gradient(135deg,#4a0d1e,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ff9a9a">RECUPERO</b><br><span class="hint" id="recHomeTxt" style="color:#ffe9f4"></span></span><span class="btn hi sm">Apri</span></div></a>
+  <a class="card" href="#recupero" id="recHome" style="display:block;text-decoration:none;border:2px solid #ff6b6b;background:linear-gradient(135deg,#4a0d1e,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ff9a9a">RECUPERO</b><br><span class="hint" id="recHomeTxt" style="color:#ffe9f4"></span></span><span class="btn hi sm">Apri</span></div></a>
   <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
   <a class="card" href="#lezione" id="progHome" style="display:block;text-decoration:none;border:2px solid #ffd36b;background:linear-gradient(135deg,#3b2a0d,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 22px/1.1 Anton,Impact,sans-serif;color:#ffd36b">CARICA IL PROGRAMMA SVOLTO</b><br><span class="hint" style="color:#ffe9f4">Carica tutti gli screenshot (o un video) degli argomenti da Axios: il prof li divide da solo materia per materia.</span></span><span class="btn hi sm">Carica</span></div></a>
   <div class="card">
@@ -479,6 +479,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <header class="board"><div class="in">
   <h1>Voti</h1>
   <p id="vSub">I tuoi voti dicono al prof dove puntare il ripasso. Caricali da Axios o scrivili a mano.</p>
+  <p><a class="btn hi sm" href="#recupero">📈 Vai al Recupero</a></p>
  </div></header>
  <div class="wrap">
   <div class="card">
@@ -809,6 +810,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <a href="#agenda" data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="8" cy="14.5" r="1"/><circle cx="12" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/><circle cx="8" cy="18" r="1"/></svg>Calendario</a>
  <a href="#libri" data-v="libri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v16H4zM9 4h5v16H9z"/><path d="M14.5 5l4.5-1 3 15.5-4.5 1z"/></svg>Libri</a>
  <a href="#schede" data-v="schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Schede</a>
+ <a href="#recupero" data-v="recupero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Recupero</a>
  <a href="#voti" data-v="voti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Voti</a>
  <a href="#esponi" data-v="esponi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Esponi</a>
 </nav>
@@ -1656,9 +1658,9 @@ async function recDiag(force){if(!sample||recDiag.busy)return;const h=recHash();
  try{const r=await ai(pr,{complex:true,tag:'recupero'});const j=parseJSON(r.text);if(j&&j.materie){recD={hash:h,t:Date.now(),profilo:j.profilo||'',metodo:j.metodo||[],materie:j.materie};saveRec();if(st)st.textContent=''}else if(st)st.textContent='Non sono riuscito a leggere la diagnosi: riprova.'}catch(e){if(st)st.textContent=aiErr(e)}
  recDiag.busy=0;if(location.hash==='#recupero')renderRecupero();drawRecHome()}
 function recTxt(k){const need=k&&k!=='organizzazione'?recNeed(k).replace(/<\/?b>/g,''):'';const pri=need?`PRIORITÀ ASSOLUTA DELLA MAMMA: portare la media di ${matName(k)} almeno alla sufficienza. ${need} Ogni sessione deve servire a questo: argomenti delle prossime prove, lacune segnalate, simulazioni con voto severo.\n`:'';if(!recD.materie)return pri;const d=recD.materie[k];return pri+'OSSERVAZIONI DEI PROFESSORI DI SCUOLA E RECUPERO (dalle note sul registro: usale per impostare il lavoro, senza rimproverarlo; lavora proprio su questi punti):\n'+(recD.profilo?'Quadro: '+recD.profilo+'\n':'')+(recD.metodo?.length?'Problemi di metodo segnalati: '+recD.metodo.join('; ')+'. Aiutalo concretamente a correggerli (es. preparazione puntuale delle interrogazioni programmate, compiti completi).\n':'')+(d&&k!=='organizzazione'?`In ${matName(k)} (urgenza ${d.urgenza}): ${d.sintesi||''} Lacune: ${(d.lacune||[]).join('; ')}. Piano di recupero: ${(d.piano||[]).join(' → ')}.`:'')}
-function drawRecHome(){const el=$('#recHome');if(!el)return;const L=recMats();el.hidden=!voti.length;$('#recHomeTxt').textContent=L.length?`${L.length} ${L.length===1?'materia':'materie'} da recuperare: ${L.slice(0,4).map(x=>matName(x.k)).join(', ')}${L.length>4?'…':''}`:'Nessuna insufficienza al momento: continua così!'}
+function drawRecHome(){const el=$('#recHome');if(!el)return;const L=recMats();el.hidden=false;$('#recHomeTxt').textContent=!voti.length?'Carica i voti di Axios nella sezione Voti: qui trovi il piano per portare tutte le medie alla sufficienza.':L.length?`${L.length} ${L.length===1?'materia':'materie'} da recuperare: ${L.slice(0,4).map(x=>matName(x.k)).join(', ')}${L.length>4?'…':''}`:'Nessuna insufficienza al momento: continua così!'}
 function renderRecupero(){const L=recMats(),el=$('#recList');
- $('#recSub').textContent=L.length?`${L.length} ${L.length===1?'materia insufficiente':'materie da recuperare'}. Il prof ha letto le osservazioni dei professori e ti prepara un piano.`:'Nessuna insufficienza: ottimo! Qui comparirà il recupero se un voto scende sotto il 6.';
+ $('#recSub').textContent=!voti.length?'Carica gli screenshot dei voti di Axios nella sezione Voti: il prof legge voti e osservazioni dei professori e qui prepara il recupero.':L.length?`${L.length} ${L.length===1?'materia insufficiente':'materie da recuperare'}. Il prof ha letto le osservazioni dei professori e ti prepara un piano.`:'Nessuna insufficienza: ottimo! Qui comparirà il recupero se un voto scende sotto il 6.';
  const fresh=recD.hash===recHash();
  el.innerHTML=(recD.metodo?.length?`<div class="card" style="border:2px solid #ffb347"><h3 style="margin-top:0">⚠️ Cosa segnalano i professori sul metodo</h3><ul>${recD.metodo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
  L.map(({k,m})=>{const d=recD.materie?.[k]||{},N=recNotes(k).slice(-5).reverse(),vv=vAll(k).slice(-6);
