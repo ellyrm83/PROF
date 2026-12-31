@@ -268,6 +268,11 @@ details li{margin:3px 0}
 @media(prefers-reduced-motion:reduce){.recbar.rec,.rdot{animation:none}}
 .rec{border:2px solid #ff6b6b}.recm{background:#ff6b6b;color:#fff;font-weight:800;font-size:20px;border-radius:50%;min-width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center}.recm.bad{background:#d7263d}
 .vchip{border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px;background:#ffffff1a}.vchip.lo{background:#ff6b6b33;color:#ff9a9a}.vchip.ok{background:#3ee6c433;color:#3ee6c4}.recneed{background:#ffe14d22;border:1.5px solid #ffe14d;border-radius:10px;padding:8px 10px;margin:6px 0}.recn li{margin:6px 0}
+.pint{border:2px solid #ffb347;background:linear-gradient(135deg,#3b1d05,#1b0838)}.pblk{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.pblk.ok{opacity:.55}.pblk>div{flex:1}.pblk .col{display:flex;flex-direction:column;gap:4px;flex:none}.pbi{font-size:22px}
+.fog{border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.fst{font-size:12px;background:#ffffff1a;border-radius:6px;padding:1px 6px}.fst.ok{background:#3ee6c433;color:#3ee6c4}
+.fbar{position:fixed;top:0;left:0;right:0;z-index:60;background:#ffb347;color:#1b0838;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 14px #0007}.fbar.warn{background:#ff6b6b;color:#fff}.fbar.over{background:#d7263d;color:#fff;animation:recp 1.4s infinite}
+.paper .punti{font-weight:400;color:#555;font-size:.9em}.paper .spazio{height:62mm;margin:6px 0 4px;background-image:linear-gradient(#cfd8e3 1px,transparent 1px),linear-gradient(90deg,#cfd8e3 1px,transparent 1px);background-size:5mm 5mm;border:1px solid #cfd8e3}.paper .righe{height:52mm;margin:6px 0 4px;background-image:repeating-linear-gradient(transparent 0 9mm,#b8c2cf 9mm calc(9mm + 1px))}.paper table.griglia td,.paper table.griglia th{min-width:28mm;height:9mm}
+@media print{.paper .spazio,.paper .righe{-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper .es{break-inside:avoid;background:#fff!important}}
 .plnext{display:inline-block;background:#ffe14d;color:#1b0838;border-radius:8px;padding:1px 7px;font-weight:800;font-size:11px;margin-left:4px}.plstep{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer;min-height:64px;text-align:center}.plstep span{display:block;font-size:20px}.plstep small{display:block;font-weight:400;opacity:.75;font-size:11px}.plstep.ok{border-color:var(--ok);background:#3ee6c41c}.plstep.now{border-color:#ffe14d;box-shadow:0 0 0 2px #ffe14d55}
 #garHome #garMini svg{width:120px;height:auto;display:block}
 #garHome #garMini .cpic{width:130px}
@@ -355,8 +360,9 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 </head>
 <body>
 <button class="btn red" id="stopVoice" hidden aria-label="Ferma la voce del prof">■ Ferma la voce</button>
-<div id="dispView" hidden><div class="dbar"><button class="btn hi sm" id="dCam">Salva su CamScanner</button><button class="btn sm" id="dPrint">Stampa</button><button class="btn sm" id="dClose">Chiudi</button></div><div class="paper" id="dPaper"></div></div>
+<div id="dispView" hidden><div class="dbar"><button class="btn hi sm" id="dCam">Salva su CamScanner</button><button class="btn sm" id="dPrint">Stampa</button><button class="btn sm hi" id="dStart" hidden>▶ Inizia il compito</button><button class="btn sm" id="dClose">Chiudi</button></div><div class="paper" id="dPaper"></div></div>
 <div id="printArea"></div>
+<div id="fBar" class="fbar" hidden role="status" aria-live="polite"></div>
 <div id="docAsk" hidden><div class="card" style="max-width:560px;margin:10vh auto"><h3>🎬 Mini-documentario</h3><p class="hint">Il prof gira un piccolo film di 3-4 minuti con immagini vere, voce narrante e sottotitoli, poi ti fa 3 domande.</p>
  <label class="f" for="docTopic">Argomento</label><input type="text" id="docTopic" placeholder="es. Le piramidi d'Egitto; La guerra di Troia; Il ciclo dell'acqua">
  <div id="docSaved" style="margin-top:10px"></div>
@@ -886,7 +892,8 @@ const METODO=`IL METODO DI STUDIO DI ADRIANO (dal suo manuale):
 7 Sei mosse orali: Presenta, Definisci, Descrivi, Spiega, Fai un esempio, Concludi. La parola chiave diventa frase, la frase diventa spiegazione.
 8 Livelli: 1 una frase completa; 2 tre frasi; 3 un minuto senza leggere; 4 due minuti con solo lo schema; 5 interrogazione con domande non preparate. Se si blocca: guarda una parola chiave e riparti.
 9 Pronto se: spiega senza leggere, frasi complete, definizioni, passaggi principali, esempi e collegamenti, linguaggio specifico, risponde alle domande.`;
-const STILE=`DETTATURA VOCALE: spesso Adriano parla al microfono e il testo arriva trascritto in automatico, quindi può contenere parole capite male (parole simili nel suono, nomi propri o termini della materia storpiati, frasi spezzate). Prima di rispondere ricostruisci il senso più probabile dal contesto della lezione. Se una parola chiave è ambigua e cambia la risposta, non tirare a indovinare: chiedi in una riga "Intendevi X?" e poi continua. Non correggerlo per errori che sono della trascrizione.
+const STILE=`ALLENAMENTO AL COMPITO IN CLASSE: Adriano spesso non finisce i compiti in classe per il tempo. Quando fate esercizi o verifiche, allenalo come in classe: tempo stabilito e dichiarato all'inizio, tempo consigliato per esercizio, prima gli esercizi che sa fare, niente aiuti durante la prova, correzione solo alla fine. Insegnagli strategie per essere veloce (leggere tutto subito, saltare e tornare, schema prima di scrivere, ricontrollo finale) e fallo scrivere a mano sul quaderno o sui fogli stampati quando possibile. Recupero: è un piano intensivo, la priorità è far entrare i concetti base; blocchi brevi, obiettivi piccoli e chiari, verifica continua che abbia capito davvero.
+DETTATURA VOCALE: spesso Adriano parla al microfono e il testo arriva trascritto in automatico, quindi può contenere parole capite male (parole simili nel suono, nomi propri o termini della materia storpiati, frasi spezzate). Prima di rispondere ricostruisci il senso più probabile dal contesto della lezione. Se una parola chiave è ambigua e cambia la risposta, non tirare a indovinare: chiedi in una riga "Intendevi X?" e poi continua. Non correggerlo per errori che sono della trascrizione.
 SCHEMA PER COMPITO IN CLASSE O INTERROGAZIONE: quando Adriano ti chiede di preparargli lo schema (per un compito in classe, un'interrogazione, una verifica o un ripasso), lo prepari TU, subito e completo. Non chiedergli di farlo lui, non proporgli di farlo insieme e non dargli scelte: preparalo e basta. Usa gli argomenti che ti indica; se non li indica, prendi quelli della prova in arrivo dal registro e dal programma svolto, senza saltarne nessuno. Lo schema segue il suo metodo: per ogni argomento titolo e definizione, caratteristiche, cause e conseguenze, funzionamento, esempi, e date, formule, regole o vocaboli da sapere, con parole chiave evidenziate. Alla fine ricordagli in una riga che può toccare "Fine sessione" per stamparlo. Costruire schemi INSIEME a lui va bene solo durante una normale sessione di studio, quando lo proponi tu come esercizio: mai quando è lui a chiederti lo schema.
 SPIEGA SEMPRE DA ZERO: Adriano in classe spesso non sta attento, quindi non dare MAI per scontato che conosca un argomento solo perché è nel programma svolto o perché la classe l'ha già fatto. Quando affronti un argomento (lezione, studio, esercizi, ripasso, preparazione a una verifica) parti dalla spiegazione completa da zero, come se fosse la prima volta, partendo dai prerequisiti; solo dopo passa a esercizi e domande. Se lui dice di saperlo già, fagli prima 1-2 domande di controllo: se risponde bene vai avanti, altrimenti rispiega.
 INDIZI A RICHIESTA: quando chiede un indizio non dare la soluzione. Dai indizi a scalini, uno per richiesta: 1° un suggerimento generale (che cosa ti chiede l'esercizio, quale regola o concetto serve), 2° più mirato (il primo passaggio da fare o dove guardare nel testo), 3° il passaggio successivo quasi fatto. Dopo ogni indizio lascialo provare. La soluzione completa solo se ha già provato dopo 3 indizi.
@@ -1662,7 +1669,16 @@ function drawRecHome(){const el=$('#recHome');if(!el)return;const L=recMats();el
 function renderRecupero(){const L=recMats(),el=$('#recList');
  $('#recSub').textContent=!voti.length?'Carica gli screenshot dei voti di Axios nella sezione Voti: il prof legge voti e osservazioni dei professori e qui prepara il recupero.':L.length?`${L.length} ${L.length===1?'materia insufficiente':'materie da recuperare'}. Il prof ha letto le osservazioni dei professori e ti prepara un piano.`:'Nessuna insufficienza: ottimo! Qui comparirà il recupero se un voto scende sotto il 6.';
  const fresh=recD.hash===recHash();
- el.innerHTML=(recD.metodo?.length?`<div class="card" style="border:2px solid #ffb347"><h3 style="margin-top:0">⚠️ Cosa segnalano i professori sul metodo</h3><ul>${recD.metodo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
+ const P=pianoInt(),td=today(),T=P?.find(x=>x.d===td);
+ const att={lezione:['📘','Inizia'],foglio:['✏️','Prepara il foglio'],compito:['📝','Prepara il compito'],ripasso:['🎤','Inizia']};
+ const blk=(x,b,i)=>`<div class="pblk ${pianoDone(x.d,i)?'ok':''}"><span class="pbi">${att[b.att][0]}</span><div><b>${esc(matName(b.k))}</b> · ${b.min} min<div class="hint">${esc(b.t)}</div></div>${x.d===td?(pianoDone(x.d,i)?'<span class="hint">fatto ✓</span>':`<div class="col"><button class="btn sm hi" data-pgo="${i}">${att[b.att][1]}</button><button class="btn sm" data-pok="${i}">Fatto</button></div>`):''}</div>`;
+ const planH=P?`<div class="card pint"><h3 style="margin-top:0">🔥 Piano intensivo di recupero</h3><p class="hint" style="margin-top:0">Blocchi brevi con il timer, telefono lontano. Gli esercizi si fanno <b>a mano sui fogli stampati</b>, a tempo, come in classe: così impara a finire.</p>
+  <h3>Oggi</h3>${T?T.B.map((b,i)=>blk(T,b,i)).join(''):''}
+  <details><summary>Tutta la settimana</summary>${P.map(x=>`<p style="margin:10px 0 2px"><b>${GG[x.wd]} ${new Date(x.d+'T12:00').getDate()}</b></p>${x.B.map((b,i)=>blk(x,b,i)).join('')}`).join('')}</details>
+  <p class="hint" style="margin-bottom:0">Ogni blocco completato vale +40 💰. Il sabato c'è sempre un compito in classe simulato.</p></div>`:'';
+ const FL=k=>FOGLI().filter(f=>f.k===k).slice(0,4).map(f=>`<div class="fog"><div><b>${f.tipo==='compito'?'📝 Compito':'✏️ Esercizi'}</b> · ${esc(new Date(f.date).toLocaleDateString('it-IT',{day:'numeric',month:'short'}))} <span class="fst ${f.stato==='corretto'?'ok':''}">${esc(f.stato)}${f.voto?' · voto '+esc(f.voto):''}${f.stato==='corretto'&&f.finito===false?' · non finito':''}</span></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+  <button class="btn sm" data-fopen="${f.id}">Apri / Stampa</button>${f.stato==='da fare'?`<button class="btn sm hi" data-fstart="${f.id}">▶ Inizia il compito (${f.durata} min)</button>`:''}${f.stato==='in corso'?`<button class="btn sm hi" data-fstop="${f.id}">Ho finito</button>`:''}${['da consegnare','da fare','in corso'].includes(f.stato)?`<label class="btn sm ${f.stato==='da consegnare'?'hi':''}" data-fcons="${f.id}">📷 Consegna (foto dei fogli)<input type="file" accept="image/*,application/pdf" multiple hidden data-fin="${f.id}"></label>`:''}${f.stato==='corretto'?`<button class="btn sm hi" data-fcorr="${f.id}">Vedi correzione</button><button class="btn sm" data-ferr="${f.id}">Rivedi gli errori col prof</button>`:''}</div></div>`).join('');
+ el.innerHTML=planH+(recD.metodo?.length?`<div class="card" style="border:2px solid #ffb347"><h3 style="margin-top:0">⚠️ Cosa segnalano i professori sul metodo</h3><ul>${recD.metodo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
  L.map(({k,m})=>{const d=recD.materie?.[k]||{},N=recNotes(k).slice(-5).reverse(),vv=vAll(k).slice(-6);
   return `<div class="card rec"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(matName(k))}</h3><span class="recm ${!isNaN(m)&&m<5?'bad':''}">${isNaN(m)?'—':fmtV(Math.round(m*4)/4)}</span></div>
   <div class="row" style="gap:4px;flex-wrap:wrap;margin:8px 0">${vv.map(v=>`<span class="vchip ${(Number.isFinite(v.n)&&v.n<6)?'lo':(Number.isFinite(v.n)&&v.n>=6)?'ok':''}" title="${esc(v.data||'')}">${esc(v.label)}</span>`).join('')}</div>
@@ -1671,13 +1687,84 @@ function renderRecupero(){const L=recMats(),el=$('#recList');
   ${N.length?`<details ${N.length<=2?'open':''}><summary><b>Cosa dicono i professori (${N.length})</b></summary><ul class="recn">${N.map(v=>`<li><span class="hint">${esc(v.data?new Date(v.data+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'')} · ${esc(v.label)}</span> “${esc(v.note)}”</li>`).join('')}</ul></details>`:''}
   ${d.lacune?.length?`<p style="margin:10px 0 4px"><b>Lacune da colmare</b></p><ul>${d.lacune.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${d.piano?.length?`<p style="margin:10px 0 4px"><b>Piano di recupero</b></p><ol>${d.piano.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn hi" data-rgo="${k}">Inizia ripetizione</button><button class="btn" data-rint="${k}">Verifica se ho recuperato</button></div></div>`}).join('')+
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn hi" data-rgo="${k}">Inizia ripetizione</button><button class="btn" data-rint="${k}">Interrogazione di prova</button></div>
+  <p style="margin:12px 0 4px"><b>Su carta, a tempo</b></p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-fgen="${k}" data-ft="compito">📝 Compito in classe (${durataDi(k,'compito')} min)</button><button class="btn" data-fgen="${k}" data-ft="esercizi">✏️ Foglio di esercizi (30 min)</button></div>${FL(k)}</div>`}).join('')+
  (L.length?`<div class="card"><button class="btn full" id="recAll">🗓️ Piano di recupero di tutte le materie insieme</button></div>`:'')+
  `<p class="hint" style="text-align:center">${recD.t?`Diagnosi del ${new Date(recD.t).toLocaleDateString('it-IT')}${fresh?'':' · ci sono voti nuovi'}`:''} <button class="btn sm" id="recRe">${recD.t?'Aggiorna diagnosi':'Crea diagnosi'}</button></p>`;
  if(!fresh&&voti.length)recDiag()}
-$('#recList').addEventListener('click',e=>{const g=e.target.closest('[data-rgo]');if(g){recupero(g.dataset.rgo);return}
+$('#recList').addEventListener('change',e=>{const id=e.target.dataset.fin;if(!id||!e.target.files.length)return;const d=dispense.find(x=>x.id===id);if(d)correggiFoglio(d,[...e.target.files]);e.target.value=''});
+$('#recList').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-fgen]')){genFoglio(b.dataset.fgen,b.dataset.ft);return}
+ if(b=q('[data-fopen]')){openDisp(b.dataset.fopen);return}
+ if(b=q('[data-fstart]')){const d=dispense.find(x=>x.id===b.dataset.fstart);if(d)fStart(d);renderRecupero();return}
+ if(b=q('[data-fstop]')){fStop();return}
+ if(b=q('[data-fcorr]')){const d=dispense.find(x=>x.id===b.dataset.fcorr);if(d)openFoglioCorr(d);return}
+ if(b=q('[data-ferr]')){const d=dispense.find(x=>x.id===b.dataset.ferr);if(d)openProf(null,'recupero',`Prof, ho fatto il ${d.tipo==='compito'?'compito in classe simulato':'foglio di esercizi'} "${d.titolo}" e ho preso ${d.voto||'?'}${d.finito===false?' (non ho finito in tempo)':''}. Errori: ${d.errori}. Rispiegami da zero i concetti che ho sbagliato, uno alla volta, poi fammi rifare esercizi simili e dammi trucchi per essere più veloce.`,null,d.k);return}
+ if(b=q('[data-pgo]')){const T=pianoInt().find(x=>x.d===today()),bl=T?.B[+b.dataset.pgo];if(!bl)return;if(bl.att==='lezione')recupero(bl.k);else if(bl.att==='foglio')genFoglio(bl.k,'esercizi');else if(bl.att==='compito')genFoglio(bl.k,'compito');else openProf(null,'interroga',`Prof, ripasso veloce di ${matName(bl.k)}: fammi domande brevi sui concetti base che devo recuperare, una alla volta, per 15-20 minuti.`,null,bl.k);return}
+ if(b=q('[data-pok]')){recD.fatti=recD.fatti||{};const key=today()+':'+b.dataset.pok;if(!recD.fatti[key]){recD.fatti[key]=1;saveRec();earn(40,'Blocco del piano di recupero')}renderRecupero();return}
+ const g=e.target.closest('[data-rgo]');if(g){recupero(g.dataset.rgo);return}
  const t=e.target.closest('[data-rint]');if(t){const k=t.dataset.rint,d=recD.materie?.[k]||{};openProf(null,'interroga',`Prof, interrogami come farebbe il mio professore di ${matName(k)} per vedere se ho recuperato${d.lacune?.length?': soprattutto su '+d.lacune.slice(0,3).join(', '):''}. Alla fine dammi il voto indicativo severo e dimmi cosa mi manca ancora.`,null,k);return}
  if(e.target.id==='recAll'){recupero('organizzazione');return}if(e.target.id==='recRe')recDiag(true)});
+// ===== Piano intensivo e fogli-compito su carta (stampa → svolgi a mano a tempo → foto → correzione) =====
+const FOGLI=()=>dispense.filter(d=>d.kind==='foglio').sort((a,b)=>b.date-a.date);
+const LETT_F=['italiano','geostoria','scienze','arte','motorie','civica'];
+function durataDi(k,tipo){return tipo==='compito'?(['matematica','fisica','latino'].includes(k)?60:50):30}
+async function genFoglio(k,tipo='compito'){if(!sample){$('#noAI').hidden=false;return}if(genFoglio.busy){toast('Sto già preparando un foglio');return}genFoglio.busy=1;
+ const d0=recD.materie?.[k]||{},min=durataDi(k,tipo),lett=LETT_F.includes(k);toast(tipo==='compito'?'Il prof sta preparando il compito in classe: circa un minuto':'Il prof sta preparando il foglio di esercizi: circa un minuto');const st=$('#recStatus');if(st)st.textContent='Sto preparando il foglio da stampare…';
+ const prec=FOGLI().filter(f=>f.k===k&&f.corr).slice(0,3).map(f=>`- ${f.titolo}: voto ${f.voto||'?'}${f.finito===false?', NON ha finito in tempo':''}. Errori: ${(f.errori||'').slice(0,300)}`).join('\n');
+ const pr=`Sei un professore di liceo scientifico (primo anno) e prepari per Adriano (14 anni, ADHD con PDP, insufficiente in ${matName(k)}) un ${tipo==='compito'?'COMPITO IN CLASSE SIMULATO, identico per struttura, difficoltà e durata a una vera verifica scritta del primo anno':'FOGLIO DI ESERCIZI DI RECUPERO, dal facile al livello verifica'}, da stampare e svolgere A MANO su carta a tempo (${min} minuti). Scopo: recuperare le basi E allenarsi al compito in classe (gestire il tempo, finire, scrivere in modo ordinato).
+Lacune da colmare: ${(d0.lacune||[]).join('; ')||'ricavale da programma e voti'}.
+Programma svolto in classe (usa solo questi argomenti o quelli in programma): ${programma.filter(x=>matKey(x.materia)===k).slice(-16).map(x=>x.argomento).join('; ')}.
+Voti e osservazioni dei professori: ${vAll(k).slice(-8).map(v=>v.label+(v.note?' ('+v.note+')':'')).join('; ')}.
+${prec?'Fogli precedenti già corretti (non ripetere gli stessi esercizi, insisti sugli errori):\n'+prec:''}
+${(booksTxt({materia:matName(k)})||'').slice(0,6000)}
+REGOLE: ${lett?'domande aperte da argomentare (con righe per scrivere), più qualche domanda breve/vero-falso/completamento':'esercizi numerati con numeri e dati concreti, come nei libri di primo liceo, più 1-2 problemi'}; ${tipo==='compito'?'6-8 esercizi':'8-12 esercizi brevi in ordine di difficoltà'}; punteggio per esercizio e totale; per ogni esercizio il tempo consigliato in minuti (la somma deve stare nei ${min} minuti, lasciando 5 minuti per ricontrollare). Testo chiaro e grande (PDP), niente trucchi. Scrivi la matematica in testo semplice leggibile su carta (es. x², √2, (3/4)·a, 2³·2⁵), NON usare LaTeX né $.
+FORMATO: rispondi SOLO con HTML (niente markdown, niente \`\`\`). Tag ammessi: h1,h2,h3,p,ul,ol,li,b,i,u,table,thead,tbody,tr,th,td,div,span,br,hr,sup,sub. Classi: meta, box, es, punti, spazio, righe, griglia, sol.
+STRUTTURA:
+<h1>${tipo==='compito'?'Verifica scritta di':'Esercizi di recupero di'} ${esc(matName(k))} – titolo degli argomenti</h1>
+<p class="meta">Nome ______________ Classe 1ª C · Data ________ · Tempo: ${min} minuti · Ora di inizio ____ Ora di fine ____</p>
+<div class="box"><b>Istruzioni</b>: leggi tutto prima di iniziare; comincia dagli esercizi che sai fare; guarda il tempo consigliato; scrivi in modo ordinato; ricontrolla alla fine.</div>
+per ogni esercizio: <div class="es"><b>Esercizio N</b> <span class="punti">(X punti · circa Y min)</span><p>testo</p><div class="${lett?'righe':'spazio'}"></div></div>
+poi <table class="griglia"> con colonne Esercizio | Punti max | Punti ottenuti, e una riga Totale; sotto la corrispondenza punti → voto (dal 2 al 10).
+INFINE, separate e per la sola correzione: <div class="sol"><h2>Soluzioni e criteri</h2> soluzioni complete passo passo di ogni esercizio e come assegnare i punti parziali</div>`;
+ try{const r=await ai(pr,{complex:true,tag:'foglio'});let html=cleanHTML(r.text);const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');const sol=doc.querySelector('.sol');const solH=sol?sol.innerHTML:'';sol?.remove();html=doc.body.firstChild.innerHTML;if(!html.trim())throw {message:'vuoto'};
+  const t=(doc.querySelector('h1')?.textContent||matName(k)).trim();const now=Date.now();const d={id:'f'+now.toString(36),kind:'foglio',mat:k,k,tipo,titolo:t.slice(0,120),html,sol:solH,durata:min,date:now,stato:'da fare'};dispense.unshift(d);saveDisp(d);if(st)st.textContent='';
+  openDisp(d.id);toast('Foglio pronto: stampalo, poi tocca Inizia il compito');renderRecupero()}catch(e){if(st)st.textContent=aiErr(e)}genFoglio.busy=0}
+// cronometro del compito
+let fT=null;
+function fRun(){const d=dispense.find(x=>x.id===ls.get('prof-fogliorun',''));const b=$('#fBar');if(!d||!d.start||d.end){b.hidden=true;clearInterval(fT);return}
+ const tot=d.durata*60e3,left=d.start+tot-Date.now(),m=Math.max(0,Math.ceil(left/60e3));b.hidden=false;b.className='fbar'+(left<5*60e3?' warn':'')+(left<=0?' over':'');
+ b.innerHTML=`<b>📝 ${esc(matName(d.k))}</b> · ${left>0?`mancano <b>${m} min</b>`:'<b>TEMPO SCADUTO</b>: penna giù!'}<button class="btn sm" id="fDone">Ho finito</button>`;
+ if(left<=0&&!d.rang){d.rang=1;saveDisp(d);try{alarmStart()}catch(e){}}if(left<=5*60e3&&left>4.9*60e3&&!d.warn5){d.warn5=1;try{ring()}catch(e){};toast('Ultimi 5 minuti: ricontrolla!')}}
+function fStart(d){d.start=Date.now();d.end=0;d.stato='in corso';saveDisp(d);ls.set('prof-fogliorun',d.id);clearInterval(fT);fT=setInterval(fRun,5000);fRun();$('#dispView').hidden=true;try{wake(true)}catch(e){}toast(`Via! Hai ${d.durata} minuti. Lavora sul foglio, non sul tablet.`)}
+function fStop(){const d=dispense.find(x=>x.id===ls.get('prof-fogliorun',''));if(!d)return;d.end=Date.now();d.usato=Math.round((d.end-d.start)/60e3);d.stato='da consegnare';saveDisp(d);ls.set('prof-fogliorun','');clearInterval(fT);fRun();try{wake(false)}catch(e){};try{alarmStop()}catch(e){}
+ toast(`Tempo usato: ${d.usato} minuti su ${d.durata}. Ora fotografa i fogli per la correzione.`);location.hash='recupero';setTimeout(()=>{renderRecupero();document.querySelector(`[data-fcons="${d.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})},300)}
+document.addEventListener('click',e=>{if(e.target.id==='fDone')fStop()});
+setTimeout(()=>{if(ls.get('prof-fogliorun','')){fT=setInterval(fRun,5000);fRun()}},1500);
+// correzione dalle foto
+async function correggiFoglio(d,files){if(!sample){$('#noAI').hidden=false;return}const imgs=(await filesToImages(files,8)).map(x=>x.blob);if(!imgs.length){toast('Non riesco a leggere le foto');return}
+ const st=$('#recStatus');if(st)st.textContent='Il prof sta correggendo il compito… (circa un minuto)';toast('Il prof sta correggendo');d.stato='in correzione';saveDisp(d);renderRecupero();
+ const testo=new DOMParser().parseFromString(d.html,'text/html').body.textContent.slice(0,12000),sol=new DOMParser().parseFromString(d.sol||'','text/html').body.textContent.slice(0,12000);
+ const pr=`Sei il professore di ${matName(d.k)} di Adriano (primo liceo scientifico, ADHD con PDP). Correggi il compito che ha svolto A MANO: le foto sono i suoi fogli. Correggi come un vero professore, severo ma giusto, usando i punteggi del foglio.
+TESTO DEL COMPITO:\n${testo}\n\nSOLUZIONI E CRITERI:\n${sol||'(ricavale tu)'}\n\nTempo: ${d.durata} minuti; ha usato ${d.usato||'?'} minuti${d.usato>d.durata?' (ha sforato)':''}.
+Rispondi SOLO con JSON valido: {"voto":"es. 5½","punti":"es. 18/30","finito":true|false,"fatti":"es. 5 esercizi su 7","html":"correzione in HTML semplice (tag h2,h3,p,ul,ol,li,b,i,table,tr,th,td; classi box, es): per ogni esercizio punti ottenuti/massimi, cosa è giusto, l'errore esatto e la correzione passo passo; poi <h2>Tempo</h2> analisi del tempo (dove ha perso tempo, quali esercizi non ha fatto) e 3 strategie concrete per finire in tempo; poi <h2>Da ripassare</h2> i concetti base da rifare","errori":"sintesi in 2 righe degli errori principali per il prof virtuale"}
+Se una foto non si legge, dillo nella correzione e correggi il resto. Non inventare quello che non vedi.`;
+ try{const r=await ai(pr,{complex:true,images:imgs.slice(0,8),tag:'correzione'});const j=parseJSON(r.text);if(!j)throw {message:'risposta non valida'};
+  d.corr=cleanHTML(j.html||'');d.voto=String(j.voto||'');d.punti=String(j.punti||'');d.finito=j.finito!==false;d.fatti=String(j.fatti||'');d.errori=String(j.errori||'');d.stato='corretto';d.corrT=Date.now();saveDisp(d);if(st)st.textContent='';
+  const n=vNumR(d.voto);earn(60,'Compito su carta consegnato');if(Number.isFinite(n)&&n>=6)earn(n>=7?200:120,'Compito sufficiente: '+d.voto);
+  try{if(Number.isFinite(n))gameFromProf('Voto indicativo: '+d.voto+'/10',d.k)}catch(e){}
+  openFoglioCorr(d);renderRecupero()}catch(e){d.stato='da consegnare';saveDisp(d);if(st)st.textContent=aiErr(e);renderRecupero()}}
+function openFoglioCorr(d){dCur={...d,html:`<h1>Correzione: ${esc(d.titolo)}</h1><p class="meta">Voto ${esc(d.voto||'—')} · ${esc(d.punti||'')} · ${esc(d.fatti||'')} · tempo ${d.usato??'?'} / ${d.durata} min${d.finito===false?' · non finito in tempo':''}</p>`+(d.corr||'')};$('#dPaper').innerHTML=dCur.html;$('#dispView').hidden=false}
+// piano intensivo settimanale (blocchi brevi per l'ADHD)
+const GG=['Lu','Ma','Me','Gi','Ve','Sa','Do'];
+function pianoInt(){const L=recMats().map(x=>x.k);if(!L.length)return null;const P=[],busy=d=>{try{return impOn(d).length>0}catch(e){return false}};let r=0;
+ for(let i=0;i<7;i++){const dt=new Date(Date.now()+i*864e5),d=ISO(dt),wd=(dt.getDay()+6)%7,B=[];
+  if(wd===6){B.push({k:L[r%L.length],att:'ripasso',min:20,t:'Ripasso leggero a voce col prof (domande veloci)'});}
+  else if(wd===5){const k=L[(r++)%L.length];B.push({k,att:'compito',min:durataDi(k,'compito'),t:'COMPITO IN CLASSE SIMULATO su carta, a tempo'})}
+  else{const k1=L[(r++)%L.length],k2=L.length>1?L[(r)%L.length]:k1;B.push({k:k1,att:'lezione',min:25,t:'Rispiegazione da zero delle basi + esercizi guidati col prof'});if(!busy(d))B.push({k:k2,att:'foglio',min:30,t:'Foglio di esercizi su carta, a tempo, poi foto per la correzione'});else B.push({k:k2,att:'ripasso',min:15,t:'Oggi hai un impegno: 15 minuti di domande veloci'})}
+  P.push({d,wd,B})}return P}
+function pianoDone(d,i){return !!(recD.fatti||{})[d+':'+i]}
+
 
 
 /* ---------- gioco: livelli di preparazione ---------- */
@@ -2142,7 +2229,7 @@ $('#rewCard').addEventListener('click',e=>{const d=e.target.dataset;if(d.rwdel){
 let dispense=ls.get('prof-dispense-v1',[]),dCur=null;
 function saveDisp(d){ls.set('prof-dispense-v1',dispense);if(col)col.doc('disp-'+d.id).set(JSON.parse(JSON.stringify(d))).catch(()=>toast('Appunti salvati solo su questo dispositivo'))}
 const D_TAGS=new Set(['H1','H2','H3','P','UL','OL','LI','B','STRONG','I','EM','U','TABLE','THEAD','TBODY','TR','TH','TD','DIV','SPAN','BR','HR','SUP','SUB']);
-const D_CLS=new Set(['box','def','es','key','schema','q','check','meta']);
+const D_CLS=new Set(['box','def','es','key','schema','q','check','meta','punti','spazio','righe','griglia','sol']);
 function cleanHTML(h){h=String(h).replace(/^```(?:html)?\s*/i,'').replace(/```\s*$/,'');const doc=new DOMParser().parseFromString('<div>'+h+'</div>','text/html');
  (function walk(n){for(const c of [...n.children]){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|SVG|TEMPLATE)$/.test(c.tagName)){c.remove();continue}if(!D_TAGS.has(c.tagName)){c.replaceWith(...c.childNodes);continue}
   for(const a of [...c.attributes]){if(a.name==='class'){const k=a.value.split(/\s+/).filter(x=>D_CLS.has(x)).join(' ');if(k)c.setAttribute('class',k);else c.removeAttribute('class')}else if(!(a.name==='colspan'||a.name==='rowspan'))c.removeAttribute(a.name)}walk(c)}})(doc.body.firstChild);
@@ -2175,7 +2262,8 @@ ${conv}`;
   const t=(new DOMParser().parseFromString(html,'text/html').querySelector('h1')?.textContent||'Appunti di '+matName(mat)).trim();
   const d={id:'d'+now.toString(36),mat,titolo:t.slice(0,120),html,date:now,schedaId:sc?.id||''};dispense.unshift(d);saveDisp(d);drawCamLast();note('Fine sessione: appunti da stampare pronti ('+d.titolo+'). Li trovi anche in Schede → Il mio quaderno.');drawChat();openDisp(d.id);setTimeout(()=>{earn(50,'Fine sessione con gli appunti');studyDay()},4000);setTimeout(()=>levelUp('SESSIONE COMPLETATA','BRAVO!',`Oggi hai studiato ${matName(mat)}: i tuoi appunti sono pronti da stampare.`,3),300)}
  catch(e){toast(aiErr(e))}finally{b.disabled=false;b.textContent='■ Fine sessione · appunti da stampare'}}
-function openDisp(id){const d=dispense.find(x=>x.id===id);if(!d)return;dCur=d;$('#dPaper').innerHTML=d.html;$('#dispView').hidden=false;shush()}
+function openDisp(id){const d=dispense.find(x=>x.id===id);if(!d)return;dCur=d;$('#dPaper').innerHTML=d.html;$('#dispView').hidden=false;$('#dStart').hidden=!(d.kind==='foglio'&&d.stato==='da fare');if(!$('#dStart').hidden)$('#dStart').textContent=`▶ Inizia il compito (${d.durata} min)`;shush()}
+$('#dStart').addEventListener('click',()=>{if(dCur?.kind==='foglio'){const d=dispense.find(x=>x.id===dCur.id);if(d){fStart(d);if(location.hash==='#recupero')renderRecupero()}}});
 function printDisp(d){$('#printArea').innerHTML='<div class="paper">'+d.html+'</div>';setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile qui')}},60)}
 $('#dispBtn').addEventListener('click',makeDisp);$('#dispBtn2').addEventListener('click',makeDisp);
 $('#dClose').addEventListener('click',()=>{$('#dispView').hidden=true});
