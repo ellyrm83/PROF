@@ -266,6 +266,8 @@ details li{margin:3px 0}
 .rdot{width:12px;height:12px;border-radius:50%;background:#fff;animation:rblink 1s infinite}@keyframes rblink{50%{opacity:.2}}@keyframes recp{0%{box-shadow:0 0 0 0 #ff2d5580}70%{box-shadow:0 0 0 12px #ff2d5500}100%{box-shadow:0 0 0 0 #ff2d5500}}
 #mic{width:54px;height:54px;flex:none;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#mic svg{width:26px;height:26px}#mic.live{background:#ff2d55!important;color:#fff!important;border-color:#ff2d55!important;transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){.recbar.rec,.rdot{animation:none}}
+.rec{border:2px solid #ff6b6b}.recm{background:#ff6b6b;color:#fff;font-weight:800;font-size:20px;border-radius:50%;min-width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center}.recm.bad{background:#d7263d}
+.vchip{border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px;background:#ffffff1a}.vchip.lo{background:#ff6b6b33;color:#ff9a9a}.vchip.ok{background:#3ee6c433;color:#3ee6c4}.recneed{background:#ffe14d22;border:1.5px solid #ffe14d;border-radius:10px;padding:8px 10px;margin:6px 0}.recn li{margin:6px 0}
 .plnext{display:inline-block;background:#ffe14d;color:#1b0838;border-radius:8px;padding:1px 7px;font-weight:800;font-size:11px;margin-left:4px}.plstep{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer;min-height:64px;text-align:center}.plstep span{display:block;font-size:20px}.plstep small{display:block;font-weight:400;opacity:.75;font-size:11px}.plstep.ok{border-color:var(--ok);background:#3ee6c41c}.plstep.now{border-color:#ffe14d;box-shadow:0 0 0 2px #ffe14d55}
 #garHome #garMini svg{width:120px;height:auto;display:block}
 #garHome #garMini .cpic{width:130px}
@@ -412,6 +414,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  </div></header>
  <div class="wrap">
   <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:130px"></span></div></a>
+  <a class="card" href="#recupero" id="recHome" hidden style="display:block;text-decoration:none;border:2px solid #ff6b6b;background:linear-gradient(135deg,#4a0d1e,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ff9a9a">RECUPERO</b><br><span class="hint" id="recHomeTxt" style="color:#ffe9f4"></span></span><span class="btn hi sm">Apri</span></div></a>
   <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
   <a class="card" href="#lezione" id="progHome" style="display:block;text-decoration:none;border:2px solid #ffd36b;background:linear-gradient(135deg,#3b2a0d,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 22px/1.1 Anton,Impact,sans-serif;color:#ffd36b">CARICA IL PROGRAMMA SVOLTO</b><br><span class="hint" style="color:#ffe9f4">Carica tutti gli screenshot (o un video) degli argomenti da Axios: il prof li divide da solo materia per materia.</span></span><span class="btn hi sm">Carica</span></div></a>
   <div class="card">
@@ -607,6 +610,11 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <p class="hint" style="margin:8px 0 0">I compiti arrivano da soli quando carichi lo screenshot nella sezione Compiti.</p>
   </div>
  </div>
+</section>
+<section class="view" id="v-recupero">
+ <header class="board"><div class="in"><h1>Recupero</h1><p id="recSub"></p></div></header>
+ <div class="wrap"><p class="hint" id="recStatus"></p><div id="recList"></div>
+  <p class="hint" style="text-align:center">Voti e osservazioni arrivano dagli screenshot di Axios caricati nella sezione <a href="#voti">Voti</a>.</p></div>
 </section>
 <section class="view" id="v-libri">
  <header class="board"><div class="in">
@@ -986,11 +994,11 @@ function progress(s){const L=s.livelli||[],has=k=>(s[k]||'').trim().length>2;
 function drawPath(el,s){const ok=s?progress(s):[];const now=s?ok.indexOf(false):-1;el.innerHTML=PATH.map((p,i)=>`<span class="${ok[i]?'ok':''} ${i===now?'now':''}">${p}</span>`).join('<i>→</i>')}
 
 /* ---------- router ---------- */
-const VIEWS=['agenda','impostazioni','prof','compiti','voti','prepara','garage','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
+const VIEWS=['recupero','agenda','impostazioni','prof','compiti','voti','prepara','garage','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='prof';if(v==='scheda'&&!get(curId))v='schede';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='scheda'||v==='metodo'||v==='lezione'?'schede':v)));
- ({agenda:renderAgenda,impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,garage:renderGarage,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
+ ({recupero:renderRecupero,agenda:renderAgenda,impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,garage:renderGarage,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 function opts(sel,val,none){sel.innerHTML=(none?`<option value="">${none}</option>`:'')+[...schede].sort((a,b)=>b.updated-a.updated).map(s=>`<option value="${esc(s.id)}">${esc(name(s))}</option>`).join('');sel.value=val&&get(val)?val:(none?'':schede[0]?.id||'')}
@@ -1385,7 +1393,8 @@ ${votiTxt(mat)}
 ${programmaTxt(mat)}
 ${pianoTxt(mat)}
 ${lettureTxt(mat)}
-${agendaTxt()}`}
+${agendaTxt()}
+${recTxt(mat)}`}
 async function talkImages(){const s=get(pId),c=C(mat);c.sent=c.sent||[];const last=chat[chat.length-1];const ims=last?.role==='user'&&last.imgs?[...last.imgs]:[];
  for(const m of (s?.materiali||[]).slice(-5))if(!ims.some(x=>x.id===m.id)&&!c.sent.includes(m.id))ims.push(m);const out=[],ids=[];for(const m of ims.slice(0,6)){const b=await getBlob(m);if(b){out.push(b);ids.push(m.id)}}return {out,ids}}
 function apiMsgs(list){const L=list.filter(m=>m.role!=='note').slice(-24).map(m=>({role:m.role,content:m.content+(m.imgs?.length?`\n[ha allegato ${m.imgs.length} immagini]`:'')}));const out=[];
@@ -1447,7 +1456,8 @@ function votiTxt(k){const keys=k&&k!=='organizzazione'?[k]:[...new Set(voti.map(
   t+=`\n# ${matName(m)}: media ${isNaN(st.m)?'—':st.m.toFixed(2)}, obiettivo ${S.obiettivo}, priorità di ripasso decisa dalla mamma: ${S.priorita}${st.tr>0.4?', in miglioramento':st.tr<-0.4?', in calo':''}${S.nota?'. Indicazioni della mamma: '+S.nota:''}\n`+vAll(m).slice(-10).map(v=>`- ${v.data||'?'} ${v.tipo||''} ${v.label==='—'?'(osservazione senza voto)':v.label}${v.argomento?' su '+v.argomento:''}${v.note?'. Com\'è andata: '+v.note:''}${v.errori?'. Errori nella verifica: '+v.errori:''}`).join('\n')}
  return t+'\nCOME USARLI: dai la precedenza agli argomenti con voti sotto 6 o sotto l\'obiettivo, agli errori ricorrenti e alle materie con priorità alta; quando un argomento è collegato a un voto basso, ripassalo con più esercizi e domande; se un voto è migliorato, faglielo notare.'}
 function vOptions(){$('#vVal').innerHTML=VOTI_L.map(l=>`<option ${l==='6'?'selected':''}>${l}</option>`).join('')}
-async function readVoti(files){const st=$('#vStatus');toast('Il prof sta leggendo i voti e le note dei professori…');if(!sample){$('#noAI').hidden=false;st.textContent='Il prof non è attivo: puoi aggiungere i voti a mano qui sotto.';return}
+async function readVoti(files){setTimeout(()=>{const w=setInterval(()=>{if(!readVoti.run){clearInterval(w);recDiag()}},3000)},4000);readVoti.run=1;try{return await readVoti2(files)}finally{readVoti.run=0}}
+async function readVoti2(files){const st=$('#vStatus');toast('Il prof sta leggendo i voti e le note dei professori…');if(!sample){$('#noAI').hidden=false;st.textContent='Il prof non è attivo: puoi aggiungere i voti a mano qui sotto.';return}
  st.textContent='Preparo le immagini…';const imgs=await filesToImages(files,6);if(!imgs.length){st.textContent='';return}
  const pr=`Queste immagini sono screenshot dei VOTI dal registro elettronico Axios di uno studente di prima liceo scientifico. Oggi è ${today()}.
 Estrai OGNI voto. Rispondi SOLO con JSON valido: {"voti":[{"materia":"Matematica","data":"YYYY-MM-DD","voto":"6+","tipo":"scritto|orale|pratico|test","argomento":"argomento o descrizione se c'è, altrimenti vuoto","commento":"commento del docente se c'è"}]}
@@ -1626,6 +1636,44 @@ function recuperoMsg(k){if(k==='organizzazione')return 'Prof, guarda i miei voti
  const low=vAll(k).filter(v=>v.n<6||v.label==='—').slice(-6).map(v=>`${v.label} ${v.tipo||''}${v.argomento?' su '+v.argomento:''}${v.note?' ('+v.note+')':''}`);
  return `Prof, voglio recuperare l'insufficienza di ${matName(k)}${low.length?' (voti: '+low.join('; ')+')':''}. Facciamo ripetizioni: capisci dove sono le mie lacune, fammi un piano fino alla prossima verifica e cominciamo dal primo passo.`}
 function recupero(k){openProf(null,'recupero',recuperoMsg(k),null,k)}
+// ===== Recupero insufficienze: osservazioni dei professori → diagnosi e piano =====
+let recD=ls.get('prof-recupero-v1',{}),rcol=null;
+function saveRec(){ls.set('prof-recupero-v1',recD);if(rcol)rcol.set(JSON.parse(JSON.stringify({kind:'recupero',...recD}))).catch(()=>{})}
+const NOCOMM=/nessun commento|^\s*$/i;
+function recNeed(k,goal=6){const L=voti.filter(v=>matKey(v.materia)===k&&!isNaN(v.n)),n=L.length,sum=L.reduce((t,v)=>t+v.n,0);if(!n||sum/n>=goal)return '';const r=x=>fmtV(Math.max(goal,Math.ceil(x*2)/2)),x1=goal*(n+1)-sum,x2=(goal*(n+2)-sum)/2,x3=(goal*(n+3)-sum)/3;
+ const o=[];if(x1<=10)o.push(`almeno <b>${r(x1)}</b> alla prossima prova`);if(x2<=10)o.push(`<b>due voti</b> da almeno <b>${r(x2)}</b>`);if(!o.length&&x3<=10)o.push(`<b>tre voti</b> da almeno <b>${r(x3)}</b>`);
+ return o.length?`Per portare la media al ${goal} ti serve ${o.join(', oppure ')}.`:'Serve una serie di voti buoni: chiedi al professore anche un\'interrogazione di recupero.'}
+function recNotes(k){return vAll(k).filter(v=>v.note&&!NOCOMM.test(v.note))}
+function recMats(){return [...new Set(voti.map(v=>matKey(v.materia)))].filter(k=>k&&k!=='organizzazione').map(k=>{const st=vStats(k),L=vAll(k).filter(v=>!isNaN(v.n)),last=L.slice(-2);return {k,m:st.m,low:(!isNaN(st.m)&&st.m<6)||last.some(v=>v.n<6)||vAll(k).slice(-3).some(v=>v.label==='—'&&/non (era )?prepar|assent|lacun/i.test(v.note||''))}}).filter(x=>x.low).sort((a,b)=>(isNaN(a.m)?5:a.m)-(isNaN(b.m)?5:b.m))}
+function recHash(){return voti.map(v=>[v.materia,v.data,v.label,(v.note||'').slice(0,40)].join('|')).sort().join('~').length+':'+voti.length+':'+voti.filter(v=>v.note).length}
+async function recDiag(force){if(!sample||recDiag.busy)return;const h=recHash();if(!force&&recD.hash===h&&recD.materie)return;if(!voti.length)return;recDiag.busy=1;const st=$('#recStatus');if(st)st.textContent='Il prof sta leggendo voti e osservazioni dei professori…';
+ const ks=[...new Set(voti.map(v=>matKey(v.materia)))].filter(k=>k&&k!=='organizzazione');
+ const dati=ks.map(k=>`# ${k} (${matName(k)}) media ${isNaN(vStats(k).m)?'—':vStats(k).m.toFixed(2)}\n`+vAll(k).map(v=>`- ${v.data||'?'} voto ${v.label}${v.tipo?' ('+v.tipo+')':''}${v.note&&!NOCOMM.test(v.note)?' · osservazione del professore: '+v.note:''}`).join('\n')+'\nProgramma svolto: '+programma.filter(x=>matKey(x.materia)===k).map(x=>x.argomento).slice(-14).join('; ')).join('\n\n');
+ const pr=`Sei un docente esperto di liceo scientifico (primo anno) e coordinatore di classe. Analizza voti e OSSERVAZIONI DEI PROFESSORI di Adriano (14 anni, ADHD con PDP) e prepara la base per le ripetizioni di recupero.\n\n${dati}\n\nRispondi SOLO con JSON valido:\n{"profilo":"4-6 frasi rivolte al prof virtuale: quadro generale, cosa notano i professori, come va seguito (metodo, abitudini, punti deboli trasversali)","metodo":["problemi di metodo ricorrenti emersi dalle osservazioni, es. non si prepara per le interrogazioni programmate, compiti incompleti, studio superficiale"],"materie":{"<chiave>":{"urgenza":"alta|media|bassa","sintesi":"1 frase su come va","lacune":["lacune concrete da colmare, ricavate da osservazioni, voti e programma"],"piano":["3-5 passi di recupero in ordine, concreti"]}}}\nUsa come chiavi esattamente le chiavi indicate dopo # (es. matematica). Includi tutte le materie con insufficienze o osservazioni negative; per le altre urgenza bassa. Non inventare fatti non presenti nei dati.`;
+ try{const r=await ai(pr,{complex:true,tag:'recupero'});const j=parseJSON(r.text);if(j&&j.materie){recD={hash:h,t:Date.now(),profilo:j.profilo||'',metodo:j.metodo||[],materie:j.materie};saveRec();if(st)st.textContent=''}else if(st)st.textContent='Non sono riuscito a leggere la diagnosi: riprova.'}catch(e){if(st)st.textContent=aiErr(e)}
+ recDiag.busy=0;if(location.hash==='#recupero')renderRecupero();drawRecHome()}
+function recTxt(k){const need=k&&k!=='organizzazione'?recNeed(k).replace(/<\/?b>/g,''):'';const pri=need?`PRIORITÀ ASSOLUTA DELLA MAMMA: portare la media di ${matName(k)} almeno alla sufficienza. ${need} Ogni sessione deve servire a questo: argomenti delle prossime prove, lacune segnalate, simulazioni con voto severo.\n`:'';if(!recD.materie)return pri;const d=recD.materie[k];return pri+'OSSERVAZIONI DEI PROFESSORI DI SCUOLA E RECUPERO (dalle note sul registro: usale per impostare il lavoro, senza rimproverarlo; lavora proprio su questi punti):\n'+(recD.profilo?'Quadro: '+recD.profilo+'\n':'')+(recD.metodo?.length?'Problemi di metodo segnalati: '+recD.metodo.join('; ')+'. Aiutalo concretamente a correggerli (es. preparazione puntuale delle interrogazioni programmate, compiti completi).\n':'')+(d&&k!=='organizzazione'?`In ${matName(k)} (urgenza ${d.urgenza}): ${d.sintesi||''} Lacune: ${(d.lacune||[]).join('; ')}. Piano di recupero: ${(d.piano||[]).join(' → ')}.`:'')}
+function drawRecHome(){const el=$('#recHome');if(!el)return;const L=recMats();el.hidden=!voti.length;$('#recHomeTxt').textContent=L.length?`${L.length} ${L.length===1?'materia':'materie'} da recuperare: ${L.slice(0,4).map(x=>matName(x.k)).join(', ')}${L.length>4?'…':''}`:'Nessuna insufficienza al momento: continua così!'}
+function renderRecupero(){const L=recMats(),el=$('#recList');
+ $('#recSub').textContent=L.length?`${L.length} ${L.length===1?'materia insufficiente':'materie da recuperare'}. Il prof ha letto le osservazioni dei professori e ti prepara un piano.`:'Nessuna insufficienza: ottimo! Qui comparirà il recupero se un voto scende sotto il 6.';
+ const fresh=recD.hash===recHash();
+ el.innerHTML=(recD.metodo?.length?`<div class="card" style="border:2px solid #ffb347"><h3 style="margin-top:0">⚠️ Cosa segnalano i professori sul metodo</h3><ul>${recD.metodo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
+ L.map(({k,m})=>{const d=recD.materie?.[k]||{},N=recNotes(k).slice(-5).reverse(),vv=vAll(k).slice(-6);
+  return `<div class="card rec"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(matName(k))}</h3><span class="recm ${!isNaN(m)&&m<5?'bad':''}">${isNaN(m)?'—':fmtV(Math.round(m*4)/4)}</span></div>
+  <div class="row" style="gap:4px;flex-wrap:wrap;margin:8px 0">${vv.map(v=>`<span class="vchip ${v.n<6?'lo':v.n>=6?'ok':''}" title="${esc(v.data||'')}">${esc(v.label)}</span>`).join('')}</div>
+  ${recNeed(k)?`<p class="recneed">🎯 ${recNeed(k)}</p>`:''}
+  ${d.sintesi?`<p style="margin:4px 0 8px">${esc(d.sintesi)}</p>`:''}
+  ${N.length?`<details ${N.length<=2?'open':''}><summary><b>Cosa dicono i professori (${N.length})</b></summary><ul class="recn">${N.map(v=>`<li><span class="hint">${esc(v.data?new Date(v.data+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'')} · ${esc(v.label)}</span> “${esc(v.note)}”</li>`).join('')}</ul></details>`:''}
+  ${d.lacune?.length?`<p style="margin:10px 0 4px"><b>Lacune da colmare</b></p><ul>${d.lacune.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${d.piano?.length?`<p style="margin:10px 0 4px"><b>Piano di recupero</b></p><ol>${d.piano.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn hi" data-rgo="${k}">Inizia ripetizione</button><button class="btn" data-rint="${k}">Verifica se ho recuperato</button></div></div>`}).join('')+
+ (L.length?`<div class="card"><button class="btn full" id="recAll">🗓️ Piano di recupero di tutte le materie insieme</button></div>`:'')+
+ `<p class="hint" style="text-align:center">${recD.t?`Diagnosi del ${new Date(recD.t).toLocaleDateString('it-IT')}${fresh?'':' · ci sono voti nuovi'}`:''} <button class="btn sm" id="recRe">${recD.t?'Aggiorna diagnosi':'Crea diagnosi'}</button></p>`;
+ if(!fresh&&voti.length)recDiag()}
+$('#recList').addEventListener('click',e=>{const g=e.target.closest('[data-rgo]');if(g){recupero(g.dataset.rgo);return}
+ const t=e.target.closest('[data-rint]');if(t){const k=t.dataset.rint,d=recD.materie?.[k]||{};openProf(null,'interroga',`Prof, interrogami come farebbe il mio professore di ${matName(k)} per vedere se ho recuperato${d.lacune?.length?': soprattutto su '+d.lacune.slice(0,3).join(', '):''}. Alla fine dammi il voto indicativo severo e dimmi cosa mi manca ancora.`,null,k);return}
+ if(e.target.id==='recAll'){recupero('organizzazione');return}if(e.target.id==='recRe')recDiag(true)});
+
 
 /* ---------- gioco: livelli di preparazione ---------- */
 let livelli=ls.get('prof-livelli-v1',{}),lcol=null;
@@ -1849,7 +1897,7 @@ $('#camLast').addEventListener('click',e=>{const d=dispense.find(x=>x.id===e.cur
 
 /* ---------- prepara compiti in classe e interrogazioni ---------- */
 function allTests(){return compiti.filter(c=>isTest(c)&&c.consegna&&dayDiff(c.consegna)>=-1&&!c.fb).sort((a,b)=>a.consegna.localeCompare(b.consegna))}
-function prepHome(){const T=allTests().filter(c=>dayDiff(c.consegna)>=0);const el=$('#prepHomeTxt');if(!el)return;el.textContent=T.length?`Prepara il prossimo: ${testName(T[0])} ${dayDiff(T[0].consegna)===0?'oggi':dayDiff(T[0].consegna)===1?'domani':'tra '+dayDiff(T[0].consegna)+' giorni'}${T.length>1?' · in tutto '+T.length+' prove in arrivo':''}`:'Segna la prossima prova: il prof ti prepara fino al giorno giusto.'}
+function prepHome(){try{drawRecHome()}catch(e){}const T=allTests().filter(c=>dayDiff(c.consegna)>=0);const el=$('#prepHomeTxt');if(!el)return;el.textContent=T.length?`Prepara il prossimo: ${testName(T[0])} ${dayDiff(T[0].consegna)===0?'oggi':dayDiff(T[0].consegna)===1?'domani':'tra '+dayDiff(T[0].consegna)+' giorni'}${T.length>1?' · in tutto '+T.length+' prove in arrivo':''}`:'Segna la prossima prova: il prof ti prepara fino al giorno giusto.'}
 /* ---------- preparami per il compito in classe (da tutte le lezioni fatte) ---------- */
 const PC_NOCONT=/^\s*(interrogazion[ei]|compito in classe|verifica( scritta)?|ripasso|esercizi( di traduzione)?|esercizi sui verbi( latini)?)\s*$/i;
 const pcIsTest=a=>/^\s*(compito in classe|verifica)/i.test(a||'');
@@ -2419,6 +2467,7 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
   seedProgramma();
   try{const ld=c.doc('livelli');const lsn=await lim(ld.get());lcol=ld;if(lsn.exists&&lsn.data().data){const rem=JSON.parse(JSON.stringify(lsn.data().data));for(const k in rem){const a=rem[k],b=livelli[k];if(!b||((a.hist||[]).slice(-1)[0]?.t||0)>((b.hist||[]).slice(-1)[0]?.t||0))livelli[k]=a}}saveLiv()}catch(e){lcol=null}
   try{const vd=c.doc('voti');const vs=await lim(vd.get());vcol=vd;const items=vs.exists?(vs.data().items||[]):[];const ids3=new Set(items.map(i=>i.id));voti=[...items.map(i=>JSON.parse(JSON.stringify(i))),...voti.filter(i=>!ids3.has(i.id))];if(vs.exists&&vs.data().perMat)vPerMat={...JSON.parse(JSON.stringify(vs.data().perMat)),...vPerMat};saveVoti()}catch(e){vcol=null}
+  try{const rd=c.doc('recupero');const rs=await lim(rd.get());rcol=rd;if(rs.exists){const R=rs.data();if((R.t||0)>(recD.t||0)){recD=R;delete recD.kind;ls.set('prof-recupero-v1',recD)}}drawRecHome()}catch(e){rcol=null}
   try{const ad=c.doc('agenda');const as=await lim(ad.get());acol=ad;const items=as.exists?(as.data().items||[]):[];const ids5=new Set(items.map(i=>i.id));impegni=[...items.map(i=>JSON.parse(JSON.stringify(i))),...impegni.filter(i=>!ids5.has(i.id))];saveImpegni()}catch(e){acol=null}
   try{const cd=c.doc('compiti');const cs=await lim(cd.get());ccol=cd;const items=cs.exists?(cs.data().items||[]):[];const ids2=new Set(items.map(i=>i.id));compiti=[...items.map(i=>JSON.parse(JSON.stringify(i))),...compiti.filter(i=>!ids2.has(i.id))];saveCompiti()}catch(e){ccol=null}
   const ids=new Set(remote.map(r=>r.id));const extra=schede.filter(s=>!ids.has(s.id));schede=[...remote,...extra];extra.forEach(s=>save(s,true));ls.set('prof-schede-v1',schede)}catch(e){col=null}}
