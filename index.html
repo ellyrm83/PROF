@@ -424,7 +424,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  </div></header>
  <div class="wrap">
   <a class="card" href="#garage" id="garHome" style="display:block;text-decoration:none;border:2px solid #3ee6c4;background:linear-gradient(135deg,#0d3b3b,#1b0838)"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#3ee6c4">💰 <span id="garCred">0</span> CREDITI</b><br><span class="hint" id="garTxt" style="color:#ffe9f4">Studia, sali di livello e compra la tua auto.</span></span><span id="garMini" style="width:130px"></span></div></a>
-  <div id="guidHome"></div>
+  <div id="acqHome"></div><div id="guidHome"></div>
   <a class="card" href="#recupero" id="recHome" style="display:block;text-decoration:none;border:2px solid #ff6b6b;background:linear-gradient(135deg,#4a0d1e,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ff9a9a">RECUPERO</b><br><span class="hint" id="recHomeTxt" style="color:#ffe9f4"></span></span><span class="btn hi sm">Apri</span></div></a>
   <a class="card" href="#prepara" id="prepHome" style="display:block;text-decoration:none;border:2px solid var(--hi);background:linear-gradient(135deg,#2a0d4f,#6a1b6e)"><div class="row" style="justify-content:space-between"><span><b style="font:400 24px/1.1 Anton,Impact,sans-serif;color:#ffd36b">PREPARA COMPITI IN CLASSE E INTERROGAZIONI</b><br><span class="hint" id="prepHomeTxt" style="color:#ffe9f4">Segna la prossima prova: il prof ti prepara fino al giorno giusto.</span></span><span class="btn hi sm">Apri</span></div></a>
   <a class="card" href="#lezione" id="progHome" style="display:block;text-decoration:none;border:2px solid #ffd36b;background:linear-gradient(135deg,#3b2a0d,#1b0838)"><div class="row" style="justify-content:space-between"><span><b style="font:400 22px/1.1 Anton,Impact,sans-serif;color:#ffd36b">CARICA IL PROGRAMMA SVOLTO</b><br><span class="hint" style="color:#ffe9f4">Carica tutti gli screenshot (o un video) degli argomenti da Axios: il prof li divide da solo materia per materia.</span></span><span class="btn hi sm">Carica</span></div></a>
@@ -1148,6 +1148,19 @@ document.addEventListener('click',async e=>{const q=x=>e.target.closest(x);let b
  if(b=q('[data-ggen]')){const k=b.dataset.ggen,{u}=guCur(k);if(!u)return;b.disabled=true;b.textContent='Preparo…';const n0=FOGLI().length;await genFoglio(k,'compito',u);if(FOGLI().length>n0){const g=GU();g.u[u.id]={...(g.u[u.id]||{}),s:'compito',t:g.u[u.id]?.t||Date.now()};saveRec()}renderGuida();return}
  if(b=q('[data-gopen]')){openDisp(b.dataset.gopen);return}});
 document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.gfin;if(!id||!e.target.files.length)return;const d=dispense.find(x=>x.id===id);const fl=[...e.target.files];e.target.value='';if(d){toast('Il prof corregge il compito…');await correggiFoglio(d,fl);renderGuida()}});
+
+/* ---------- MATERIALE DA ACQUISTARE ---------- */
+const ACQ_RE=/(acquist|compra|procurar|test sul libro|leggere (il|l.intero) (libro|romanzo)|lettura (integrale|del libro|del romanzo)|calcolatrice|compasso|goniometro|righello|squadr|matite|pennarell|acquerell|cartoncin|album da disegno|fogli da disegno|occorrente|confezione|edizione|isbn)/i;
+function acqItems(){const td=today(),ieri=new Date(Date.now()-864e5).toISOString().slice(0,10);const src=[...compiti.map(c=>({id:c.id,materia:c.materia,data:c.consegna||'',testo:c.testo||''})),...(typeof CSEED!=='undefined'?CSEED:[]).map(c=>({id:c.id,materia:c.materia,data:c.data,testo:c.testo}))];const M={};
+ for(const c of src){if(!c.data||c.data<ieri||!ACQ_RE.test(c.testo))continue;const q=c.testo.match(/[«"“]([^"”»]{3,80})[»"”]/);const tit=q?q[1].trim():'';const key=tit?'libro:'+tit.toLowerCase().replace(/\s+/g,' '):'c:'+c.id;if(M[key])continue;
+  M[key]={key,k:matKey(c.materia),data:c.data,titolo:tit?`Libro «${tit.replace(/\b\w/g,x=>x).toLowerCase().replace(/^\w/,x=>x.toUpperCase())}»`:'Materiale per '+matName(matKey(c.materia)),testo:c.testo.slice(0,220)}}
+ return Object.values(M).sort((a,b)=>a.data.localeCompare(b.data))}
+function acqScan(pop){recD.acq=recD.acq||{};const L=acqItems(),nuovi=L.filter(x=>!recD.acq[x.key]);nuovi.forEach(x=>recD.acq[x.key]={ok:0,t:Date.now()});if(nuovi.length){saveRec();if(pop!==false)acqPop(nuovi)}acqDraw(L)}
+function acqDraw(L){const el=$('#acqHome');if(!el)return;L=L||acqItems();const A=recD.acq||{},P=L.filter(x=>A[x.key]&&!A[x.key].ok);
+ el.innerHTML=P.map(x=>`<div class="card" style="border:2px solid #ffd36b;background:linear-gradient(135deg,#4a3200,#1b0838);padding:12px 14px"><div class="row" style="justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="color:#ffd36b">🛒 Da acquistare: ${esc(x.titolo)}</b><div class="hint">${esc(matName(x.k))} · serve per il ${x.data.split('-').reverse().join('/')}</div><div style="font-size:14px;margin-top:4px">${esc(x.testo)}</div></div><div class="col" style="flex:none"><button class="btn sm hi" data-acqok="${esc(x.key)}">✅ Acquistato</button><button class="btn sm" data-acqno="${esc(x.key)}">Non serve</button></div></div></div>`).join('')}
+function acqPop(N){let m=$('#acqPop');if(!m){m=document.createElement('div');m.id='acqPop';m.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,4,30,.85);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(m)}
+ m.innerHTML=`<div class="card" style="max-width:480px;width:100%;border:2px solid #ffd36b"><h3 style="margin-top:0;color:#ffd36b">🛒 Nuovo materiale da acquistare</h3>${N.map(x=>`<p style="margin:8px 0"><b>${esc(x.titolo)}</b><br><span class="hint">${esc(matName(x.k))} · per il ${x.data.split('-').reverse().join('/')}</span><br><span style="font-size:14px">${esc(x.testo)}</span></p>`).join('')}<p class="hint">Resta in un banner nella pagina iniziale finché non tocchi «Acquistato».</p><button class="btn hi" id="acqPopOk">Ho capito</button></div>`;$('#acqPopOk').onclick=()=>m.remove()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acqok],[data-acqno]');if(!b)return;const k=b.dataset.acqok||b.dataset.acqno;recD.acq=recD.acq||{};recD.acq[k]={...(recD.acq[k]||{}),ok:b.dataset.acqok?1:2,d:Date.now()};saveRec();toast(b.dataset.acqok?'Segnato come acquistato':'Tolto');acqDraw()});
 /* ---------- GENITORE ---------- */
 try{document.addEventListener('DOMContentLoaded',()=>{});}catch(e){}
 function isGen(){return false}
@@ -1338,7 +1351,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const dayDiff=d=>d?Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5):99;
 const dueLbl=d=>{if(!d)return ['senza data',''];const n=dayDiff(d);const w=new Date(d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});return n<0?['scaduto · '+w,'today']:n===0?['oggi','today']:n===1?['per domani','today']:n<=3?['per '+w,'soon']:['per '+w,'']};
 let cChain=Promise.resolve();
-function saveCompiti(){ls.set('prof-compiti-v1',compiti);if(ccol){const body={kind:'compiti',items:JSON.parse(JSON.stringify(compiti.slice(-150)))};cChain=cChain.then(()=>ccol.set(body)).catch(()=>{})}}
+function saveCompiti(){ls.set('prof-compiti-v1',compiti);setTimeout(()=>{try{acqScan()}catch(e){}},500);if(ccol){const body={kind:'compiti',items:JSON.parse(JSON.stringify(compiti.slice(-150)))};cChain=cChain.then(()=>ccol.set(body)).catch(()=>{})}}
 function compitiTxt(k){const all=compiti.filter(c=>!c.done&&dayDiff(c.consegna)>=-1).sort((a,b)=>(a.consegna||'9').localeCompare(b.consegna||'9'));
  const one=k&&k!=='organizzazione';const L=(one?all.filter(c=>matKey(c.materia)===k):all).slice(0,25);
  const d=new Date();let t=`OGGI È ${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.\nCOMPITI DA FARE${one?' DI '+matName(k).toUpperCase():''} (dal registro):\n`+(L.length?L.map(c=>`- [${c.consegna||'senza data'}] ${c.materia}: ${c.testo}${c.tipo?' ('+c.tipo+')':''}`).join('\n'):'nessuno');
@@ -1548,7 +1561,7 @@ function saveChat(k){const c=C(k);c.updated=Date.now();
  cTimers[k]=setTimeout(()=>{const body=JSON.parse(JSON.stringify({...C(k),id:'chat-'+k,kind:'chat',mat:k}));cChains[k]=(cChains[k]||Promise.resolve()).then(()=>col.doc('chat-'+k).set(body)).catch(()=>{})},800)}
 function matList(){const keys=MATERIE.map(m=>m[0]);for(const k of [...Object.keys(chats),...schede.map(x=>matKey(x.materia))])if(!k.startsWith('_')&&!keys.includes(k))keys.splice(keys.length-1,0,k);return keys}
 const ME=()=>C('_adriano');
-function renderProf(){setTimeout(renderGuida,0);
+function renderProf(){setTimeout(renderGuida,0);setTimeout(()=>{try{acqScan()}catch(e){}},1500);
  $('#mats').innerHTML=matList().map(k=>`<button class="chip" role="tab" data-mat="${esc(k)}" aria-selected="${k===mat}">${esc(matName(k))}</button>`).join('');
  const sel=$('#mats [aria-selected=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
  const own=schede.filter(x=>matKey(x.materia)===mat);const ps=$('#profScheda');
