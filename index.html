@@ -846,6 +846,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  <a href="#recupero" data-v="recupero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Recupero</a>
  <a href="#voti" data-v="voti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Voti</a>
  <a href="#esponi" data-v="esponi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Esponi</a>
+ <a href="#sfida" id="navSf" aria-label="Sfida lampo"><span style="font-size:24px;line-height:26px;height:26px">🚽</span>Sfida</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1182,7 +1183,7 @@ function sfEnd(){if(!sf||sf.fin)return;sf.fin=1;clearInterval(sf.t);const m=$('#
  const tot=sf.D.length,ok=sf.ok,tempo=Math.max(0,180-Math.round((sf.end-Date.now())/1000));let cr=st.n<=3?ok*4+(ok===tot?10:0):0;if(cr)earn(cr,`Sfida lampo ${ok}/${tot}`);
  m.innerHTML=`<div style="max-width:560px;margin:0 auto;text-align:center;padding-top:12vh"><div style="font:400 64px Anton,Impact,sans-serif;color:#ffd36b">${ok}/${tot}</div><p style="font-size:20px">${ok===tot?'🔥 PERFETTO!':ok>=tot-1?'💪 Ottimo!':ok>=3?'👍 Bene, la prossima va meglio':'Ripassa e riprova: la prossima va meglio'}</p><p class="hint">Tempo: ${Math.floor(tempo/60)}:${String(tempo%60).padStart(2,'0')}${cr?` · +${cr} crediti`:st.n>3?' · oggi hai già preso i crediti di 3 sfide':''}</p><button class="btn hi" id="sfAgain" style="font-size:20px;margin:8px">Un'altra!</button><button class="btn" id="sfClose" style="font-size:18px;margin:8px">Chiudi</button></div>`;
  $('#sfClose').onclick=()=>{m.remove();sf=null};$('#sfAgain').onclick=()=>{m.remove();sf=null;sfStart()}}
-$('#sfGo').addEventListener('click',sfStart);
+$('#sfGo').addEventListener('click',sfStart);$('#navSf').addEventListener('click',e=>{e.preventDefault();sfStart()});
 /* ---------- GENITORE ---------- */
 try{document.addEventListener('DOMContentLoaded',()=>{});}catch(e){}
 function isGen(){return false}
