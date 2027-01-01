@@ -13,7 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js?v=8"></script>
-<script src="adapter.js?v=20"></script>
+<script src="adapter.js?v=21"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -816,7 +816,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
    <div class="card"><h3>Collegamenti</h3><div id="setLinks"></div></div>
    <div class="card"><h3>Lezioni</h3><label class="tog"><input type="checkbox" id="lRecOn">Attiva la registrazione delle lezioni col microfono</label></div>
    <div class="card"><h3>Consumi</h3><p class="hint">La spesa del prof si controlla su <a href="https://console.anthropic.com" target="_blank" rel="noopener" style="color:var(--pen)">console.anthropic.com</a> (Fatturazione e Utilizzo).</p></div>
-   <div class="card"><h3>Account</h3><p class="hint" id="accEm"></p><label class="f" for="newPw">Nuova password (almeno 6 caratteri)</label><div class="row" style="gap:8px"><input type="text" id="newPw" autocomplete="off" style="flex:1 1 180px"><button class="btn sm hi" id="pwSet">Cambia password</button></div><div style="margin-top:10px"><button class="btn sm hi" id="mailOnly">📧 Attiva l'accesso solo con email</button></div><p class="hint" id="mailSt">Sul telefono basterà scrivere l'email e toccare «Entra solo con l'email». Attenzione: chi conosce l'email e apre il link entra nel PROF di Adriano.</p><p class="hint" id="pwSt">Cambiala qui e poi mandala tu ad Adriano su WhatsApp: con email e nuova password entra dal telefono.</p><div class="row"><button class="btn sm" id="pinChange">Cambia PIN</button><button class="btn sm" id="pinLock">Chiudi impostazioni</button><button class="btn sm red" id="logout">Esci dall'account</button></div></div>
+   <div class="card"><h3>Account</h3><p class="hint" id="accEm"></p><label class="f" for="newPw">Nuova password (almeno 6 caratteri)</label><div class="row" style="gap:8px"><input type="text" id="newPw" autocomplete="off" style="flex:1 1 180px"><button class="btn sm hi" id="pwSet">Cambia password</button></div><p class="hint" id="pwSt">Cambiala qui e poi mandala tu ad Adriano su WhatsApp: con email e nuova password entra dal telefono.</p><div class="row"><button class="btn sm" id="pinChange">Cambia PIN</button><button class="btn sm" id="pinLock">Chiudi impostazioni</button><button class="btn sm red" id="logout">Esci dall'account</button></div></div>
   </div>
  </div>
 </section>
@@ -2720,7 +2720,6 @@ addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#impostazioni'&
 /* ---------- avvio ---------- */
 $('#logout').addEventListener('click',()=>{if(window.__logout)window.__logout()});
 {const showEm=()=>{const e=window.__accEmail&&window.__accEmail();$('#accEm').textContent=e?'Email dell\'account: '+e:''};setTimeout(showEm,1500);document.addEventListener('visibilitychange',showEm);
-$('#mailOnly').addEventListener('click',async()=>{const st=$('#mailSt');showEm();if(!window.__emailOnly){st.textContent='Non disponibile.';return}st.textContent='Attivo…';try{await window.__emailOnly();st.textContent='✅ Fatto. Sul telefono: apri PROF, scrivi '+(window.__accEmail()||'l\'email')+' e tocca «Entra solo con l\'email».'}catch(e){st.textContent=e&&e.code==='auth/requires-recent-login'?'Per sicurezza devi rientrare: tocca «Esci dall\'account», rientra con la password attuale e riprova subito.':'Non riuscito: '+((e&&e.code)||e)}});
 $('#pwSet').addEventListener('click',async()=>{const pw=$('#newPw').value.trim(),st=$('#pwSt');showEm();if(pw.length<6){st.textContent='La password deve avere almeno 6 caratteri.';return}if(!window.__changePw){st.textContent='Non disponibile.';return}st.textContent='Cambio la password…';try{await window.__changePw(pw);st.textContent='✅ Password cambiata. Ora mandala ad Adriano: email '+(window.__accEmail()||'')+' e la nuova password.';$('#newPw').value=''}catch(e){st.textContent=e&&e.code==='auth/requires-recent-login'?'Per sicurezza devi rientrare: tocca «Esci dall\'account», rientra con la password attuale e riprova subito.':'Non riuscito: '+((e&&e.code)||e)}})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 route();
