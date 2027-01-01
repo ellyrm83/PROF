@@ -27,7 +27,7 @@
   function login(msg) {
     gate(`<h1>PROF</h1><p>Entra con l'account di PROF. Su tutti i dispositivi si usa lo stesso account: così Adriano ritrova chat, schede e compiti.</p>
       <label for="gem">Email</label><input id="gem" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" style="background:#fff;color:#18202a;-webkit-text-fill-color:#18202a">
-      <button class="a" id="gmail" style="display:block;width:100%;margin:22px 0 14px;background:#2e7d32;color:#fff">📧 Entra solo con l'email</button><button class="b" id="ggen" style="display:block;width:100%;margin:0 0 14px">👤 Entra come genitore (poi ti chiede il PIN)</button><p class="s" style="margin:0 0 4px">oppure con la password:</p><label for="gpw">Password (almeno 6 caratteri)</label><input id="gpw" type="password" autocomplete="new-password" style="background:#fff;color:#18202a;-webkit-text-fill-color:#18202a">
+      <button class="a" id="gmail" style="display:block;width:100%;margin:22px 0 14px;background:#2e7d32;color:#fff">📧 Entra solo con l'email</button><button class="b" id="ggen" style="display:block;width:100%;margin:0 0 14px">👤 Entra come genitore (poi ti chiede il PIN)</button><button class="b" id="gloc" style="display:block;width:100%;margin:0 0 14px;border-color:#9fb0ba;color:#cfe">➡️ Continua senza accesso (dati di questo dispositivo)</button><p class="s" style="margin:0 0 4px">oppure con la password:</p><label for="gpw">Password (almeno 6 caratteri)</label><input id="gpw" type="password" autocomplete="new-password" style="background:#fff;color:#18202a;-webkit-text-fill-color:#18202a">
       <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="gshow" style="width:22px;height:22px">Mostra la password</label>
       <button class="a" id="gin">Entra</button><button class="b" id="gup">Crea l'account (solo la prima volta)</button>
       <p class="err" id="gerr">${msg || ""}</p><p class="s"><button class="b" id="grs" style="min-height:36px;font-size:14px;margin:0">Password dimenticata</button></p>`);
@@ -38,6 +38,7 @@
       document.getElementById("gshow").onchange = e => { document.getElementById("gpw").type = e.target.checked ? "text" : "password"; };
       document.getElementById("gmail").onclick = async () => { const e = em().toLowerCase(); if (!e) { document.getElementById("gerr").textContent = "Scrivi l'email."; return; } busy(true); auth.signInWithEmailAndPassword(e, await __pwMail(e)).catch(x => { if (x && (x.code === "auth/invalid-credential" || x.code === "auth/wrong-password")) fail({ code: "", message: "Per questo account l'accesso solo con email non è attivo. Scrivi la password qui sotto e tocca Entra." }); else fail(x); }); };
       document.getElementById("ggen").onclick = () => { try { sessionStorage.setItem("prof-dopo-pin", "genitore"); } catch (e) {} if (location.hash !== "#genitore") history.replaceState(null, "", location.pathname + "#genitore"); if (pw()) { busy(true); auth.signInWithEmailAndPassword(em().toLowerCase(), pw()).catch(fail); } else document.getElementById("gmail").click(); };
+      document.getElementById("gloc").onclick = () => window.__startLocal();
       document.getElementById("gin").onclick = () => { if (!pw()) { document.getElementById("gmail").click(); return; } busy(true); auth.signInWithEmailAndPassword(em().toLowerCase(), pw()).catch(fail); };
       document.getElementById("gup").onclick = () => auth.createUserWithEmailAndPassword(em(), pw()).catch(fail);
       document.getElementById("grs").onclick = () => { if (!em()) { document.getElementById("gerr").textContent = "Scrivi prima l'email."; return; } auth.sendPasswordResetEmail(em()).then(() => document.getElementById("gerr").textContent = "Ti ho mandato un'email per cambiare la password.").catch(fail); };
@@ -68,6 +69,11 @@
     get: () => ref.get().then(qsnap).catch(e => { throw err(e); }), onSnapshot: (n, b) => ref.onSnapshot(s => n(qsnap(s)), e => b && b(err(e))),
     where() { return this; }, orderBy() { return this; }, limit() { return this; } }; }
   const db = { doc: docRef, collection: colRef };
+  // ---------- modalità senza accesso: solo i dati salvati su questo dispositivo ----------
+  const unav = () => Promise.reject({ code: "unavailable", message: "senza accesso" });
+  function ldoc(path) { return { id: path.split("/").pop(), path, get: unav, set: () => Promise.resolve(), update: () => Promise.resolve(), delete: () => Promise.resolve(), onSnapshot: () => () => {}, collection: c => lcol(path + "/" + c) }; }
+  function lcol(path) { return { path, doc: id => ldoc(path + "/" + (id || Math.random().toString(36).slice(2))), add: () => Promise.resolve(ldoc(path + "/" + Math.random().toString(36).slice(2))), get: unav, onSnapshot: () => () => {}, where() { return this; }, orderBy() { return this; }, limit() { return this; } }; }
+  const ldb = { doc: ldoc, collection: lcol };
 
   // ---------- il prof (Claude, tramite il servizio su Cloudflare) ----------
   const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
@@ -191,9 +197,14 @@
   }
 
   // ---------- avvio ----------
+  function bootLocal() { const user = { id: async () => "locale", isOwner: async () => true, canEdit: async () => true, can: async () => true, email: async () => "" };
+    impl = { db: ldb, user, sample, dictation: cloudDictation(dictation()) }; ungate(); ready();
+    whenDom(() => { const b = document.createElement("div"); b.id = "locBar"; b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99;background:#b3261e;color:#fff;font:600 14px system-ui;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap"; b.innerHTML = 'Senza accesso: vedi i dati salvati su questo dispositivo, ma il prof non risponde e le modifiche non si sincronizzano. <button id="locIn" style="background:#fff;color:#b3261e;border:0;border-radius:8px;padding:6px 12px;font-weight:700">Accedi</button>'; document.body.appendChild(b); document.body.style.paddingTop = (b.offsetHeight + 4) + "px"; document.getElementById("locIn").onclick = () => { try { localStorage.removeItem("prof-locale"); } catch (e) {} location.reload(); }; }); }
+  window.__startLocal = () => { try { localStorage.setItem("prof-locale", "1"); } catch (e) {} if (!started) { started = true; bootLocal(); } };
   let started = false;
   auth.onAuthStateChanged(async u => {
-    if (!u) { login(); return; }
+    if (!u) { let loc = false; try { loc = localStorage.getItem("prof-locale") === "1"; } catch (e) {} if (loc && !started) { started = true; bootLocal(); return; } login(); return; }
+    try { localStorage.removeItem("prof-locale"); } catch (e) {}
     if (started) return; started = true;
     // la prima persona che entra diventa la proprietaria: solo il suo account può usare PROF
     try { const o = await fs.doc("config/owner").get(); if (!o.exists) await fs.doc("config/owner").set({ uid: u.uid, creato: new Date().toISOString() });
