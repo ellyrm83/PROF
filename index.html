@@ -465,7 +465,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 
 <section class="view" id="v-compiti">
  <header class="board"><div class="in">
-  <h1>Compiti</h1>
+  <div class="row" style="justify-content:space-between;align-items:center"><h1>Compiti</h1><button class="btn" id="cqTop" aria-label="Cerca nei compiti" style="font-size:22px;padding:8px 16px">🔎 Cerca</button></div>
   <p id="cSub">Fai lo screenshot dei compiti dal registro Axios e caricalo qui: il prof li organizza e ti prepara a studiare.</p>
  </div></header>
  <div class="wrap">
@@ -1070,7 +1070,7 @@ function doCq(){const q=$('#cqIn').value.trim(),st=$('#cqSt'),box=$('#cqRes');co
  const dd=d=>d?d.split('-').reverse().join('/'):'senza data';
  box.innerHTML=R.slice(0,60).map(({c})=>`<div style="border-top:1px dashed var(--line);padding:10px 0"><div class="hint">📚 <b>${esc(matName(matKey(c.materia)))}</b> · per il ${dd(c.consegna)} · ${c.done===null?'📋 dal registro':c.done?'✅ fatto':'⏳ da fare'}</div><div style="white-space:pre-wrap;margin-top:4px">${cqMark(cqLink(String(c.testo||'')),w)}</div><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm hi" data-cqs="${esc(c.id)}">🎓 Studia col prof</button></div></div>`).join('')
  +(cqSup.length?`<div style="border-top:2px solid var(--line);padding-top:8px;margin-top:6px"><b>🧩 Materiali collegati</b>${cqSup.map((y,i)=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${esc(y.x.titolo)} <span class="hint">· ${esc(matName(matKey(y.x.materia)))} · ${(y.x.pages||[]).length} pag.</span></span><button class="btn sm" data-cqm="${i}">Apri</button></div>`).join('')}</div>`:'')}
-$('#cqGo').addEventListener('click',doCq);$('#cqIn').addEventListener('keydown',e=>{if(e.key==='Enter')doCq()});
+$('#cqGo').addEventListener('click',doCq);$('#cqTop').addEventListener('click',()=>{$('#cqCard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#cqIn').focus(),350)});$('#cqIn').addEventListener('keydown',e=>{if(e.key==='Enter')doCq()});
 $('#cqRes').addEventListener('click',e=>{const s0=e.target.closest('[data-cqs]');if(s0){const c=compiti.find(x=>x.id===s0.dataset.cqs)||(()=>{const y=(typeof CSEED!=='undefined'?CSEED:[]).find(x=>x.id===s0.dataset.cqs);return y?{materia:y.materia,consegna:y.data,testo:y.testo}:null})();if(c)openProf(null,'studio',`Prof, RECUPERIAMO insieme il compito assegnato per ${c.consegna?c.consegna.split('-').reverse().join('/'):'la lezione'} in ${matName(matKey(c.materia))}: "${c.testo}". Spiegami da zero quello che serve e poi guidami passo passo.`,'',matKey(c.materia));return}
  const m=e.target.closest('[data-cqm]');if(m){const y=cqSup[+m.dataset.cqm];if(!y)return;const x=y.x;$('#pgTit').textContent=x.titolo;$('#pgBody').innerHTML=(x.pages||[]).map((t,i)=>`<div style="padding:16px;white-space:pre-wrap;line-height:1.5;font-size:17px;border-bottom:1px solid #ddd"><b>Pagina ${i+1}</b>\n${esc(t)}</div>`).join('');pgCur=null;$('#pgView').hidden=false}});
 /* ---------- GENITORE ---------- */
