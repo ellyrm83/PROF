@@ -417,7 +417,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 
 <section class="view" id="v-prof">
  <header class="board"><div class="in">
-  <div class="row" style="justify-content:space-between;align-items:flex-start"><h1>PROF</h1><a href="#impostazioni" aria-label="Impostazioni del genitore" style="color:#ffe9f4;padding:8px 12px;display:flex;align-items:center;gap:6px;border:2px solid rgba(255,233,244,.6);border-radius:999px;text-decoration:none;font-weight:700;font-size:15px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Genitore</a></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-start"><h1>PROF</h1><a href="#cerca" aria-label="Cerca" style="color:#ffe9f4;padding:8px 14px;border:2px solid rgba(255,233,244,.6);border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;margin-left:auto;margin-right:8px">🔎 Cerca</a><a href="#impostazioni" aria-label="Impostazioni del genitore" style="color:#ffe9f4;padding:8px 12px;display:flex;align-items:center;gap:6px;border:2px solid rgba(255,233,244,.6);border-radius:999px;text-decoration:none;font-weight:700;font-size:15px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Genitore</a></div>
   <p>Ti guido col tuo metodo, un passo alla volta.</p>
   <div class="path" id="path1"></div>
   <div class="focus" id="focus"></div>
@@ -622,6 +622,15 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   </div>
  </div>
 </section>
+<section class="view" id="v-cerca">
+ <header class="board"><div class="in"><h1>Cerca</h1><p>Trova un argomento nei libri, nei materiali caricati, nelle lezioni e nelle dispense, e apri subito la pagina.</p></div></header>
+ <div class="wrap"><div class="card"><div class="row" style="gap:8px"><input type="search" id="qIn" placeholder="es. equazioni, Iliade, passaggi di stato, present simple" style="flex:1 1 220px;font-size:18px"><button class="btn hi" id="qGo">Cerca</button></div>
+  <div class="row" style="gap:8px;margin-top:8px"><select id="qMat" style="flex:0 1 220px"><option value="">Tutte le materie</option></select><span class="hint" id="qSt"></span></div></div>
+  <div id="qRes"></div></div>
+</section>
+<div id="pgView" hidden style="position:fixed;inset:0;z-index:60;background:rgba(8,4,30,.96);overflow:auto"><div style="max-width:900px;margin:0 auto;padding:12px">
+ <div class="row" style="gap:8px;position:sticky;top:0;background:rgba(8,4,30,.96);padding:8px 0;z-index:2;flex-wrap:wrap"><button class="btn sm" id="pgPrev">◀</button><b id="pgTit" style="flex:1 1 160px;color:#fff"></b><button class="btn sm" id="pgNext">▶</button><button class="btn sm hi" id="pgStudy">🎓 Studia col prof</button><button class="btn sm" id="pgClose">✕ Chiudi</button></div>
+ <div id="pgBody" style="background:#fff;color:#18202a;border-radius:10px;min-height:50vh;padding:6px"></div></div></div>
 <section class="view" id="v-recupero">
  <header class="board"><div class="in"><h1>Recupero</h1><p id="recSub"></p></div></header>
  <div class="wrap"><p class="hint" id="recStatus"></p><div id="recList"></div>
@@ -1010,11 +1019,58 @@ function progress(s){const L=s.livelli||[],has=k=>(s[k]||'').trim().length>2;
 function drawPath(el,s){const ok=s?progress(s):[];const now=s?ok.indexOf(false):-1;el.innerHTML=PATH.map((p,i)=>`<span class="${ok[i]?'ok':''} ${i===now?'now':''}">${p}</span>`).join('<i>→</i>')}
 
 /* ---------- router ---------- */
-const VIEWS=['recupero','agenda','impostazioni','prof','compiti','voti','prepara','garage','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
+const VIEWS=['cerca','recupero','agenda','impostazioni','prof','compiti','voti','prepara','garage','lezione','libri','schede','scheda','esponi','metodo'];let curId=null,step=0;
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='prof';if(v==='scheda'&&!get(curId))v='schede';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='scheda'||v==='metodo'||v==='lezione'?'schede':v)));
- ({recupero:renderRecupero,agenda:renderAgenda,impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,garage:renderGarage,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
+ ({cerca:renderCerca,recupero:renderRecupero,agenda:renderAgenda,impostazioni:renderSet,prof:renderProf,compiti:renderCompiti,voti:renderVoti,prepara:renderPrepara,garage:renderGarage,lezione:renderLezione,libri:renderLibri,schede:renderList,scheda:renderEd,esponi:renderEsponi,metodo:renderMetodo})[v]();window.scrollTo(0,0)}
+
+/* ---------- CERCA ---------- */
+const qNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
+const ftMem={};
+async function ftGet(key,doc){if(ftMem[key])return ftMem[key];let a=null;try{a=await idb.get('ft-'+key)}catch(e){}if(Array.isArray(a)&&a.length===doc.numPages){ftMem[key]=a;return a}
+ a=[];for(let i=1;i<=doc.numPages;i++){let t='';try{const pg=await doc.getPage(i);const tc=await pg.getTextContent();t=tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').replace(/\s+/g,' ').trim()}catch(e){}a.push(t);if(i%20===0)$('#qSt').textContent=`Preparo le pagine dei libri per la ricerca… ${i}/${doc.numPages}`}
+ try{await idb.set('ft-'+key,a)}catch(e){}ftMem[key]=a;return a}
+function qSnip(t,w){const n=qNorm(t);let i=-1;for(const x of w){i=n.indexOf(x);if(i>=0)break}if(i<0)return esc(String(t).slice(0,160));const a=Math.max(0,i-70),z=Math.min(t.length,i+150);let sn=esc((a?'…':'')+t.slice(a,z)+(z<t.length?'…':''));for(const x of w){if(x.length<3)continue;sn=sn.replace(new RegExp('('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')}return sn}
+function qScore(t,w){const n=qNorm(t);let sc=0;for(const x of w){const c=n.split(x).length-1;if(!c)return 0;sc+=Math.min(c,10)}return sc}
+let qLast=[];
+function renderCerca(){const sel=$('#qMat');if(sel.options.length<2){const ks=[...new Set([...libri.map(b=>matKey(b.materia)),...supporti.map(x=>matKey(x.materia)),...programma.map(x=>matKey(x.materia))])].filter(Boolean);sel.innerHTML='<option value="">Tutte le materie</option>'+ks.map(k=>`<option value="${esc(k)}">${esc(matName(k))}</option>`).join('')}setTimeout(()=>$('#qIn').focus(),200)}
+async function doCerca(){const q=$('#qIn').value.trim(),fk=$('#qMat').value,st=$('#qSt'),box=$('#qRes');const w=qNorm(q).split(/\s+/).filter(x=>x.length>1);if(!w.length){st.textContent='Scrivi cosa cerchi.';return}
+ const R=[];const okM=m=>!fk||matKey(m)===fk;
+ for(const p of programma)if(okM(p.materia)){const sc=qScore(p.argomento,w);if(sc)R.push({t:'lez',sc:sc+5,m:p.materia,tit:p.argomento,sub:'Lezione in classe'+(p.data?' del '+p.data.split('-').reverse().join('/'):''),p})}
+ for(const b of libri)if(okM(b.materia))(b.capitoli||[]).forEach((c,ci)=>{const sc=qScore(c.titolo+' '+(c.paragrafi||[]).join(' '),w);if(sc)R.push({t:'cap',sc:sc+4,m:b.materia,tit:c.titolo,sub:'Indice di «'+b.titolo+'»'+(c.pagina?' · da pagina '+c.pagina:''),b,ci,pg:+c.pagina||0})});
+ for(const d of dispense)if(okM(d.materia)){const sc=qScore((d.titolo||'')+' '+String(d.html||'').replace(/<[^>]+>/g,' '),w);if(sc)R.push({t:'disp',sc:sc+2,m:d.materia,tit:d.titolo||'Dispensa',sub:d.kind==='foglio'?'Foglio di esercizi':'Dispensa',d,txt:String(d.html||'').replace(/<[^>]+>/g,' ')})}
+ for(const x of supporti)if(okM(x.materia))(x.pages||[]).forEach((t,i)=>{const sc=qScore(t,w)+(qScore(x.titolo,w)?2:0);if(sc)R.push({t:'sup',sc,m:x.materia,tit:x.titolo,sub:'Materiale di supporto · pagina '+(i+1),x,i,txt:t})});
+ st.textContent='Cerco…';
+ for(const b of libri){if(!okM(b.materia))continue;const srcs=[];if(hasPdf(b.id)){const d=await bookDoc(b.id).catch(()=>null);if(d)srcs.push({key:'book-'+b.id,d,num:i=>i-(+b.offset||0)})}
+  for(const x of (b.parts||[]))if(partIds.includes(x.k)){const d=await partDoc(x.k).catch(()=>null);if(d)srcs.push({key:x.k,d,num:i=>x.from+i-1})}
+  for(const s0 of srcs){const A=await ftGet(s0.key,s0.d);A.forEach((t,ix)=>{const sc=qScore(t,w);if(sc)R.push({t:'pag',sc,m:b.materia,tit:b.titolo,sub:'Pagina '+s0.num(ix+1),b,pg:s0.num(ix+1),txt:t})})}}
+ R.sort((a,b)=>b.sc-a.sc);qLast=R.slice(0,80);
+ const onOther=libri.some(b=>okM(b.materia)&&!hasPdf(b.id)&&!hasPart(b)&&(b.pdfPages||(b.parts||[]).length));
+ st.textContent=R.length?`${R.length} risultati${R.length>80?' (mostro i primi 80)':''}`:'Nessun risultato. Prova con una parola sola o un sinonimo.';
+ const ic={lez:'🏫',cap:'📑',disp:'📄',sup:'🧩',pag:'📖'};
+ box.innerHTML=qLast.map((r,i)=>`<div class="card" style="padding:12px 14px;margin:8px 0;cursor:pointer" data-qr="${i}"><div class="hint">${ic[r.t]} ${esc(matName(matKey(r.m)))} · ${esc(r.sub)}</div><b>${esc(r.tit)}</b>${r.txt?`<div class="hint" style="margin-top:4px">${qSnip(r.txt,w)}</div>`:''}<div class="row" style="gap:6px;margin-top:8px">${r.t==='pag'||(r.t==='cap'&&r.pg)?'<button class="btn sm" data-qa="apri">📖 Apri la pagina</button>':r.t==='sup'?'<button class="btn sm" data-qa="apri">🧩 Leggi</button>':r.t==='disp'?'<button class="btn sm" data-qa="apri">📄 Apri</button>':''}<button class="btn sm hi" data-qa="studia">🎓 Studia col prof</button></div></div>`).join('')+(onOther?'<p class="hint">Alcuni libri sono salvati su un altro dispositivo: le loro pagine si cercano solo lì.</p>':'');}
+$('#qGo').addEventListener('click',doCerca);$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter')doCerca()});$('#qMat').addEventListener('change',()=>{if($('#qIn').value.trim())doCerca()});
+function qStudy(r){if(r.t==='lez'){openProf(null,'lezione',`Spiegami da zero "${r.tit}" (${matName(matKey(r.m))}), come se non l'avessi mai sentito in classe.`,'',matKey(r.m));return}
+ if(r.t==='disp'){openProf(null,'studio',`Studiamo insieme la dispensa "${r.tit}": spiegamela da zero e poi fammi qualche domanda.`,'',matKey(r.m));return}
+ if(r.t==='sup'){openProf(null,'studio',`Studiamo insieme "${r.tit}" (pagina ${r.i+1} del materiale di supporto). Ecco il testo:\n${String(r.txt).slice(0,2500)}\nSpiegamelo da zero.`,'',matKey(r.m));return}
+ const b=r.b,p=r.pg||0;const tit=r.t==='cap'?b.capitoli[r.ci].titolo:`${b.titolo}, pagina ${p}`;let sc=schede.find(x=>x.bookId===b.id&&x.titolo===tit);
+ if(!sc){sc=blank();Object.assign(sc,{materia:b.materia,titolo:tit,capitolo:'',bookId:b.id,pagine:p?p+'-'+(p+1):''});schede.push(sc);save(sc,true)}
+ openProf(sc,'studio',`Oggi studio "${tit}" dal libro ${b.titolo}${sc.pagine?' (pagine '+sc.pagine+')':''}. Spiegamelo da zero.`)}
+let pgCur=null;
+async function pgShow(){const {b,p}=pgCur;$('#pgTit').textContent=`${b.titolo} · pagina ${p}`;const body=$('#pgBody');body.innerHTML='<p style="padding:20px">Apro la pagina…</p>';
+ let ref=null;try{ref=await pageRef(b,p)}catch(e){}if(!ref){body.innerHTML='<p style="padding:20px">Questa pagina non è caricata su questo dispositivo.</p>';return}
+ const bl=await renderPage(ref.d,ref.i);if(!pgCur||pgCur.p!==p||pgCur.b!==b)return;const u=URL.createObjectURL(bl);body.innerHTML=`<img src="${u}" alt="Pagina ${p}" style="width:100%;display:block;border-radius:8px">`}
+function pgOpen(b,p){pgCur={b,p};$('#pgView').hidden=false;pgShow()}
+$('#pgPrev').addEventListener('click',()=>{if(pgCur&&pgCur.p>1){pgCur.p--;pgShow()}});$('#pgNext').addEventListener('click',()=>{if(pgCur){pgCur.p++;pgShow()}});
+$('#pgClose').addEventListener('click',()=>{$('#pgView').hidden=true;pgCur=null});
+$('#pgStudy').addEventListener('click',()=>{if(!pgCur)return;const r={t:'pag',b:pgCur.b,pg:pgCur.p};$('#pgView').hidden=true;pgCur=null;qStudy(r)});
+$('#qRes').addEventListener('click',e=>{const c=e.target.closest('[data-qr]');if(!c)return;const r=qLast[+c.dataset.qr];if(!r)return;const a=e.target.closest('[data-qa]')?.dataset.qa||'apri';
+ if(a==='studia'){qStudy(r);return}
+ if(r.t==='pag'||(r.t==='cap'&&r.pg)){pgOpen(r.b,r.pg);return}
+ if(r.t==='disp'){openDisp(r.d.id);return}
+ if(r.t==='sup'){$('#pgTit').textContent=`${r.tit} · pagina ${r.i+1}`;$('#pgBody').innerHTML=`<div style="padding:16px;white-space:pre-wrap;line-height:1.5;font-size:17px">${esc(r.txt)}</div>`;pgCur=null;$('#pgView').hidden=false;return}
+ qStudy(r)});
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 function opts(sel,val,none){sel.innerHTML=(none?`<option value="">${none}</option>`:'')+[...schede].sort((a,b)=>b.updated-a.updated).map(s=>`<option value="${esc(s.id)}">${esc(name(s))}</option>`).join('');sel.value=val&&get(val)?val:(none?'':schede[0]?.id||'')}
