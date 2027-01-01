@@ -469,6 +469,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
   <p id="cSub">Fai lo screenshot dei compiti dal registro Axios e caricalo qui: il prof li organizza e ti prepara a studiare.</p>
  </div></header>
  <div class="wrap">
+  <div class="card" id="cqCard"><h3 style="margin-top:0">🔎 Cerca nei compiti</h3><div class="row" style="gap:8px"><input type="search" id="cqIn" placeholder="es. apparato scheletrico, Iliade, equazioni" style="flex:1 1 220px;font-size:17px"><button class="btn hi" id="cqGo">Cerca</button></div><p class="hint" id="cqSt" style="margin-bottom:0">Cerca in tutti i compiti importati, anche quelli vecchi o già fatti, e nei materiali collegati.</p><div id="cqRes"></div></div>
   <div class="card">
    <div class="row"><label class="btn hi" for="cShot">Carica screenshot dei compiti</label><label class="btn" for="cCam">Fai una foto</label><button class="btn" id="cPlan">Piano di oggi col prof</button></div>
    <input type="file" id="cShot" accept="image/*,application/pdf,video/*" multiple hidden>
@@ -1056,6 +1057,22 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||t.d
   let f0=from,tot=0;for(const bl of blobs){const k='bpart-'+uid();await idb.set(k,bl);delete docs[k];const d=await partDoc(k);const part={k,from:f0,to:f0+d.numPages-1,added:Date.now()};b.parts=[...(b.parts||[]).filter(x=>!(x.from===part.from&&x.to===part.to)),part].sort((x,y)=>x.from-y.from);partIds.push(k);f0=part.to+1;tot+=d.numPages}
   ls.set('prof-bookparts',partIds);saveBook(b);Object.keys(bpCache).forEach(x=>delete bpCache[x]);toast(`Salvate le pagine ${from}-${f0-1} in «${b.titolo}»`);renderSup();try{renderLibri()}catch(x){}}
  catch(er){st('Non riesco a leggere il file'+(er&&er.message?': '+er.message:' (controlla la connessione e riprova)'))}});
+
+/* ---------- CERCA NEI COMPITI ---------- */
+const cqLink=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const cqMark=(h,w)=>{for(const x of w){if(x.length<3)continue;h=h.replace(new RegExp('(?![^<]*>)('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')}return h};
+let cqSup=[];
+function doCq(){const q=$('#cqIn').value.trim(),st=$('#cqSt'),box=$('#cqRes');const w=qNorm(q).split(/\s+/).filter(x=>x.length>1);if(!w.length){box.innerHTML='';st.textContent='Scrivi cosa cerchi.';return}
+ const ALL=[...compiti,...(typeof CSEED!=='undefined'?CSEED:[]).filter(c=>!compiti.some(x=>x.id===c.id||(matKey(x.materia)===matKey(c.materia)&&x.consegna===c.data&&String(x.testo).slice(0,40)===String(c.testo).slice(0,40)))).map(c=>({id:c.id,materia:c.materia,consegna:c.data,testo:c.testo,done:null}))];
+ const R=ALL.map(c=>({c,sc:qScore((c.testo||'')+' '+(c.argomento||'')+' '+matName(matKey(c.materia))+' '+(c.materia||''),w)})).filter(x=>x.sc).sort((a,b)=>b.sc-a.sc||String(b.c.consegna||'').localeCompare(String(a.c.consegna||'')));
+ cqSup=supporti.map((x,i)=>({x,sc:qScore(x.titolo,w)*3+Math.min(qScore((x.pages||[]).join(' '),w),6)})).filter(y=>y.sc).sort((a,b)=>b.sc-a.sc).slice(0,8);
+ st.textContent=R.length?`${R.length} compiti trovati`:'Nessun compito con queste parole. Prova con una parola sola.';
+ const dd=d=>d?d.split('-').reverse().join('/'):'senza data';
+ box.innerHTML=R.slice(0,60).map(({c})=>`<div style="border-top:1px dashed var(--line);padding:10px 0"><div class="hint">📚 <b>${esc(matName(matKey(c.materia)))}</b> · per il ${dd(c.consegna)} · ${c.done===null?'📋 dal registro':c.done?'✅ fatto':'⏳ da fare'}</div><div style="white-space:pre-wrap;margin-top:4px">${cqMark(cqLink(String(c.testo||'')),w)}</div><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm hi" data-cqs="${esc(c.id)}">🎓 Studia col prof</button></div></div>`).join('')
+ +(cqSup.length?`<div style="border-top:2px solid var(--line);padding-top:8px;margin-top:6px"><b>🧩 Materiali collegati</b>${cqSup.map((y,i)=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${esc(y.x.titolo)} <span class="hint">· ${esc(matName(matKey(y.x.materia)))} · ${(y.x.pages||[]).length} pag.</span></span><button class="btn sm" data-cqm="${i}">Apri</button></div>`).join('')}</div>`:'')}
+$('#cqGo').addEventListener('click',doCq);$('#cqIn').addEventListener('keydown',e=>{if(e.key==='Enter')doCq()});
+$('#cqRes').addEventListener('click',e=>{const s0=e.target.closest('[data-cqs]');if(s0){const c=compiti.find(x=>x.id===s0.dataset.cqs)||(()=>{const y=(typeof CSEED!=='undefined'?CSEED:[]).find(x=>x.id===s0.dataset.cqs);return y?{materia:y.materia,consegna:y.data,testo:y.testo}:null})();if(c)openProf(null,'studio',`Prof, RECUPERIAMO insieme il compito assegnato per ${c.consegna?c.consegna.split('-').reverse().join('/'):'la lezione'} in ${matName(matKey(c.materia))}: "${c.testo}". Spiegami da zero quello che serve e poi guidami passo passo.`,'',matKey(c.materia));return}
+ const m=e.target.closest('[data-cqm]');if(m){const y=cqSup[+m.dataset.cqm];if(!y)return;const x=y.x;$('#pgTit').textContent=x.titolo;$('#pgBody').innerHTML=(x.pages||[]).map((t,i)=>`<div style="padding:16px;white-space:pre-wrap;line-height:1.5;font-size:17px;border-bottom:1px solid #ddd"><b>Pagina ${i+1}</b>\n${esc(t)}</div>`).join('');pgCur=null;$('#pgView').hidden=false}});
 /* ---------- GENITORE ---------- */
 try{document.addEventListener('DOMContentLoaded',()=>{});}catch(e){}
 function isGen(){return false}
