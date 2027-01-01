@@ -1062,7 +1062,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||t.d
 const cqLink=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 const cqMark=(h,w)=>{for(const x of w){if(x.length<3)continue;h=h.replace(new RegExp('(?![^<]*>)('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')}return h};
 let cqSup=[];
-function doCq(){const q=$('#cqIn').value.trim(),st=$('#cqSt'),box=$('#cqRes');const w=qNorm(q).split(/\s+/).filter(x=>x.length>1);if(!w.length){box.innerHTML='';st.textContent='Scrivi cosa cerchi.';return}
+async function doCq(){const q=$('#cqIn').value.trim(),st=$('#cqSt'),box=$('#cqRes');if(!CSEED.length){st.textContent='Cerco…';try{const r=await fetch('compiti-seed.json?v=1');if(r.ok)CSEED=(await r.json()).compiti||[]}catch(e){}}const w=qNorm(q).split(/\s+/).filter(x=>x.length>1);if(!w.length){box.innerHTML='';st.textContent='Scrivi cosa cerchi.';return}
  const ALL=[...compiti,...(typeof CSEED!=='undefined'?CSEED:[]).filter(c=>!compiti.some(x=>x.id===c.id||(matKey(x.materia)===matKey(c.materia)&&x.consegna===c.data&&String(x.testo).slice(0,40)===String(c.testo).slice(0,40)))).map(c=>({id:c.id,materia:c.materia,consegna:c.data,testo:c.testo,done:null}))];
  const R=ALL.map(c=>({c,sc:qScore((c.testo||'')+' '+(c.argomento||'')+' '+matName(matKey(c.materia))+' '+(c.materia||''),w)})).filter(x=>x.sc).sort((a,b)=>b.sc-a.sc||String(b.c.consegna||'').localeCompare(String(a.c.consegna||'')));
  cqSup=supporti.map((x,i)=>({x,sc:qScore(x.titolo,w)*3+Math.min(qScore((x.pages||[]).join(' '),w),6)})).filter(y=>y.sc).sort((a,b)=>b.sc-a.sc).slice(0,8);
