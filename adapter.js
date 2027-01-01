@@ -27,9 +27,9 @@
   function login(msg) {
     gate(`<h1>PROF</h1><p>Entra con l'account di PROF. Su tutti i dispositivi si usa lo stesso account: così Adriano ritrova chat, schede e compiti.</p>
       <label for="gem">Email</label><input id="gem" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" style="background:#fff;color:#18202a;-webkit-text-fill-color:#18202a">
-      <label for="gpw">Password (almeno 6 caratteri)</label><input id="gpw" type="password" autocomplete="new-password" style="background:#fff;color:#18202a;-webkit-text-fill-color:#18202a">
+      <button class="a" id="gmail" style="display:block;width:100%;margin:22px 0 14px;background:#2e7d32;color:#fff">📧 Entra solo con l'email</button><p class="s" style="margin:0 0 4px">oppure con la password:</p><label for="gpw">Password (almeno 6 caratteri)</label><input id="gpw" type="password" autocomplete="new-password" style="background:#fff;color:#18202a;-webkit-text-fill-color:#18202a">
       <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="gshow" style="width:22px;height:22px">Mostra la password</label>
-      <button class="a" id="gin">Entra</button><button class="a" id="gmail" style="background:#2e7d32">Entra solo con l'email</button><button class="b" id="gup">Crea l'account (solo la prima volta)</button>
+      <button class="a" id="gin">Entra</button><button class="b" id="gup">Crea l'account (solo la prima volta)</button>
       <p class="err" id="gerr">${msg || ""}</p><p class="s"><button class="b" id="grs" style="min-height:36px;font-size:14px;margin:0">Password dimenticata</button></p>`);
     whenDom(() => {
       const em = () => document.getElementById("gem").value.trim(), pw = () => document.getElementById("gpw").value;
