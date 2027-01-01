@@ -41,6 +41,8 @@
     });
   }
   window.__logout = () => auth.signOut().then(() => location.reload());
+  window.__accEmail = () => (auth.currentUser && auth.currentUser.email) || "";
+  window.__changePw = pw => auth.currentUser ? auth.currentUser.updatePassword(pw) : Promise.reject({ code: "no-user" });
 
   // ---------- db (stessa interfaccia usata dall'app) ----------
   const clean = d => JSON.parse(JSON.stringify(d === undefined ? {} : d));
