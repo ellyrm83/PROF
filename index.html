@@ -626,7 +626,7 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
 <section class="view" id="v-genitore">
  <header class="board"><div class="in"><h1>Genitore</h1><p>Come sta andando Adriano: medie, compiti, recupero, crediti e premi richiesti.</p></div></header>
  <div class="wrap"><div id="genBox"></div>
-  <div class="row" style="gap:8px;justify-content:center;margin:14px 0"><a class="btn" href="#impostazioni">⚙️ Impostazioni e premi</a><a class="btn" href="#voti">📊 Voti</a><a class="btn" href="#recupero">🧭 Recupero</a><a class="btn" href="#compiti">📝 Compiti</a></div></div>
+  <div class="row" style="gap:8px;justify-content:center;margin:14px 0"><a class="btn" href="#impostazioni">⚙️ Impostazioni e premi</a><a class="btn" href="#voti">📊 Voti</a><a class="btn" href="#recupero">🧭 Recupero</a><a class="btn" href="#compiti">📝 Compiti</a><a class="btn" href="#schede" onclick="setTimeout(()=>document.getElementById('dispensario')?.scrollIntoView({behavior:'smooth'}),300)">📚 Dispensario</a></div></div>
 </section>
 <section class="view" id="v-cerca">
  <header class="board"><div class="in"><h1>Cerca</h1><p>Trova un argomento nei libri, nei materiali caricati, nelle lezioni e nelle dispense, e apri subito la pagina.</p></div></header>
@@ -691,6 +691,10 @@ summary{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.4px;
  </div></header>
  <div class="wrap">
   <div class="row" style="margin:16px 0"><button class="btn hi" id="addScheda">+ Nuova scheda</button><a class="btn" href="#libri">Scegli dal libro</a><a class="btn" href="#lezione">Lezioni e appunti</a><a class="btn" href="#metodo">Il mio metodo</a></div>
+  <div class="card" id="dispensario"><h3 style="margin-top:0">📚 Dispensario dell'anno</h3><p class="hint" style="margin-top:0">Raccoglie in un unico fascicolo tutto quello che il prof ha preparato per una materia, in ordine di data, con copertina e indice. Da stampare o salvare in PDF: utile per ripassare o per recuperare in estate.</p>
+   <div class="row" style="gap:8px"><select id="dzMat" style="flex:1 1 200px"></select><button class="btn hi" id="dzGo">🖨️ Stampa / salva PDF</button></div>
+   <div class="row" style="gap:14px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="dzD" checked> Dispense e spiegazioni</label><label><input type="checkbox" id="dzL" checked> Appunti delle lezioni</label><label><input type="checkbox" id="dzS" checked> Schede</label><label><input type="checkbox" id="dzF"> Fogli di esercizi (con soluzioni)</label></div>
+   <p class="hint" id="dzSt" style="margin-bottom:0"></p></div>
   <div class="card" id="quaderno"><h3>Il mio quaderno</h3><p class="hint">Gli appunti da stampare di ogni lezione col prof, divisi per materia. Insieme alle pagine del libro diventano il tuo libro di studio.</p><div id="qList"></div></div>
   <div class="list" id="list"></div>
   <p class="hint" id="saveWhere"></p>
@@ -1073,6 +1077,20 @@ async function doCq(){const q=$('#cqIn').value.trim(),fk=$('#cqMat').value,st=$(
 $('#cqGo').addEventListener('click',doCq);setTimeout(()=>{const sel=$('#cqMat');sel.innerHTML='<option value="">Tutte le materie</option>'+MATERIE.filter(m=>m[0]!=='organizzazione').map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('');sel.addEventListener('change',doCq)},0);$('#cqTop').addEventListener('click',()=>{$('#cqCard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#cqIn').focus(),350)});$('#cqIn').addEventListener('keydown',e=>{if(e.key==='Enter')doCq()});
 $('#cqRes').addEventListener('click',e=>{const s0=e.target.closest('[data-cqs]');if(s0){const c=compiti.find(x=>x.id===s0.dataset.cqs)||(()=>{const y=(typeof CSEED!=='undefined'?CSEED:[]).find(x=>x.id===s0.dataset.cqs);return y?{materia:y.materia,consegna:y.data,testo:y.testo}:null})();if(c)openProf(null,'studio',`Prof, RECUPERIAMO insieme il compito assegnato per ${c.consegna?c.consegna.split('-').reverse().join('/'):'la lezione'} in ${matName(matKey(c.materia))}: "${c.testo}". Spiegami da zero quello che serve e poi guidami passo passo.`,'',matKey(c.materia));return}
  const m=e.target.closest('[data-cqm]');if(m){const y=cqSup[+m.dataset.cqm];if(!y)return;const x=y.x;$('#pgTit').textContent=x.titolo;$('#pgBody').innerHTML=(x.pages||[]).map((t,i)=>`<div style="padding:16px;white-space:pre-wrap;line-height:1.5;font-size:17px;border-bottom:1px solid #ddd"><b>Pagina ${i+1}</b>\n${esc(t)}</div>`).join('');pgCur=null;$('#pgView').hidden=false}});
+
+/* ---------- DISPENSARIO DELL'ANNO ---------- */
+function dzItems(k){const D=$('#dzD').checked,Lz=$('#dzL').checked,S=$('#dzS').checked,F=$('#dzF').checked;const out=[];
+ for(const d of dispense){if(matKey(d.mat||d.materia||'')!==k)continue;const fo=d.kind==='foglio';if(fo?!F:!D)continue;out.push({t:d.date||0,tipo:fo?'Foglio di esercizi':'Dispensa',tit:d.titolo||'Dispensa',html:d.html+(fo&&d.sol?'<h3>Soluzioni</h3>'+d.sol:'')})}
+ if(Lz)for(const l of lezioni){if(matKey(l.materia||'')!==k||!l.appunti)continue;out.push({t:l.date||0,tipo:'Appunti della lezione',tit:l.argomento||'Lezione',html:fmt(l.appunti)})}
+ if(S)for(const sc of schede){if(matKey(sc.materia||'')!==k)continue;const F2=[['Idea principale',sc.idea],['Parole chiave',sc.parole],['Definizioni',sc.definizioni],['Informazioni',sc.info],['Cause e conseguenze',sc.cause],['Esempi',sc.esempi],['Riassunto',sc.riassunto],['Esposizione orale',sc.orale],['Domande',sc.domande]].filter(x=>String(x[1]||'').trim());if(!F2.length)continue;out.push({t:sc.updated||0,tipo:'Scheda',tit:sc.titolo||'Scheda',html:F2.map(([h,v])=>`<h3>${esc(h)}</h3><div style="white-space:pre-wrap">${esc(String(v))}</div>`).join('')})}
+ return out.sort((a,b)=>a.t-b.t)}
+function dzCount(){const k=$('#dzMat').value;if(!k)return;const n=dzItems(k).length;$('#dzSt').textContent=n?`${n} elementi pronti per ${matName(k)}.`:`Per ${matName(k)} non c'è ancora niente da raccogliere.`}
+function dzPrint(){const k=$('#dzMat').value;const L=dzItems(k);if(!L.length){dzCount();return}const dd=t=>t?new Date(t).toLocaleDateString('it-IT'):'';
+ const cover=`<div style="page-break-after:always;text-align:center;padding-top:30vh"><div style="font-size:14px;letter-spacing:.2em">DISPENSARIO DELL'ANNO · ${new Date().getFullYear()-(new Date().getMonth()<7?1:0)}/${String((new Date().getFullYear()+(new Date().getMonth()<7?0:1))).slice(2)}</div><h1 style="font-size:44px;margin:12px 0">${esc(matName(k))}</h1><p>Adriano · 1ª C · Liceo scientifico</p><p style="font-size:13px">${L.length} elementi · stampato il ${new Date().toLocaleDateString('it-IT')}</p></div>`;
+ const idx=`<div style="page-break-after:always"><h2>Indice</h2><ol>${L.map(x=>`<li>${esc(x.tit)} <span style="color:#666">— ${esc(x.tipo)}${x.t?', '+dd(x.t):''}</span></li>`).join('')}</ol></div>`;
+ const body=L.map((x,i)=>`<section style="${i?'page-break-before:always':''}"><div style="font-size:12px;color:#666">${i+1}. ${esc(x.tipo)}${x.t?' · '+dd(x.t):''}</div><h2 style="margin-top:4px">${esc(x.tit)}</h2>${x.html}</section>`).join('');
+ $('#printArea').innerHTML='<div class="paper">'+cover+idx+body+'</div>';setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile qui')}},80)}
+setTimeout(()=>{const sel=$('#dzMat');if(!sel)return;sel.innerHTML=MATERIE.filter(m=>m[0]!=='organizzazione').map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('');sel.addEventListener('change',dzCount);['#dzD','#dzL','#dzS','#dzF'].forEach(x=>$(x).addEventListener('change',dzCount));$('#dzGo').addEventListener('click',dzPrint)},0);
 /* ---------- GENITORE ---------- */
 try{document.addEventListener('DOMContentLoaded',()=>{});}catch(e){}
 function isGen(){return false}
@@ -1408,7 +1426,7 @@ function lezTxt(){const L=lezioni.filter(l=>(pId&&l.schedaId===pId)||matKey(l.ma
  return 'SPIEGAZIONI DEL PROFESSORE IN CLASSE (appunti dalle lezioni registrate; sono la base di quello che gli chiederanno):\n'+L.map(l=>`# ${l.argomento||l.materia} (${new Date(l.date).toLocaleDateString('it-IT')})\n${l.appunti}`).join('\n\n').slice(0,25000)}
 
 /* ---------- schede ---------- */
-function renderList(){renderQuaderno();const L=[...schede].sort((a,b)=>b.updated-a.updated);
+function renderList(){try{dzCount()}catch(e){}renderQuaderno();const L=[...schede].sort((a,b)=>b.updated-a.updated);
  $('#list').innerHTML=L.length?L.map(s=>{const n=progress(s).filter(Boolean).length;
   return `<button class="item" data-id="${esc(s.id)}"><span><b>${esc(s.titolo||'Senza titolo')}</b><span class="mute">${esc([s.materia,s.capitolo].filter(Boolean).join(' · ')||'Da completare')}</span></span><span class="meter" title="${n} di 7 tappe"><i style="width:${n/7*100}%"></i></span></button>`}).join('')
   :'<div class="card"><h3>Nessuna scheda ancora</h3><p class="mute">Scegli un argomento dai tuoi libri, oppure crea una scheda vuota.</p></div>';
