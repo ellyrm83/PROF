@@ -1172,10 +1172,57 @@ async function sfMake(){let T=[];try{T=sfTopics()}catch(e){T=['Matematica: poten
 Livello: base, come una verifica del primo trimestre. Ogni domanda: 4 risposte, una sola giusta, le sbagliate plausibili. Matematica in testo semplice (x², 3/4, √2), niente LaTeX.
 Rispondi SOLO con JSON: {"domande":[{"m":"materia","q":"domanda","a":["A","B","C","D"],"c":0,"p":"perché, max 15 parole"}]}`;
  const norm=j=>(j&&(j.domande||j.questions)||[]).map(x=>{if(!x)return null;const a=x.a||x.risposte||x.opzioni||x.options;let c=x.c??x.corretta??x.giusta??x.answer;if(typeof c==='string'){c=/^[A-D]$/i.test(c.trim())?'ABCD'.indexOf(c.trim().toUpperCase()):Array.isArray(a)&&a.indexOf(c)>=0?a.indexOf(c):parseInt(c,10)}return {m:x.m||x.materia||'',q:x.q||x.domanda,a,c,p:x.p||x.perche||x.spiegazione||''}}).filter(x=>x&&x.q&&Array.isArray(x.a)&&x.a.length>=2&&Number.isInteger(x.c)&&x.c>=0&&x.c<x.a.length).slice(0,5);
- for(const o of [{quick:true,tag:'sfida'},{tag:'sfida'}]){try{const r=await ai(pr,o);const D=norm(parseJSON(r.text));if(D.length>=3)return D}catch(e){console.log('sfida',e);sfMake.err=(e&&e.message)||String(e)}}return null}
+ if(sample)for(const o of [{quick:true,tag:'sfida'},{tag:'sfida'}]){try{const r=await ai(pr,o);const D=norm(parseJSON(r&&r.text));if(D.length>=3)return D;console.log('sfida risposta',String(r&&r.text).slice(0,300))}catch(e){console.log('sfida',e);sfMake.err=(e&&e.message)||String(e)}}
+ return sfBank()}
+const SF_BANK=[
+['Matematica','Quanto fa 2³ · 2²?',['2⁵','2⁶','4⁵','2¹'],0,'Stessa base: si sommano gli esponenti'],
+['Matematica','Quanto fa (−3)²?',['9','−9','6','−6'],0,'Un numero negativo al quadrato è positivo'],
+['Matematica','Il MCD di 12 e 18 è…',['6','3','36','2'],0,'Il più grande divisore comune è 6'],
+['Matematica','Il mcm di 4 e 6 è…',['12','24','2','10'],0,'Il più piccolo multiplo comune è 12'],
+['Matematica','Quanto fa 1/2 + 1/3?',['5/6','2/5','1/5','2/6'],0,'Denominatore comune 6: 3/6 + 2/6'],
+['Matematica','Il 20% di 50 è…',['10','20','5','25'],0,'50 · 20/100 = 10'],
+['Matematica','Quanto fa 5⁰?',['1','0','5','non esiste'],0,'Ogni numero diverso da 0 elevato a 0 fa 1'],
+['Matematica','A ∩ B contiene gli elementi…',['comuni ad A e B','di A o di B','solo di A','né di A né di B'],0,'L’intersezione prende gli elementi in comune'],
+['Matematica','Quanto fa 2⁻¹?',['1/2','−2','−1/2','2'],0,'Esponente negativo: si fa il reciproco'],
+['Matematica','Nella proporzione 2 : 4 = 3 : x, x vale…',['6','8','5','12'],0,'Prodotto dei medi = prodotto degli estremi'],
+['Latino','Rosa, rosae è della…',['prima declinazione','seconda declinazione','terza declinazione','quarta declinazione'],0,'Genitivo in -ae: prima declinazione'],
+['Latino','Il genitivo plurale di puella è…',['puellarum','puellis','puellae','puellas'],0,'Prima declinazione: genitivo plurale in -arum'],
+['Latino','Dominus, domini è della…',['seconda declinazione','prima declinazione','terza declinazione','quinta declinazione'],0,'Genitivo in -i: seconda declinazione'],
+['Latino','"Amo" alla 3ª persona plurale del presente è…',['amant','amat','amamus','amatis'],0,'Desinenza -nt per la 3ª plurale'],
+['Latino','Il complemento di luogo "in Italia" (stato in luogo) si rende con…',['in + ablativo','in + accusativo','ad + accusativo','ex + ablativo'],0,'Stato in luogo: in + ablativo'],
+['Latino','Il dativo singolare di rosa è…',['rosae','rosam','rosa','rosis'],0,'Prima declinazione: dativo singolare in -ae'],
+['Latino','"Laudatur" significa…',['è lodato','loda','lodano','lodava'],0,'-tur: 3ª persona singolare passiva'],
+['Italiano','In "Marco mangia una mela", il soggetto è…',['Marco','mangia','una mela','non c’è'],0,'Chi compie l’azione: Marco'],
+['Italiano','In "Il libro di Luca", "di Luca" è un complemento…',['di specificazione','oggetto','di termine','di luogo'],0,'Specifica di chi è il libro'],
+['Italiano','"La mela è mangiata da Marco" è una frase…',['passiva','attiva','riflessiva','impersonale'],0,'Il soggetto subisce l’azione'],
+['Italiano','La fabula è…',['l’ordine cronologico dei fatti','l’ordine in cui li racconta l’autore','il titolo del racconto','il narratore'],0,'L’intreccio invece è l’ordine del racconto'],
+['Italiano','Un flashback si chiama anche…',['analessi','prolessi','ellissi','climax'],0,'Analessi = salto indietro nel tempo'],
+['Italiano','Chi è la moglie di Ettore nell’Iliade?',['Andromaca','Elena','Penelope','Ecuba'],0,'Si salutano alle porte Scee'],
+['Fisica','Quale di queste è una grandezza vettoriale?',['forza','massa','tempo','temperatura'],0,'Ha modulo, direzione e verso'],
+['Fisica','1 km quanti metri sono?',['1000','100','10000','10'],0,'Kilo = mille'],
+['Fisica','3 · 10⁴ in forma normale è…',['30 000','3000','300 000','12'],0,'Si sposta la virgola di 4 posti'],
+['Fisica','L’unità di misura della forza è…',['newton','kilogrammo','joule','metro'],0,'Il newton (N)'],
+['Fisica','La forza peso dipende da…',['massa e gravità','solo dal volume','solo dalla forma','dalla temperatura'],0,'P = m · g'],
+['Fisica','0,5 m quanti centimetri sono?',['50','5','500','0,05'],0,'1 m = 100 cm'],
+['Storia','La scrittura cuneiforme è nata presso i…',['Sumeri','Egizi','Greci','Fenici'],0,'In Mesopotamia, su tavolette d’argilla'],
+['Storia','Il codice di leggi più famoso dei Babilonesi è di…',['Hammurabi','Ramses','Minosse','Agamennone'],0,'Codice di Hammurabi'],
+['Storia','La civiltà minoica si sviluppò a…',['Creta','Atene','Roma','Micene'],0,'Prende nome dal re Minosse'],
+['Storia','I Fenici sono famosi soprattutto per…',['commercio e alfabeto','le piramidi','le leggi scritte','la democrazia'],0,'Navigatori e inventori dell’alfabeto'],
+['Storia','La polis era…',['una città-stato greca','un tempio egizio','un re persiano','una nave fenicia'],0,'Città indipendente con le sue leggi'],
+['Scienze','Acqua e sale formano un miscuglio…',['omogeneo','eterogeneo','che non esiste','gassoso'],0,'Non si distinguono i componenti'],
+['Scienze','Il passaggio da liquido a gas si chiama…',['evaporazione','fusione','solidificazione','condensazione'],0,'Se avviene in tutto il liquido è ebollizione'],
+['Scienze','Una grandezza che non dipende dalla quantità di materia è…',['intensiva','estensiva','vettoriale','derivata'],0,'Es. temperatura, densità'],
+['Scienze motorie','Quante ossa ha circa lo scheletro di un adulto?',['206','106','306','56'],0,'Circa 206 ossa'],
+['Scienze motorie','La scoliosi è una curva della colonna…',['laterale','in avanti','all’indietro','inesistente'],0,'Deviazione laterale con rotazione delle vertebre'],
+['Scienze motorie','Il femore è un osso…',['lungo','breve','piatto','irregolare'],0,'È l’osso più lungo del corpo'],
+['Inglese','"She ___ to school every day."',['goes','go','going','gone'],0,'Present simple, 3ª persona: -s/-es'],
+['Inglese','Il passato di "go" è…',['went','goed','gone','going'],0,'Verbo irregolare: go – went – gone'],
+['Inglese','"I ___ playing football now."',['am','is','are','be'],0,'Present continuous con I: am'],
+['Inglese','"There ___ two books on the table."',['are','is','am','be'],0,'Plurale: there are']];
+function sfBank(){const A=SF_BANK.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A.slice(0,5).map(([m,q,a,c,p])=>{const idx=a.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return {m,q,a:idx.map(i=>a[i]),c:idx.indexOf(c),p}})}
 async function sfPrefetch(){if(ls.get('prof-sfida-next',null)||sfPrefetch.busy)return;sfPrefetch.busy=1;try{const D=await sfMake();if(D)ls.set('prof-sfida-next',D)}catch(e){}sfPrefetch.busy=0}
 let sf=null;
-async function sfStart(){let D=ls.get('prof-sfida-next',null);if(D&&!(Array.isArray(D)&&D.length>=3))D=null;const btn=$('#sfGo');if(!D){if(!sample){$('#noAI').hidden=false;return}btn.disabled=true;btn.textContent='Preparo…';try{D=await sfMake()}catch(e){}btn.disabled=false;btn.textContent='Via!';if(!D){toast('Non riesco a preparare la sfida'+(sfMake.err?': '+String(sfMake.err).slice(0,120):': riprova'));sfMake.err='';return}}else ls.set('prof-sfida-next',null);
+async function sfStart(){let D=ls.get('prof-sfida-next',null);if(D&&!(Array.isArray(D)&&D.length>=3))D=null;const btn=$('#sfGo');if(!D){btn.disabled=true;btn.textContent='Preparo…';try{D=await sfMake()}catch(e){}btn.disabled=false;btn.textContent='Via!';if(!D){toast('Non riesco a preparare la sfida'+(sfMake.err?': '+String(sfMake.err).slice(0,120):': riprova'));sfMake.err='';return}}else ls.set('prof-sfida-next',null);
  sf={D,i:0,ok:0,end:Date.now()+180000,ans:null};let m=$('#sfBox');if(!m){m=document.createElement('div');m.id='sfBox';m.style.cssText='position:fixed;inset:0;z-index:85;background:linear-gradient(160deg,#06344a,#1b0838);overflow:auto;padding:16px';document.body.appendChild(m)}
  sf.t=setInterval(()=>{const r=Math.max(0,sf.end-Date.now());const e=$('#sfT');if(e)e.textContent=Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0');if(r<=0)sfEnd()},500);sfDraw();setTimeout(sfPrefetch,1500)}
 function sfDraw(){const m=$('#sfBox');const x=sf.D[sf.i];const L='ABCD';
