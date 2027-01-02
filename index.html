@@ -1192,6 +1192,14 @@ async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textCon
    if(!g){await gApi(`calendars/${cal}/events`,{method:'POST',body:JSON.stringify(body)});n++}
    else if(g.summary!==body.summary||gs!==sl.start||ge!==sl.end){await gApi(`calendars/${cal}/events/${g.id}`,{method:'PATCH',body:JSON.stringify(body)});n++}
    recD.gmap[sl.key]={s:sl.start,e:sl.end,t:body.summary};delete G[sl.key]}}
+ const addMin=(t,m)=>mh(Math.min(hm(t)+m,23*60+59));const nx=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ISO(x)};
+ for(const d of days){const X=[];
+  for(const i of impOn(d))X.push({key:'imp:'+i.id+':'+d,body:i.ora?{summary:'📌 '+i.titolo,start:{dateTime:d+'T'+i.ora+':00',timeZone:'Europe/Rome'},end:{dateTime:d+'T'+addMin(i.ora,60)+':00',timeZone:'Europe/Rome'}}:{summary:'📌 '+i.titolo,start:{date:d},end:{date:nx(d)}}});
+  for(const c of compiti.filter(c=>c.consegna===d&&isTestC(c)))X.push({key:'ver:'+c.id,body:{summary:(/interrog/i.test((c.tipo||'')+c.testo)?'🎤 Interrogazione di ':'📝 Verifica di ')+matName(matKey(c.materia)),description:String(c.testo||'').slice(0,500),start:{date:d},end:{date:nx(d)}}});
+  for(const x of X){const body={...x.body,extendedProperties:{private:{prof:x.key}}};const g=G[x.key];
+   const same=g&&g.summary===body.summary&&((body.start.date&&g.start.date===body.start.date)||(body.start.dateTime&&g.start.dateTime&&g.start.dateTime.slice(0,16)===body.start.dateTime.slice(0,16)));
+   if(!g)await gApi(`calendars/${cal}/events`,{method:'POST',body:JSON.stringify(body)});else if(!same)await gApi(`calendars/${cal}/events/${g.id}`,{method:'PATCH',body:JSON.stringify(body)});
+   delete G[x.key]}}
  for(const k in G){try{await gApi(`calendars/${cal}/events/${G[k].id}`,{method:'DELETE'})}catch(e){}delete recD.gmap[k]}
  recD.gcal.last=Date.now();saveRec();st('✅ Calendario Google aggiornato ('+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')');renderGuida();try{renderAgenda()}catch(e){}}
  catch(e){st('Google Calendar: '+(e.message||e));console.log('gcal',e)}}
@@ -1532,7 +1540,7 @@ function renderCompiti(){drawLinks();const all=compiti.filter(c=>!c.done),past=a
   +(done.length?`<details><summary>Fatti</summary><div>${done.map(row).join('')}</div></details>`:'')}
 // ===== Calendario: compiti, verifiche e impegni personali =====
 let impegni=ls.get('prof-impegni-v1',[]),acol=null,aChain=Promise.resolve(),calM=null,calSel=null;
-function saveImpegni(){ls.set('prof-impegni-v1',impegni);if(acol){const body={kind:'agenda',items:JSON.parse(JSON.stringify(impegni.slice(-300)))};aChain=aChain.then(()=>acol.set(body)).catch(()=>{})}}
+function saveImpegni(){ls.set('prof-impegni-v1',impegni);setTimeout(()=>{try{if(gcalOn()&&gTok)gSync(false)}catch(e){}},800);if(acol){const body={kind:'agenda',items:JSON.parse(JSON.stringify(impegni.slice(-300)))};aChain=aChain.then(()=>acol.set(body)).catch(()=>{})}}
 const ISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const isTestC=c=>/verific|interrog|compito in classe/i.test((c.tipo||'')+' '+(c.testo||''));
 function impOn(d){const wd=new Date(d+'T12:00').getDay();return impegni.filter(i=>i.ripeti==='sett'?(new Date(i.data+'T12:00').getDay()===wd&&d>=i.data&&!(i.salta||[]).includes(d)):i.data===d).sort((a,b)=>(a.ora||'99').localeCompare(b.ora||'99'))}
