@@ -304,7 +304,10 @@ details li{margin:3px 0}
 .vrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}.vrow .tx{flex:1}
 .spark{display:flex;gap:3px;align-items:flex-end;height:34px}.spark i{width:9px;border-radius:3px 3px 0 0;background:var(--pen);opacity:.85}
 
-@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .paper{max-width:none;padding:0;border-radius:0}.paper h2{break-after:avoid}.paper .box,.paper .def,.paper .es,.paper table,.paper ul.schema{break-inside:avoid}@page{size:A4;margin:16mm 14mm}body{background:#fff!important}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .paper{max-width:none;padding:0;border-radius:0}.paper h2{break-after:avoid}.paper .box,.paper .def,.paper table,.paper ul.schema{break-inside:avoid}
+.paper{font-size:11.5pt!important;line-height:1.45!important}.paper h1{font-size:22pt!important;margin-bottom:2mm!important}.paper .meta{font-size:10pt!important;border-bottom:1px solid #999;padding-bottom:2mm;margin-bottom:4mm!important}
+.paper .es{break-inside:avoid!important;border-left:3px solid #1aa58a!important;padding:2mm 3mm!important;margin:0 0 5mm!important;border-radius:0!important}.paper .es>b:first-child,.paper .es>strong:first-child{break-after:avoid}
+.paper .spazio{height:45mm!important;break-inside:avoid;margin:2mm 0!important}.paper .righe{height:36mm!important;break-inside:avoid;margin:2mm 0!important}.paper p,.paper li{orphans:3;widows:3}.paper .box{background:#fff!important;border-width:1.5px!important;padding:3mm 4mm!important}@page{size:A4;margin:16mm 14mm}body{background:#fff!important}}
 
 /* Stile "Vice City al tramonto": viola notte, rosa neon, arancio tramonto, turchese oceano */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
