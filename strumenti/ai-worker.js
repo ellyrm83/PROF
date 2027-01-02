@@ -6,7 +6,7 @@
 //   PROJECT_ID, ORIGIN → facoltativi (predefiniti: prof-2de3c, https://ellyrm83.github.io)
 const MODELS = { quick: "claude-haiku-5-5", default: "claude-haiku-5-5", complex: "claude-sonnet-5-5" };
 // default = Haiku (economico); complex = Sonnet: lo usa l'app per le materie in "qualità alta", le foto, gli indici e la correzione finale dell'esposizione
-const MAXTOK = { quick: 900, default: 1600, complex: 8000 };
+const MAXTOK = { quick: 900, default: 1600, complex: 16000 };
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const enc = new TextEncoder();
 let JWKS = null, JWKS_T = 0;
@@ -40,7 +40,7 @@ export default {
     const cors = { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Lingua, X-Contesto", "Access-Control-Allow-Methods": "POST, OPTIONS" };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST") {
-      return new Response("PROF AI: attivo · versione 7 · voce " + (env.OPENAI_API_KEY ? "naturale pronta" : "da collegare"), { headers: cors });
+      return new Response("PROF AI: attivo · versione 8 · voce " + (env.OPENAI_API_KEY ? "naturale pronta" : "da collegare"), { headers: cors });
     }
     const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     let uid; try { uid = await verificaToken(tok, PID); } catch (e) { return new Response("accesso negato", { status: 401, headers: cors }); }
