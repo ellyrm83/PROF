@@ -1197,9 +1197,13 @@ async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textCon
  const addMin=(t,m)=>mh(Math.min(hm(t)+m,23*60+59));const nx=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ISO(x)};
  for(const d of days60){const X=[];
   for(const i of impOn(d))X.push({key:'imp:'+i.id+':'+d,body:i.ora?{summary:'📌 '+i.titolo,start:{dateTime:d+'T'+i.ora+':00',timeZone:'Europe/Rome'},end:{dateTime:d+'T'+addMin(i.ora,60)+':00',timeZone:'Europe/Rome'}}:{summary:'📌 '+i.titolo,start:{date:d},end:{date:nx(d)}}});
-  for(const c of compiti.filter(c=>c.consegna===d&&isTestC(c)))X.push({key:'ver:'+c.id,body:{summary:(/interrog/i.test((c.tipo||'')+c.testo)?'🎤 Interrogazione di ':'📝 Verifica di ')+matName(matKey(c.materia)),description:String(c.testo||'').slice(0,500),start:{date:d},end:{date:nx(d)}}});
+  {const norm=t=>String(t||'').toLowerCase().replace(/[^a-zà-ù0-9]+/g,' ').trim().slice(0,70);const byM={};
+   for(const c of compiti.filter(c=>c.consegna===d)){const k=matKey(c.materia)||'altro';const tst=isTestC(c);const g=byM[k]=byM[k]||{ver:[],comp:[]};const L=tst?g.ver:g.comp;if(!L.some(x=>norm(x.testo)===norm(c.testo)))L.push(c)}
+   for(const k in byM){const g=byM[k],M=matName(k);
+    if(g.ver.length){const inter=g.ver.every(c=>/interrog/i.test((c.tipo||'')+c.testo));X.push({key:'ver:'+d+':'+k,body:{summary:(inter?'🎤 Interrogazione di ':'📝 Verifica di ')+M,description:g.ver.map(c=>'• '+String(c.testo||'').slice(0,400)).join('\n'),start:{date:d},end:{date:nx(d)}}})}
+    if(g.comp.length)X.push({key:'comp:'+d+':'+k,body:{summary:'📚 '+M+': '+(g.comp.length===1?String(g.comp[0].testo||'').replace(/\s+/g,' ').slice(0,60):g.comp.length+' compiti'),description:g.comp.map(c=>(c.done?'✅ ':'☐ ')+String(c.testo||'').slice(0,500)).join('\n\n')+'\n\nApri PROF: https://ellyrm83.github.io/PROF/#compiti',start:{date:d},end:{date:nx(d)}}})}}
   for(const x of X){const body={...x.body,extendedProperties:{private:{prof:x.key}}};const g=G[x.key];
-   const same=g&&g.summary===body.summary&&((body.start.date&&g.start.date===body.start.date)||(body.start.dateTime&&g.start.dateTime&&g.start.dateTime.slice(0,16)===body.start.dateTime.slice(0,16)));
+   const same=g&&g.summary===body.summary&&(g.description||'')===(body.description||'')&&((body.start.date&&g.start.date===body.start.date)||(body.start.dateTime&&g.start.dateTime&&g.start.dateTime.slice(0,16)===body.start.dateTime.slice(0,16)));
    if(!g)await gApi(`calendars/${cal}/events`,{method:'POST',body:JSON.stringify(body)});else if(!same)await gApi(`calendars/${cal}/events/${g.id}`,{method:'PATCH',body:JSON.stringify(body)});
    delete G[x.key]}}
  for(const k in G){try{await gApi(`calendars/${cal}/events/${G[k].id}`,{method:'DELETE'})}catch(e){}delete recD.gmap[k]}
@@ -1316,6 +1320,15 @@ setTimeout(()=>{try{if(gcalOn()&&gTok)gSync(false)}catch(e){}},8000);
 /* ---------- NOVITÀ (una volta sola) ---------- */
 setTimeout(()=>{try{if(ls.get('prof-novita-v2',0))return;ls.set('prof-novita-v2',1);const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(8,4,30,.92);display:flex;align-items:center;justify-content:center;padding:16px';
  m.innerHTML=`<div class="card" style="max-width:480px;width:100%;border:2px solid #ffd36b"><h2 style="margin-top:0;color:#ffd36b">PROF è più semplice ✨</h2><p>📅 <b>OGGI</b>, nella prima pagina: il tuo programma del giorno con gli orari. Fai quello, in ordine.</p><p>🧭 <b>Recupero</b>, nella barra in basso: come stai andando materia per materia e i compiti in classe corretti.</p><p>🚽 <b>Sfida</b>, nella barra in basso: 3 minuti di domande veloci.</p><p>📆 Il <b>calendario</b> ora è dentro <b>Compiti</b>, e può andare anche sul tuo Google Calendar.</p><button class="btn hi" style="width:100%;font-size:20px">Ho capito, andiamo!</button></div>`;document.body.appendChild(m);m.querySelector('button').onclick=()=>m.remove()}catch(e){}},2500);
+
+/* compiti doppi (stesso giorno, stessa materia, stesso testo): ne tiene uno solo */
+function dedupComp(L){const n=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();const out=[],seen=new Map();
+ for(const c of L){const t=n(c.testo);const k=(c.consegna||'')+'|'+matKey(c.materia||'')+'|'+t.slice(0,60);const prev=seen.get(k);
+  if(prev){if(c.done&&!prev.done)prev.done=c.done;if(!prev.tipo&&c.tipo)prev.tipo=c.tipo;continue}
+  const fuzzy=out.find(x=>x.consegna===c.consegna&&matKey(x.materia||'')===matKey(c.materia||'')&&isTestC(x)&&isTestC(c));
+  if(fuzzy){if(String(c.testo).length>String(fuzzy.testo).length)fuzzy.testo=c.testo;if(c.done)fuzzy.done=c.done;continue}
+  seen.set(k,c);out.push(c)}return out}
+setTimeout(()=>{try{const n0=compiti.length;compiti=dedupComp(compiti);if(compiti.length<n0){saveCompiti();try{renderCompiti()}catch(e){}}}catch(e){}},4000);
 /* ---------- GENITORE ---------- */
 try{document.addEventListener('DOMContentLoaded',()=>{});}catch(e){}
 try{localStorage.removeItem('prof-genitore')}catch(e){}
@@ -3041,7 +3054,7 @@ const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null
   try{const vd=c.doc('voti');const vs=await lim(vd.get());vcol=vd;const items=vs.exists?(vs.data().items||[]):[];const ids3=new Set(items.map(i=>i.id));voti=fixN([...items.map(i=>JSON.parse(JSON.stringify(i))),...voti.filter(i=>!ids3.has(i.id))]);if(vs.exists&&vs.data().perMat)vPerMat={...JSON.parse(JSON.stringify(vs.data().perMat)),...vPerMat};saveVoti()}catch(e){vcol=null}
   try{const rd=c.doc('recupero');const rs=await lim(rd.get());rcol=rd;if(rs.exists){const R=JSON.parse(JSON.stringify(rs.data()));if((R.t||0)>(recD.t||0)){const keep={gcal:recD.gcal,orario:recD.orario,gu:recD.gu,cal:recD.cal,gmap:recD.gmap,acq:recD.acq};recD=R;delete recD.kind;for(const k in keep)if(keep[k]&&!recD[k])recD[k]=keep[k]}else{for(const k of ['gcal','orario','gu','cal','gmap','acq','noIng']){if(R[k]&&!recD[k])recD[k]=R[k];else if(R[k]&&recD[k]&&typeof R[k]==='object'){if(k==='gu'){recD.gu={u:{...(R.gu.u||{}),...(recD.gu.u||{})},day:{...(R.gu.day||{}),...(recD.gu.day||{})},prep:{...(R.gu.prep||{}),...(recD.gu.prep||{})},noIng:{...(R.gu.noIng||{}),...(recD.gu.noIng||{})}}}else recD[k]={...R[k],...recD[k]}}}}ls.set('prof-recupero-v1',recD);if(rcol)saveRec()}drawRecHome()}catch(e){rcol=null}
   try{const ad=c.doc('agenda');const as=await lim(ad.get());acol=ad;const items=as.exists?(as.data().items||[]):[];const ids5=new Set(items.map(i=>i.id));impegni=[...items.map(i=>JSON.parse(JSON.stringify(i))),...impegni.filter(i=>!ids5.has(i.id))];saveImpegni()}catch(e){acol=null}
-  try{const cd=c.doc('compiti');const cs=await lim(cd.get());ccol=cd;const items=cs.exists?(cs.data().items||[]):[];const ids2=new Set(items.map(i=>i.id));compiti=[...items.map(i=>JSON.parse(JSON.stringify(i))),...compiti.filter(i=>!ids2.has(i.id))];saveCompiti()}catch(e){ccol=null}
+  try{const cd=c.doc('compiti');const cs=await lim(cd.get());ccol=cd;const items=cs.exists?(cs.data().items||[]):[];const ids2=new Set(items.map(i=>i.id));compiti=dedupComp([...items.map(i=>JSON.parse(JSON.stringify(i))),...compiti.filter(i=>!ids2.has(i.id))]);saveCompiti()}catch(e){ccol=null}
   const ids=new Set(remote.map(r=>r.id));const extra=schede.filter(s=>!ids.has(s.id));schede=[...remote,...extra];extra.forEach(s=>save(s,true));ls.set('prof-schede-v1',schede)}catch(e){col=null}}
  const v=location.hash.slice(1);if(v!=='scheda'&&v!=='esponi')route()})();
 (async()=>{assets=await use('assets')})();
