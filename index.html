@@ -1181,9 +1181,9 @@ async function gToken(interactive){if(gTok&&Date.now()<gTokExp-60000)return gTok
 async function gApi(path,opt={}){const t=await gToken(false);const r=await fetch('https://www.googleapis.com/calendar/v3/'+path,{...opt,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});if(r.status===204)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('errore '+r.status));return j}
 async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textContent=m};try{st('Collego Google Calendar…');await gToken(interactive);recD.gcal=recD.gcal||{};
  if(!recD.gcal.id){const c=await gApi('calendars',{method:'POST',body:JSON.stringify({summary:'PROF – Studio',description:'Piano di studio e recupero preparato da PROF',timeZone:'Europe/Rome'})});recD.gcal.id=c.id;saveRec()}
- const cal=encodeURIComponent(recD.gcal.id),d0=today(),days=[...Array(8)].map((_,i)=>{const x=new Date(d0+'T12:00');x.setDate(x.getDate()+i);return ISO(x)});
+ const cal=encodeURIComponent(recD.gcal.id),d0=today(),mk=n=>[...Array(n)].map((_,i)=>{const x=new Date(d0+'T12:00');x.setDate(x.getDate()+i);return ISO(x)}),days=mk(8),days60=mk(60);
  const tz=d=>{const off=-new Date(d+'T12:00').getTimezoneOffset(),sg=off>=0?'+':'-',a=Math.abs(off);return sg+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
- const ex=await gApi(`calendars/${cal}/events?timeMin=${encodeURIComponent(d0+'T00:00:00'+tz(d0))}&timeMax=${encodeURIComponent(days[7]+'T23:59:00'+tz(days[7]))}&singleEvents=true&maxResults=250`);
+ const ex=await gApi(`calendars/${cal}/events?timeMin=${encodeURIComponent(d0+'T00:00:00'+tz(d0))}&timeMax=${encodeURIComponent(days60[59]+'T23:59:00'+tz(days60[59]))}&singleEvents=true&maxResults=2500`);
  const G={};(ex.items||[]).forEach(e=>{const k=e.extendedProperties&&e.extendedProperties.private&&e.extendedProperties.private.prof;if(k)G[k]=e});
  recD.cal=recD.cal||{};recD.gmap=recD.gmap||{};let n=0;
  for(const d of days){const S=planDay(d);
@@ -1195,7 +1195,7 @@ async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textCon
    else if(g.summary!==body.summary||gs!==sl.start||ge!==sl.end){await gApi(`calendars/${cal}/events/${g.id}`,{method:'PATCH',body:JSON.stringify(body)});n++}
    recD.gmap[sl.key]={s:sl.start,e:sl.end,t:body.summary};delete G[sl.key]}}
  const addMin=(t,m)=>mh(Math.min(hm(t)+m,23*60+59));const nx=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ISO(x)};
- for(const d of days){const X=[];
+ for(const d of days60){const X=[];
   for(const i of impOn(d))X.push({key:'imp:'+i.id+':'+d,body:i.ora?{summary:'📌 '+i.titolo,start:{dateTime:d+'T'+i.ora+':00',timeZone:'Europe/Rome'},end:{dateTime:d+'T'+addMin(i.ora,60)+':00',timeZone:'Europe/Rome'}}:{summary:'📌 '+i.titolo,start:{date:d},end:{date:nx(d)}}});
   for(const c of compiti.filter(c=>c.consegna===d&&isTestC(c)))X.push({key:'ver:'+c.id,body:{summary:(/interrog/i.test((c.tipo||'')+c.testo)?'🎤 Interrogazione di ':'📝 Verifica di ')+matName(matKey(c.materia)),description:String(c.testo||'').slice(0,500),start:{date:d},end:{date:nx(d)}}});
   for(const x of X){const body={...x.body,extendedProperties:{private:{prof:x.key}}};const g=G[x.key];
