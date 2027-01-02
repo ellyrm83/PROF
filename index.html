@@ -1183,7 +1183,7 @@ async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textCon
  if(!recD.gcal.id){const c=await gApi('calendars',{method:'POST',body:JSON.stringify({summary:'PROF – Studio',description:'Piano di studio e recupero preparato da PROF',timeZone:'Europe/Rome'})});recD.gcal.id=c.id;saveRec()}
  const cal=encodeURIComponent(recD.gcal.id),d0=today(),mk=n=>[...Array(n)].map((_,i)=>{const x=new Date(d0+'T12:00');x.setDate(x.getDate()+i);return ISO(x)}),days=mk(8),days60=mk(60);
  const tz=d=>{const off=-new Date(d+'T12:00').getTimezoneOffset(),sg=off>=0?'+':'-',a=Math.abs(off);return sg+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
- const ex=await gApi(`calendars/${cal}/events?timeMin=${encodeURIComponent(d0+'T00:00:00'+tz(d0))}&timeMax=${encodeURIComponent(days60[59]+'T23:59:00'+tz(days60[59]))}&singleEvents=true&maxResults=2500`);
+ const dS='2026-09-01';const ex=await gApi(`calendars/${cal}/events?timeMin=${encodeURIComponent(dS+'T00:00:00'+tz(dS))}&timeMax=${encodeURIComponent(days60[59]+'T23:59:00'+tz(days60[59]))}&singleEvents=true&maxResults=2500`);
  const G={};(ex.items||[]).forEach(e=>{const k=e.extendedProperties&&e.extendedProperties.private&&e.extendedProperties.private.prof;if(k)G[k]=e});
  recD.cal=recD.cal||{};recD.gmap=recD.gmap||{};let n=0;
  for(const d of days){const S=planDay(d);
@@ -1195,10 +1195,12 @@ async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textCon
    else if(g.summary!==body.summary||gs!==sl.start||ge!==sl.end){await gApi(`calendars/${cal}/events/${g.id}`,{method:'PATCH',body:JSON.stringify(body)});n++}
    recD.gmap[sl.key]={s:sl.start,e:sl.end,t:body.summary};delete G[sl.key]}}
  const addMin=(t,m)=>mh(Math.min(hm(t)+m,23*60+59));const nx=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ISO(x)};
- for(const d of days60){const X=[];
+ const ALLC=(()=>{const L=[...compiti];const ids=new Set(L.map(c=>c.id));for(const c of (typeof CSEED!=='undefined'?CSEED:[]))if(!ids.has(c.id))L.push({id:c.id,materia:c.materia,consegna:c.data,testo:c.testo,tipo:c.tipo==='verifica'?'verifica':'',done:(recD.rifatti||{})[c.id]?1:0});return dedupComp(L)})();
+ const dayset=[...new Set([...days60,...ALLC.map(c=>c.consegna).filter(d=>d&&d>=dS&&d<=days60[59])])].sort();let nn=0;
+ for(const d of dayset){const X=[];if(++nn%10===0)st(`Aggiorno Google Calendar… ${nn}/${dayset.length} giorni`);
   for(const i of impOn(d))X.push({key:'imp:'+i.id+':'+d,body:i.ora?{summary:'📌 '+i.titolo,start:{dateTime:d+'T'+i.ora+':00',timeZone:'Europe/Rome'},end:{dateTime:d+'T'+addMin(i.ora,60)+':00',timeZone:'Europe/Rome'}}:{summary:'📌 '+i.titolo,start:{date:d},end:{date:nx(d)}}});
   {const norm=t=>String(t||'').toLowerCase().replace(/[^a-zà-ù0-9]+/g,' ').trim().slice(0,70);const byM={};
-   for(const c of compiti.filter(c=>c.consegna===d)){const k=matKey(c.materia)||'altro';const tst=isTestC(c);const g=byM[k]=byM[k]||{ver:[],comp:[]};const L=tst?g.ver:g.comp;if(!L.some(x=>norm(x.testo)===norm(c.testo)))L.push(c)}
+   for(const c of ALLC.filter(c=>c.consegna===d)){const k=matKey(c.materia)||'altro';const tst=isTestC(c);const g=byM[k]=byM[k]||{ver:[],comp:[]};const L=tst?g.ver:g.comp;if(!L.some(x=>norm(x.testo)===norm(c.testo)))L.push(c)}
    for(const k in byM){const g=byM[k],M=matName(k);
     if(g.ver.length){const inter=g.ver.every(c=>/interrog/i.test((c.tipo||'')+c.testo));X.push({key:'ver:'+d+':'+k,body:{summary:(inter?'🎤 Interrogazione di ':'📝 Verifica di ')+M,description:g.ver.map(c=>'• '+String(c.testo||'').slice(0,400)).join('\n'),start:{date:d},end:{date:nx(d)}}})}
     if(g.comp.length)X.push({key:'comp:'+d+':'+k,body:{summary:'📚 '+M+': '+(g.comp.length===1?String(g.comp[0].testo||'').replace(/\s+/g,' ').slice(0,60):g.comp.length+' compiti'),description:g.comp.map(c=>(c.done?'✅ ':'☐ ')+String(c.testo||'').slice(0,500)).join('\n\n')+'\n\nApri PROF: https://ellyrm83.github.io/PROF/#compiti',start:{date:d},end:{date:nx(d)}}})}}
@@ -1206,7 +1208,7 @@ async function gSync(interactive){const st=m=>{const e=$('#gcSt');if(e)e.textCon
    const same=g&&g.summary===body.summary&&(g.description||'')===(body.description||'')&&((body.start.date&&g.start.date===body.start.date)||(body.start.dateTime&&g.start.dateTime&&g.start.dateTime.slice(0,16)===body.start.dateTime.slice(0,16)));
    if(!g)await gApi(`calendars/${cal}/events`,{method:'POST',body:JSON.stringify(body)});else if(!same)await gApi(`calendars/${cal}/events/${g.id}`,{method:'PATCH',body:JSON.stringify(body)});
    delete G[x.key]}}
- for(const k in G){try{await gApi(`calendars/${cal}/events/${G[k].id}`,{method:'DELETE'})}catch(e){}delete recD.gmap[k]}
+ for(const k in G){if(/^\d{4}-\d\d-\d\d:\d+$/.test(k)&&k.slice(0,10)<d0)continue;try{await gApi(`calendars/${cal}/events/${G[k].id}`,{method:'DELETE'})}catch(e){}delete recD.gmap[k]}
  recD.gcal.last=Date.now();saveRec();st('✅ Calendario Google aggiornato ('+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')');renderGuida();try{renderAgenda()}catch(e){}}
  catch(e){st('Google Calendar: '+(e.message||e));console.log('gcal',e)}}
 function gcalCard(){const c=recD.gcal||{};if(!gCid())return '<p class="hint">Google Calendar non ancora configurato: la mamma lo attiva da Genitore → Impostazioni.</p>';return `<div class="row" style="gap:8px;align-items:center"><button class="btn sm hi" id="gcGo">${c.id?'🔄 Aggiorna Google Calendar':'🔗 Collega il mio Google Calendar'}</button><span class="hint" id="gcSt">${c.last?'Ultimo aggiornamento: '+new Date(c.last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span></div>`}
