@@ -96,7 +96,7 @@
         else if (d.type === "message_delta" && d.delta) { stop = d.delta.stop_reason || stop; if (d.usage) { usage.output_tokens = d.usage.output_tokens || usage.output_tokens; const st = d.usage.server_tool_use; if (st && st.web_search_requests) usage.web = st.web_search_requests; } }
         else if (d.type === "error") throw { code: d.error && d.error.type === "overloaded_error" ? "rate_limited" : "unavailable", message: d.error && d.error.message }; } }
     try { window.__usage && window.__usage({ kind: "testo", ...usage }); } catch (e) {}
-    return { text, truncated: stop === "max_tokens" };
+    return { text, truncated: stop === "max_tokens", incomplete: !stop };
   }
   sample.limits = async () => ({ images: true });
 

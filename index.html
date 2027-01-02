@@ -13,7 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js?v=8"></script>
-<script src="adapter.js?v=22"></script>
+<script src="adapter.js?v=23"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -2160,10 +2160,11 @@ poi <table class="griglia"> con colonne Esercizio | Punti max | Punti ottenuti, 
 INFINE, separate e per la sola correzione: <div class="sol"><h2>Soluzioni e criteri</h2> soluzioni complete passo passo di ogni esercizio e come assegnare i punti parziali</div>`;
  try{const t0=Date.now();let r=null,html='',doc=null,solH='';
   for(let tent=1;tent<=2&&!html.trim();tent++){r=await Promise.race([ai(pr,{complex:true,tag:'foglio',onText:({text})=>gfBar(`⏳ Il prof sta scrivendo il foglio… ${Math.round((Date.now()-t0)/1000)} s · ${String(text||'').length>400?Math.round(String(text).length/40)+' righe':'sto iniziando'}${tent>1?' (secondo tentativo)':''} · puoi usare PROF, non chiudere l’app`)}),new Promise((_,ko)=>setTimeout(()=>ko({message:'Ci sta mettendo troppo (più di 4 minuti). Controlla la connessione e riprova.'}),240000))]);
-   const raw=cleanHTML(String(r&&r.text||'').replace(/^```[a-z]*\s*/i,'').replace(/```\s*$/,''));if(!raw.trim()){console.log('foglio vuoto, tentativo',tent);continue}
+   let full=String(r&&r.text||'');for(let c=1;c<=3&&r&&(r.truncated||r.incomplete)&&full.trim();c++){gfBar(`⏳ Il foglio era lungo: il prof continua a scriverlo (parte ${c+1})… puoi usare PROF, non chiudere l’app`);r=await ai([{role:'user',content:pr},{role:'assistant',content:full},{role:'user',content:'Ti sei interrotto. Continua ESATTAMENTE dal punto in cui ti sei fermato (anche a metà parola), senza ripetere niente e senza commenti, fino alla fine del foglio e delle soluzioni.'}],{complex:true,tag:'foglio'});full+=String(r&&r.text||'')}
+   const raw=cleanHTML(String(full).replace(/^```[a-z]*\s*/i,'').replace(/```\s*$/,''));if(!raw.trim()){console.log('foglio vuoto, tentativo',tent);continue}
    doc=new DOMParser().parseFromString('<div>'+raw+'</div>','text/html');const sol=doc.querySelector('.sol');solH=sol?sol.innerHTML:'';const box=doc.body.firstChild;const senza=box.cloneNode(true);senza.querySelector('.sol')?.remove();html=senza.textContent.trim().length>80?senza.innerHTML:box.innerHTML;if(html===box.innerHTML)solH=''}
   if(!html.trim())throw {message:'il prof ha risposto vuoto due volte: riprova tra un minuto'};
-  if(r&&r.truncated){const n=(html.match(/class="es"/g)||[]).length;toast(`Attenzione: il foglio è venuto troppo lungo e si è interrotto${n?' dopo '+n+' esercizi':''}. Puoi prepararlo di nuovo.`)}
+  if(r&&(r.truncated||r.incomplete)){const n=(html.match(/class="es"/g)||[]).length;toast(`Attenzione: il foglio è venuto troppo lungo e si è interrotto${n?' dopo '+n+' esercizi':''}. Puoi prepararlo di nuovo.`)}
   const t=(doc.querySelector('h1')?.textContent||matName(k)).trim();const now=Date.now();const d={id:'f'+now.toString(36),kind:'foglio',mat:k,k,tipo,unita:U?U.id:'',titolo:t.slice(0,120),html,sol:solH,durata:min,date:now,stato:'da fare'};dispense.unshift(d);saveDisp(d);if(st)st.textContent='';
   gfBar('');openDisp(d.id);toast('Foglio pronto: stampalo, poi tocca Inizia il compito');renderRecupero();try{renderGuida()}catch(x){}}catch(e){const m=e&&e.message&&/troppo/.test(e.message)?e.message:aiErr(e);if(st)st.textContent=m;gfBar('❌ '+m,1)}genFoglio.busy=0}
 function gfBar(m,err){let b=$('#gfBar');if(!m){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='gfBar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:84px;z-index:95;border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4)';document.body.appendChild(b)}b.style.background=err?'#7f1d1d':'linear-gradient(90deg,#4a148c,#ad1457)';b.style.pointerEvents=err?'auto':'none';b.innerHTML=esc(m)+(err?' <button class="btn sm" style="margin-left:8px" onclick="this.parentNode.remove()">OK</button>':'')}
