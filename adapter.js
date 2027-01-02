@@ -42,9 +42,6 @@
     });
   }
   window.__logout = () => auth.signOut().then(() => location.reload());
-  async function __pwMail(e) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(e).trim().toLowerCase() + "|prof-accesso-v1")); return "P" + Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
-  window.__pwMail = __pwMail;
-  window.__emailOnly = async () => { const u = auth.currentUser; if (!u) throw { code: "no-user" }; await u.updatePassword(await __pwMail(u.email)); };
   window.__accEmail = () => (auth.currentUser && auth.currentUser.email) || "";
   window.__changePw = pw => auth.currentUser ? auth.currentUser.updatePassword(pw) : Promise.reject({ code: "no-user" });
 
@@ -66,11 +63,6 @@
     get: () => ref.get().then(qsnap).catch(e => { throw err(e); }), onSnapshot: (n, b) => ref.onSnapshot(s => n(qsnap(s)), e => b && b(err(e))),
     where() { return this; }, orderBy() { return this; }, limit() { return this; } }; }
   const db = { doc: docRef, collection: colRef };
-  // ---------- modalità senza accesso: solo i dati salvati su questo dispositivo ----------
-  const unav = () => Promise.reject({ code: "unavailable", message: "senza accesso" });
-  function ldoc(path) { return { id: path.split("/").pop(), path, get: unav, set: () => Promise.resolve(), update: () => Promise.resolve(), delete: () => Promise.resolve(), onSnapshot: () => () => {}, collection: c => lcol(path + "/" + c) }; }
-  function lcol(path) { return { path, doc: id => ldoc(path + "/" + (id || Math.random().toString(36).slice(2))), add: () => Promise.resolve(ldoc(path + "/" + Math.random().toString(36).slice(2))), get: unav, onSnapshot: () => () => {}, where() { return this; }, orderBy() { return this; }, limit() { return this; } }; }
-  const ldb = { doc: ldoc, collection: lcol };
 
   // ---------- il prof (Claude, tramite il servizio su Cloudflare) ----------
   const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
@@ -194,10 +186,6 @@
   }
 
   // ---------- avvio ----------
-  function bootLocal() { const user = { id: async () => "locale", isOwner: async () => true, canEdit: async () => true, can: async () => true, email: async () => "" };
-    impl = { db: ldb, user, sample, dictation: cloudDictation(dictation()) }; ungate(); ready();
-    whenDom(() => { const b = document.createElement("div"); b.id = "locBar"; b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99;background:#b3261e;color:#fff;font:600 14px system-ui;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap"; b.innerHTML = 'Senza accesso: vedi i dati salvati su questo dispositivo, ma il prof non risponde e le modifiche non si sincronizzano. <button id="locIn" style="background:#fff;color:#b3261e;border:0;border-radius:8px;padding:6px 12px;font-weight:700">Accedi</button>'; document.body.appendChild(b); document.body.style.paddingTop = (b.offsetHeight + 4) + "px"; document.getElementById("locIn").onclick = () => { try { localStorage.removeItem("prof-locale"); } catch (e) {} location.reload(); }; }); }
-  window.__startLocal = () => { try { localStorage.setItem("prof-locale", "1"); } catch (e) {} if (!started) { started = true; bootLocal(); } };
   let started = false;
   auth.onAuthStateChanged(async u => {
     if (!u) { let loc = false; try { loc = localStorage.getItem("prof-locale") === "1"; } catch (e) {} try { localStorage.removeItem("prof-locale"); } catch (e) {} login(); return; }
